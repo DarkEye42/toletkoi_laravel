@@ -1,5 +1,25 @@
 # ToLetKoi - Project Status
 
+**Last Updated:** 2026-11-15 (public listings restored)
+
+## Latest: Public Listing Visibility Restored (2026-11-15)
+
+### Root cause
+- The public pages were querying a database whose `listings` table was empty. `HomeController` and the listing index/search queries correctly filter on `status = 'active'`, but there were zero rows to match.
+
+### Fix
+- Ran the project’s seeded dataset with `php artisan migrate --seed`.
+- The built-in `ToLetKoiDemoSeeder` now creates the demo users, geography, property types, and 30 active demo listings that populate the homepage, search filters, map pages, and listing detail routes.
+
+### Verified
+- `php artisan tinker --execute='echo DB::table("listings")->count().PHP_EOL; echo DB::table("listings")->where("status","active")->count().PHP_EOL;'` returned `30` and `28`.
+- The homepage is serving rendered HTML with listing content after the seed restore.
+
+### Impact
+- The home page and public property listings now render again instead of showing an empty catalog.
+
+# ToLetKoi - Project Status
+
 **Last Updated:** 2026-09-16 (Barikoi integration complete)
 ## Latest: Barikoi Map Integration — ISSUE-003 RESOLVED (2026-09-16)
 

@@ -22,7 +22,39 @@
 @endsection
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8" x-data="{ activeImage: 0, showContact: false }">
+<div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8"
+     x-data="{
+         activeImage: 0,
+         showContact: false,
+         unlockContact() {
+             fetch(`/api/listings/{{ $listing->id }}/unlock-contact`, {
+                 method: 'POST',
+                 headers: {
+                     'Content-Type': 'application/json',
+                     'X-CSRF-TOKEN': document.querySelector('meta[name=\"csrf-token\"]')?.content,
+                     'X-Requested-With': 'XMLHttpRequest',
+                     'Accept': 'application/json',
+                 },
+             })
+             .then(response => response.json())
+             .then(data => {
+                 if (data.success) {
+                     window.location.reload();
+                 } else {
+                     alert(data.message || 'Failed to unlock.');
+                 }
+             })
+             .catch(() => alert('Error. Please try again.'));
+         },
+         shareListing() {
+             if (navigator.share) {
+                 navigator.share({
+                     title: '{{ addslashes($listing->title) }}',
+                     url: window.location.href,
+                 });
+             }
+         }
+     }">
 
     {{-- Breadcrumb --}}
     <nav class="mb-5 text-xs text-gray-400 flex items-center gap-1 flex-wrap">
@@ -312,20 +344,7 @@
 
                     @auth
                         <button
-                            @click="
-                                fetch(`/api/listings/{{ $listing->id }}/unlock-contact`, {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': document.querySelector('meta[name=\"csrf-token\"]')?.content,
-                                        'X-Requested-With': 'XMLHttpRequest',
-                                        'Accept': 'application/json',
-                                    },
-                                })
-                                .then(r => r.json())
-                                .then(d => { if(d.success) location.reload(); else alert(d.message || 'Failed to unlock.'); })
-                                .catch(() => alert('Error. Please try again.'))
-                            "
+                            @click="unlockContact()"
                             class="w-full bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/30"
                         >
                             <i class="material-icons text-[16px]">lock_open</i>
@@ -341,15 +360,17 @@
                 {{-- Quick Actions --}}
                 <div class="mt-4 space-y-2">
                     @auth
-                        <form action="{{ route('favorites.toggle', $listing) }}" method="POST">
+                        <form action="{{ route('dashboard.favorites.toggle', $listing) }}" method="POST">
                             @csrf
                             <button type="submit" class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
                                 <i class="material-icons text-[16px]">favorite_border</i> Save to Favorites
                             </button>
                         </form>
                     @endauth
-                    <button class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all"
-                            onclick="navigator.share?.({ title: '{{ $listing->title }}', url: window.location.href })">
+                    <button
+                        @click="shareListing()"
+                        class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+                    >
                         <i class="material-icons text-[16px]">share</i> Share Listing
                     </button>
                 </div>

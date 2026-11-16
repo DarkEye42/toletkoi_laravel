@@ -1,3 +1,13 @@
+## 2026-11-15
+### Public listing visibility restored
+#### Fixed
+- The empty catalog issue was caused by the database having zero `listings` rows. The app was correctly filtering `status = 'active'`, but there was no data to match.
+- Restored the demo dataset using `php artisan migrate --seed`, which repopulates the default geography, property types, users, and 30 active demo listings used by the public website.
+
+#### Verified
+- `php artisan tinker --execute='echo DB::table("listings")->count().PHP_EOL; echo DB::table("listings")->where("status","active")->count().PHP_EOL;'` returned `30` and `28`.
+- Homepage HTML now renders real listing content instead of an empty catalog.
+
 ## 2026-09-16 (Barikoi integration complete)
 ### Barikoi Map Integration — ISSUE-003 Resolved
 #### Fixed

@@ -228,16 +228,28 @@ function mapSearch() {
                     }
                 }
 
-                const primaryIcon = L.divIcon({
-                    className: 'custom-barikoi-marker-sm',
-                    html: '<div style="width:26px;height:26px;background:#5d87ff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);color:#fff;font-size:9px;font-weight:bold;">&#2547;</span></div>',
-                    iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26],
+                const markerIconUrl = (window.BARIKOI_CONFIG && window.BARIKOI_CONFIG.marker_icon_url) || '/images/map_marker.png';
+
+                const primaryIcon = L.icon({
+                    iconUrl: markerIconUrl,
+                    iconRetinaUrl: markerIconUrl,
+                    iconSize: [30, 40],
+                    iconAnchor: [18, 40],
+                    popupAnchor: [0, -40],
+                    shadowUrl: '',
+                    shadowSize: [0, 0],
+                    shadowAnchor: [0, 0]
                 });
 
-                const highlightIcon = L.divIcon({
-                    className: 'custom-barikoi-marker-sm',
-                    html: '<div style="width:30px;height:30px;background:#ff4757;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);color:#fff;font-size:10px;font-weight:bold;">&#2547;</span></div>',
-                    iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -30],
+                const highlightIcon = L.icon({
+                    iconUrl: markerIconUrl,
+                    iconRetinaUrl: markerIconUrl,
+                    iconSize: [42, 54],
+                    iconAnchor: [21, 54],
+                    popupAnchor: [0, -44],
+                    shadowUrl: '',
+                    shadowSize: [0, 0],
+                    shadowAnchor: [0, 0]
                 });
 
                 listings.forEach(listing => {
@@ -277,10 +289,28 @@ function mapSearch() {
                                     '</div>' +
                                 '</div>';
                             card.addEventListener('mouseenter', function() {
-                                self.markers.eachLayer(m => { if (m.getLatLng && m.getLatLng().lat == this.dataset.lat) m.setIcon(highlightIcon); });
+                                const targetLat = Number(this.dataset.lat);
+                                const targetLng = Number(this.dataset.lng);
+                                self.markers.eachLayer(m => {
+                                    if (m.getLatLng) {
+                                        const latLng = m.getLatLng();
+                                        if (Math.abs(latLng.lat - targetLat) < 1e-8 && Math.abs(latLng.lng - targetLng) < 1e-8) {
+                                            m.setIcon(highlightIcon);
+                                        }
+                                    }
+                                });
                             });
                             card.addEventListener('mouseleave', function() {
-                                self.markers.eachLayer(m => { if (m.getLatLng && m.getLatLng().lat == this.dataset.lat) m.setIcon(primaryIcon); });
+                                const targetLat = Number(this.dataset.lat);
+                                const targetLng = Number(this.dataset.lng);
+                                self.markers.eachLayer(m => {
+                                    if (m.getLatLng) {
+                                        const latLng = m.getLatLng();
+                                        if (Math.abs(latLng.lat - targetLat) < 1e-8 && Math.abs(latLng.lng - targetLng) < 1e-8) {
+                                            m.setIcon(primaryIcon);
+                                        }
+                                    }
+                                });
                             });
                             resultsDiv.appendChild(card);
                         }

@@ -115,13 +115,22 @@
     {{-- Leaflet JS for Map Search (Barikoi tiles) --}}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     @php
-        // Built as a variable rather than inline @json([...]) because Blade's
-        // directive parser cannot handle a nested array literal with "=>".
-        $mapConfig = $barikoiConfig ?? [
-            'configured' => false,
-            'tile_url' => null,
-            'center' => ['lat' => 23.8103, 'lng' => 90.4125],
-        ];
+        // Build the default config from JSON instead of a nested PHP array literal,
+        // because some Blade/PHP language servers choke on the `=>` syntax here.
+        $defaultMapConfig = json_decode('{
+            "configured": false,
+            "tile_url": null,
+            "center": {"lat": 23.8103, "lng": 90.4125},
+            "zoom": 12,
+            "minZoom": 5,
+            "maxZoom": 18,
+            "marker_icon_url": "' . e(asset('images/map_marker.png')) . '",
+            "marker_icon_size": [36, 46],
+            "marker_icon_anchor": [18, 46],
+            "marker_popup_anchor": [0, -40]
+        }', true);
+
+        $mapConfig = is_array($barikoiConfig) ? $barikoiConfig : $defaultMapConfig;
     @endphp
     <script>
         // Server-rendered map configuration. A null tile_url means no Barikoi
