@@ -30,7 +30,7 @@
 
         {{-- Filters Sidebar --}}
         <aside class="w-72 shrink-0" :class="showFilters ? 'block' : 'hidden lg:block'">
-            <form action="{{ route('search') }}" method="GET" class="sticky top-24 bg-white border border-gray-100 rounded-2xl p-5 space-y-4">
+            <form id="searchFiltersForm" action="{{ route('search') }}" method="GET" class="sticky top-24 bg-white border border-gray-100 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between mb-1">
                     <h3 class="font-bold text-sm text-dark flex items-center gap-1.5">
                         <i class="material-icons text-primary text-lg">tune</i> Filters
@@ -100,7 +100,7 @@
                     <select name="bedrooms" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                         <option value="">Any</option>
                         @for($i = 1; $i <= 10; $i++)
-                            <option value="{{ $i }}" {{ request('bedrooms') == $i ? 'selected' : '' }}>{{ $i }}+</option>
+                            <option value="{{ $i }}" {{ request('bedrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
                         @endfor
                     </select>
                 </div>
@@ -111,7 +111,7 @@
                     <select name="bathrooms" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                         <option value="">Any</option>
                         @for($i = 1; $i <= 6; $i++)
-                            <option value="{{ $i }}" {{ request('bathrooms') == $i ? 'selected' : '' }}>{{ $i }}+</option>
+                            <option value="{{ $i }}" {{ request('bathrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
                         @endfor
                     </select>
                 </div>
@@ -141,7 +141,7 @@
                         <option value="">Any</option>
                         <option value="unfurnished" {{ request('furnishing_status') === 'unfurnished' ? 'selected' : '' }}>Unfurnished</option>
                         <option value="semi_furnished" {{ request('furnishing_status') === 'semi_furnished' ? 'selected' : '' }}>Semi Furnished</option>
-                        <option value="fully_furnished" {{ request('furnishing_status') === 'fully_furnished' ? 'selected' : '' }}>Fully Furnished</option>
+                        <option value="furnished" {{ request('furnishing_status') === 'furnished' ? 'selected' : '' }}>Fully Furnished</option>
                     </select>
                 </div>
 
@@ -149,6 +149,27 @@
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Available From</label>
                     <input type="date" name="available_from" value="{{ request('available_from') }}" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                </div>
+
+                {{-- Nearby / Radius --}}
+                <div>
+                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Distance</label>
+                    <input type="hidden" name="lat" id="nearbyLat" value="{{ request('lat') }}">
+                    <input type="hidden" name="lng" id="nearbyLng" value="{{ request('lng') }}">
+                    @if (request()->filled('lat') && request()->filled('lng'))
+                        <select name="radius" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                            @foreach ([1, 2, 5, 10, 25, 50, 100] as $km)
+                                <option value="{{ $km }}" {{ (int) request('radius', 5) === $km ? 'selected' : '' }}>Within {{ $km }} km</option>
+                            @endforeach
+                        </select>
+                        <p class="text-[10px] text-gray-400 mt-1.5 mb-0">Sorted by distance from your location.</p>
+                    @else
+                        <button type="button" onclick="findPropertiesNearMe()"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-gray-600 hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-1.5">
+                            <i class="material-icons text-[14px]">my_location</i> Use my location
+                        </button>
+                        <input type="hidden" name="radius" value="5">
+                    @endif
                 </div>
 
                 {{-- Verified Only --}}
@@ -176,13 +197,16 @@
                     </a>
                     <div class="flex items-center gap-1.5">
                         <i class="material-icons text-gray-400 text-[14px]">sort</i>
-                        @php $currentSort = request('sort', 'latest'); @endphp
+                        @php $currentSort = request('sort', request()->filled('lat') && request()->filled('lng') ? 'distance' : 'newest'); @endphp
                         <select onchange="window.location.href=this.value" class="bg-transparent border-none text-[11px] font-semibold text-gray-700 focus:outline-none cursor-pointer">
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'latest']) }}" {{ $currentSort === 'latest' ? 'selected' : '' }}>Latest</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}" {{ $currentSort === 'newest' ? 'selected' : '' }}>Newest</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'oldest']) }}" {{ $currentSort === 'oldest' ? 'selected' : '' }}>Oldest</option>
                             <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_low']) }}" {{ $currentSort === 'price_low' ? 'selected' : '' }}>Price ↑</option>
                             <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_high']) }}" {{ $currentSort === 'price_high' ? 'selected' : '' }}>Price ↓</option>
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'area']) }}" {{ $currentSort === 'area' ? 'selected' : '' }}>Area</option>
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'featured']) }}" {{ $currentSort === 'featured' ? 'selected' : '' }}>Featured</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'popular']) }}" {{ $currentSort === 'popular' ? 'selected' : '' }}>Most viewed</option>
+                            @if(request()->filled('lat') && request()->filled('lng'))
+                                <option value="{{ request()->fullUrlWithQuery(['sort' => 'distance']) }}" {{ $currentSort === 'distance' ? 'selected' : '' }}>Nearest</option>
+                            @endif
                         </select>
                     </div>
                 </div>
@@ -216,3 +240,27 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    <script>
+        function findPropertiesNearMe() {
+            const form = document.getElementById('searchFiltersForm');
+            const latInput = document.getElementById('nearbyLat');
+            const lngInput = document.getElementById('nearbyLng');
+
+            if (!form || !latInput || !lngInput) {
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(function (position) {
+                latInput.value = position.coords.latitude.toFixed(6);
+                lngInput.value = position.coords.longitude.toFixed(6);
+                form.submit();
+            });
+        }
+    </script>
+@endpush

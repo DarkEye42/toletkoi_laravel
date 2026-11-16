@@ -6,7 +6,10 @@
         ],
         [
             'title' => 'Moderation',
-            'items' => [['route' => 'admin.listings.index', 'label' => 'Listings', 'icon' => 'apartment']],
+            'items' => [
+                ['route' => 'admin.listings.index', 'label' => 'Listings', 'icon' => 'apartment'],
+                ['route' => 'admin.verifications.index', 'label' => 'Verifications', 'icon' => 'verified_user'],
+            ],
         ],
     ];
 

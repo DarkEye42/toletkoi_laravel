@@ -39,9 +39,10 @@ class SiteSettingSeeder extends Seeder
 
             // Listing
             ['group' => 'listing', 'key' => 'default_listing_duration', 'value' => '30', 'type' => 'number', 'description' => 'Default listing duration in days'],
-            ['group' => 'listing', 'key' => 'max_images_per_listing', 'value' => '10', 'type' => 'number', 'description' => 'Maximum images per listing'],
+            ['group' => 'listing', 'key' => 'max_images_per_listing', 'value' => '6', 'type' => 'number', 'description' => 'Maximum images per listing'],
             ['group' => 'listing', 'key' => 'listing_approval_required', 'value' => 'true', 'type' => 'boolean', 'description' => 'Require admin approval for listings'],
             ['group' => 'listing', 'key' => 'contact_unlock_credits', 'value' => '5', 'type' => 'number', 'description' => 'Credits needed to unlock contact info'],
+            ['group' => 'listing', 'key' => 'listing_retention_days', 'value' => '60', 'type' => 'number', 'description' => 'Days after expiry before a listing is archived'],
 
             // KoiFind
             ['group' => 'koifind', 'key' => 'koifind_enabled', 'value' => 'true', 'type' => 'boolean', 'description' => 'Enable KoiFind AI matching'],

@@ -31,13 +31,16 @@ class SearchRequest extends FormRequest
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:20'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:20'],
             'subtype_id' => ['nullable', 'integer', 'exists:property_subtypes,id'],
-            'furnishing_status' => ['nullable', 'in:unfurnished,semi_furnished,fully_furnished'],
+            'furnishing_status' => ['nullable', 'in:unfurnished,semi_furnished,furnished'],
+            'verified_only' => ['nullable', 'boolean'],
             'min_area' => ['nullable', 'numeric', 'min:0'],
             'max_area' => ['nullable', 'numeric', 'min:0'],
-            'sort' => ['nullable', 'in:newest,price_low,price_high,popular'],
+            'radius' => ['nullable', 'numeric', 'min:0.5', 'max:100'],
+            'sort' => ['nullable', 'in:newest,oldest,price_low,price_high,popular,distance'],
             'page' => ['nullable', 'integer', 'min:1'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'bbox' => ['nullable', 'string', 'regex:/^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/'],
             'zoom' => ['nullable', 'integer', 'min:1', 'max:20'],
         ];
     }

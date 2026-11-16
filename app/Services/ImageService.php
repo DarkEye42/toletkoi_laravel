@@ -34,6 +34,15 @@ class ImageService
     /** WebP quality for the thumbnail. */
     public const THUMB_QUALITY = 75;
 
+    /** Minimum width/height accepted for a listing photo. */
+    public const MIN_EDGE = 200;
+
+    /** Refuse decompression-bomb sources before GD allocates memory. */
+    public const MAX_SOURCE_PIXELS = 40_000_000;
+
+    /** Maximum upload size in bytes (5 MB). */
+    public const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
     /** MIME types we are willing to decode. */
     protected const ALLOWED_MIMES = [
         'image/jpeg',
@@ -116,10 +125,24 @@ class ImageService
             throw new RuntimeException("Unsupported image type: {$mime}");
         }
 
+        if ((int) $file->getSize() > self::MAX_FILE_BYTES) {
+            throw new RuntimeException('The uploaded image exceeds the 5MB limit.');
+        }
+
         // getimagesize() reads the real header, so a renamed .exe cannot pass.
         $info = @getimagesize($file->getRealPath());
         if ($info === false) {
             throw new RuntimeException('The uploaded file could not be read as an image.');
+        }
+
+        [$width, $height] = [(int) $info[0], (int) $info[1]];
+
+        if ($width < self::MIN_EDGE || $height < self::MIN_EDGE) {
+            throw new RuntimeException('Images must be at least ' . self::MIN_EDGE . 'x' . self::MIN_EDGE . ' pixels.');
+        }
+
+        if ($width * $height > self::MAX_SOURCE_PIXELS) {
+            throw new RuntimeException('The uploaded image dimensions are too large.');
         }
     }
 

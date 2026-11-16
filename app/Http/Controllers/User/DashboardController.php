@@ -19,11 +19,20 @@ class DashboardController extends Controller
         $user = Auth::user();
         $user->load('profile', 'activeSubscription.plan');
 
+        $myListingIds = Listing::where('user_id', $user->id)->pluck('id');
+
         $stats = [
+            'total_listings' => $myListingIds->count(),
             'active_listings' => Listing::where('user_id', $user->id)
-                ->where('status', 'active')->count(),
+                ->published()->count(),
             'pending_listings' => Listing::where('user_id', $user->id)
                 ->where('status', 'pending')->count(),
+            'expired_listings' => Listing::where('user_id', $user->id)
+                ->where('status', 'expired')->count(),
+            'rejected_listings' => Listing::where('user_id', $user->id)
+                ->where('status', 'rejected')->count(),
+            'total_views' => (int) \App\Models\ListingStat::whereIn('listing_id', $myListingIds)->sum('view_count'),
+            'listing_contact_unlocks' => ContactUnlock::whereIn('lead_id', $myListingIds)->count(),
             'favorites_count' => Favorite::where('user_id', $user->id)->count(),
             'contact_unlocks' => ContactUnlock::where('user_id', $user->id)->count(),
         ];

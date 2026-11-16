@@ -10,7 +10,7 @@
         <div class="card">
             <div class="card-body p-2">
                 <div class="flex flex-wrap gap-1">
-                    @foreach ([['key' => '', 'label' => 'All', 'count' => $counts['all']], ['key' => 'pending', 'label' => 'Pending', 'count' => $counts['pending']], ['key' => 'active', 'label' => 'Active', 'count' => $counts['active']], ['key' => 'rejected', 'label' => 'Rejected', 'count' => $counts['rejected']]] as $tab)
+                    @foreach ([['key' => '', 'label' => 'All', 'count' => $counts['all']], ['key' => 'pending', 'label' => 'Pending', 'count' => $counts['pending']], ['key' => 'active', 'label' => 'Active', 'count' => $counts['active']], ['key' => 'rejected', 'label' => 'Rejected', 'count' => $counts['rejected']], ['key' => 'expired', 'label' => 'Expired', 'count' => $counts['expired']]] as $tab)
                         @php $isActive = request('status', '') === $tab['key']; @endphp
                         <a href="{{ route('admin.listings.index', array_filter(['status' => $tab['key'], 'q' => request('q'), 'property_type_id' => request('property_type_id')])) }}"
                             class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors
@@ -128,13 +128,13 @@
                                     <td class="text-xs font-bold text-dark">৳{{ number_format($listing->price) }}</td>
                                     <td>
                                         <span
-                                            class="badge {{ $listing->status === 'active' ? 'badge-success' : ($listing->status === 'pending' ? 'badge-warning' : 'badge-danger') }}">
-                                            {{ ucfirst($listing->status) }}
+                                            class="badge {{ $listing->status === 'active' ? 'badge-success' : ($listing->status === 'pending' ? 'badge-warning' : ($listing->status === 'expired' || $listing->status === 'archived' ? 'badge-secondary' : 'badge-danger')) }}">
+                                            {{ $listing->statusLabel() }}
                                         </span>
                                     </td>
                                     <td>
                                         <div class="flex items-center justify-end gap-2">
-                                            @if ($listing->status !== 'active')
+                                            @if (in_array($listing->status, ['pending', 'rejected', 'expired'], true))
                                                 <form method="POST"
                                                     action="{{ route('admin.listings.approve', $listing) }}">
                                                     @csrf

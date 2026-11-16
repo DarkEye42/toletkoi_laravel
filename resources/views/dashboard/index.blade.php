@@ -10,6 +10,10 @@
         ['label' => 'Pending Review', 'value' => $stats['pending_listings'], 'icon' => 'hourglass_empty', 'color' => 'bg-[#fef5e5] text-[#ffae1f]'],
         ['label' => 'Favorite Homes', 'value' => $stats['favorites_count'], 'icon' => 'favorite', 'color' => 'bg-[#fbf2ef] text-[#fa896b]'],
         ['label' => 'Contacts Unlocked', 'value' => $stats['contact_unlocks'], 'icon' => 'lock_open', 'color' => 'bg-[#e6fffa] text-[#13deb9]'],
+        ['label' => 'My Listings', 'value' => $stats['total_listings'], 'icon' => 'apartment', 'color' => 'bg-[#ecf2ff] text-[#5d87ff]'],
+        ['label' => 'Total Views', 'value' => $stats['total_views'], 'icon' => 'visibility', 'color' => 'bg-[#fef5e5] text-[#ffae1f]'],
+        ['label' => 'Expired', 'value' => $stats['expired_listings'], 'icon' => 'event_busy', 'color' => 'bg-[#fbf2ef] text-[#fa896b]'],
+        ['label' => 'Enquiries Received', 'value' => $stats['listing_contact_unlocks'], 'icon' => 'support_agent', 'color' => 'bg-[#e6fffa] text-[#13deb9]'],
     ];
 @endphp
 <div class="space-y-6">

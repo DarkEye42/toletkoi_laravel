@@ -18,25 +18,24 @@ class HomeController extends Controller
     public function index()
     {
         $featuredListings = Listing::with(['propertyType', 'area.district.division', 'images'])
-            ->where('status', 'active')
-            ->where('is_featured', true)
-            ->where('featured_until', '>=', now())
+            ->published()
+            ->featured()
             ->limit(8)
             ->latest()
             ->get();
 
         $recentListings = Listing::with(['propertyType', 'area.district.division', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->limit(12)
             ->latest()
             ->get();
 
         $propertyTypes = PropertyType::withCount('listings')
-            ->whereHas('listings', fn($q) => $q->where('status', 'active'))
+            ->whereHas('listings', fn($q) => $q->published())
             ->get();
 
         $divisions = Division::withCount('listings')
-            ->whereHas('listings', fn($q) => $q->where('status', 'active'))
+            ->whereHas('listings', fn($q) => $q->published())
             ->get();
 
         $popularAreas = Area::where('is_popular', true)
@@ -51,7 +50,7 @@ class HomeController extends Controller
             ->get();
 
         $stats = [
-            'total_listings' => Listing::where('status', 'active')->count(),
+            'total_listings' => Listing::published()->count(),
             'total_divisions' => Division::count(),
             'total_areas' => Area::count(),
         ];
@@ -75,7 +74,7 @@ class HomeController extends Controller
         $districts = $division->districts()->withCount('listings')->get();
 
         $listings = Listing::with(['propertyType', 'area.district', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('division_id', $division->id)
             ->latest()
             ->paginate(12);
@@ -91,7 +90,7 @@ class HomeController extends Controller
         $areas = $district->areas()->withCount('listings')->get();
 
         $listings = Listing::with(['propertyType', 'area', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('district_id', $district->id)
             ->latest()
             ->paginate(12);
@@ -105,7 +104,7 @@ class HomeController extends Controller
     public function area(Division $division, District $district, Area $area)
     {
         $listings = Listing::with(['propertyType', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('area_id', $area->id)
             ->latest()
             ->paginate(12);
@@ -121,7 +120,7 @@ class HomeController extends Controller
         $subtypes = $propertyType->subtypes()->withCount('listings')->get();
 
         $listings = Listing::with(['area.district.division', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('property_type_id', $propertyType->id)
             ->latest()
             ->paginate(12);

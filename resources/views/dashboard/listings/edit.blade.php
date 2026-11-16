@@ -30,6 +30,17 @@
                 </select>
             </div>
             <div>
+                <label class="block text-sm font-medium text-gray-700">Property Sub-Type *</label>
+                <select name="subtype_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    <option value="">Select</option>
+                    @foreach($propertyTypes as $type)
+                        @foreach($type->subtypes as $subtype)
+                            <option value="{{ $subtype->id }}" data-type="{{ $type->id }}" {{ old('subtype_id', $listing->property_subtype_id) == $subtype->id ? 'selected' : '' }}>{{ $subtype->name }}</option>
+                        @endforeach
+                    @endforeach
+                </select>
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-700">Listing Type *</label>
                 <select name="listing_type" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     @foreach(['rent' => 'For Rent', 'sale' => 'For Sale', 'sublet' => 'Sublet', 'shared' => 'Shared'] as $val => $label)
@@ -52,7 +63,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Price Type</label>
                 <select name="price_type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-                    @foreach(['monthly' => 'Monthly', 'yearly' => 'Yearly', 'one_time' => 'One Time'] as $val => $label)
+                    @foreach(['monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily', 'yearly' => 'Yearly', 'one_time' => 'One Time', 'negotiable' => 'Negotiable'] as $val => $label)
                         <option value="{{ $val }}" {{ old('price_type', $listing->price_type) === $val ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -73,7 +84,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Furnishing</label>
                 <select name="furnishing_status" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-                    @foreach(['unfurnished' => 'Unfurnished', 'semi_furnished' => 'Semi Furnished', 'fully_furnished' => 'Fully Furnished'] as $val => $label)
+                    @foreach(['unfurnished' => 'Unfurnished', 'semi_furnished' => 'Semi Furnished', 'furnished' => 'Fully Furnished'] as $val => $label)
                         <option value="{{ $val }}" {{ old('furnishing_status', $listing->furnishing_status) === $val ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -105,8 +116,8 @@
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Area</label>
-                <select name="area_id" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                <label class="block text-sm font-medium text-gray-700">Area *</label>
+                <select name="area_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="">Select</option>
                     @foreach($areas as $area)
                         <option value="{{ $area->id }}" {{ old('area_id', $listing->area_id) == $area->id ? 'selected' : '' }}>{{ $area->name }}</option>
@@ -118,6 +129,7 @@
             <label class="block text-sm font-medium text-gray-700">Address *</label>
             <input type="text" name="address" value="{{ old('address', $listing->address) }}" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
         </div>
+        @include('dashboard.listings.partials.location-picker', ['lat' => $listing->lat, 'lng' => $listing->lng])
     </div>
 
     {{-- Description --}}
@@ -146,7 +158,7 @@
 
     {{-- Add More Images --}}
     <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-4">
-        <h3 class="text-lg font-semibold text-dark">Add More Photos</h3>
+        <h3 class="text-lg font-semibold text-dark">Add More Photos (max 6 total)</h3>
         <input type="file" name="images[]" multiple accept="image/*" class="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-emerald-100">
     </div>
 
@@ -167,4 +179,87 @@
         </div>
     </div>
 </form>
+
+@if($listing->images->count())
+    @php($imageIds = $listing->images->pluck('id')->all())
+    <div class="mt-8 max-w-4xl rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-4">
+        <h3 class="text-lg font-semibold text-dark">Manage Photos</h3>
+        <div class="grid gap-4 sm:grid-cols-3">
+            @foreach($listing->images as $index => $image)
+                <div class="rounded-xl border border-gray-100 p-3">
+                    <img src="{{ Storage::disk('public')->url($image->path) }}" class="h-32 w-full rounded-lg object-cover" alt="">
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if(!$image->is_primary)
+                            <form method="POST" action="{{ route('dashboard.listings.images.primary', [$listing, $image]) }}">
+                                @csrf
+                                <button class="rounded-lg bg-gray-100 px-2 py-1 text-xs font-semibold text-dark hover:bg-gray-200">Set primary</button>
+                            </form>
+                        @else
+                            <span class="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Primary</span>
+                        @endif
+
+                        @if($index > 0)
+                            @php
+                                $upOrder = $imageIds;
+                                [$upOrder[$index - 1], $upOrder[$index]] = [$upOrder[$index], $upOrder[$index - 1]];
+                            @endphp
+                            <form method="POST" action="{{ route('dashboard.listings.images.reorder', $listing) }}">
+                                @csrf
+                                @foreach($upOrder as $id)
+                                    <input type="hidden" name="image_ids[]" value="{{ $id }}">
+                                @endforeach
+                                <button class="rounded-lg bg-gray-100 px-2 py-1 text-xs font-semibold text-dark hover:bg-gray-200">Move up</button>
+                            </form>
+                        @endif
+
+                        @if($index < count($imageIds) - 1)
+                            @php
+                                $downOrder = $imageIds;
+                                [$downOrder[$index + 1], $downOrder[$index]] = [$downOrder[$index], $downOrder[$index + 1]];
+                            @endphp
+                            <form method="POST" action="{{ route('dashboard.listings.images.reorder', $listing) }}">
+                                @csrf
+                                @foreach($downOrder as $id)
+                                    <input type="hidden" name="image_ids[]" value="{{ $id }}">
+                                @endforeach
+                                <button class="rounded-lg bg-gray-100 px-2 py-1 text-xs font-semibold text-dark hover:bg-gray-200">Move down</button>
+                            </form>
+                        @endif
+
+                        <form method="POST" action="{{ route('dashboard.listings.images.destroy', [$listing, $image]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button class="rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                    onclick="return confirm('Delete this image?')">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
+
+@push('scripts')
+<script>
+(() => {
+    const typeSelect = document.querySelector('select[name="property_type_id"]');
+    const subtypeSelect = document.querySelector('select[name="subtype_id"]');
+    if (!typeSelect || !subtypeSelect) return;
+
+    const filterSubtypes = () => {
+        const typeId = typeSelect.value;
+        Array.from(subtypeSelect.options).forEach((option) => {
+            if (!option.value) return;
+            const matches = !typeId || option.dataset.type === typeId;
+            option.hidden = !matches;
+            option.disabled = !matches;
+            if (!matches && option.selected) subtypeSelect.value = '';
+        });
+    };
+
+    typeSelect.addEventListener('change', filterSubtypes);
+    filterSubtypes();
+})();
+</script>
+@endpush
 @endsection

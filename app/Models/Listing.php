@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Listing extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -39,6 +40,13 @@ class Listing extends Model
         'is_immediately_available',
         'status',
         'rejection_reason',
+        'published_at',
+        'expires_at',
+        'reviewed_at',
+        'approved_by',
+        'reminder_25_sent_at',
+        'reminder_28_sent_at',
+        'publication_cycle',
         'is_featured',
         'featured_until',
         'is_promoted',
@@ -62,6 +70,12 @@ class Listing extends Model
         'lng' => 'decimal:8',
         'available_from' => 'date',
         'is_immediately_available' => 'boolean',
+        'published_at' => 'datetime',
+        'expires_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+        'reminder_25_sent_at' => 'datetime',
+        'reminder_28_sent_at' => 'datetime',
+        'publication_cycle' => 'integer',
         'is_featured' => 'boolean',
         'featured_until' => 'datetime',
         'is_promoted' => 'boolean',
@@ -134,10 +148,33 @@ class Listing extends Model
         return $this->hasMany(Lead::class);
     }
 
+    public function lifecycleEvents()
+    {
+        return $this->hasMany(ListingLifecycleEvent::class)->latest();
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     // Scopes
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Listings that may be shown to the public: approved, active and not past
+     * their publication window.
+     */
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'active')
+            ->where(function ($q) {
+                $q->whereNull('expires_at')
+                  ->orWhere('expires_at', '>', now());
+            });
     }
 
     public function scopePending($query)
@@ -204,8 +241,12 @@ class Listing extends Model
      * Get route parameters for the SEO-friendly listing URL.
      * Returns array suitable for route('listings.show', $listing->getUrlParams())
      */
-    public function getUrlParams(): array
+    public function getUrlParams(): ?array
     {
+        if (!$this->district || !$this->area || !$this->propertyType || !$this->propertySubtype) {
+            return null;
+        }
+
         return [
             'district'     => $this->district->slug,
             'area'         => $this->area->slug,
@@ -217,10 +258,15 @@ class Listing extends Model
 
     /**
      * Get the full SEO-friendly URL path for this listing.
+     *
+     * Falls back to the browse page for legacy rows that are missing a
+     * required location/category relation instead of throwing.
      */
     public function getUrl(): string
     {
-        return route('listings.show', $this->getUrlParams());
+        $params = $this->getUrlParams();
+
+        return $params ? route('listings.show', $params) : route('listings.index');
     }
 
     public function getPrimaryImageUrl()
@@ -242,6 +288,47 @@ class Listing extends Model
 
     public function getFormattedPriceAttribute()
     {
-        return '৳' . number_format($this->price);
+        return '৳' . number_format((float) $this->price);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'active'
+            && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->status === 'expired'
+            || ($this->status === 'active' && $this->expires_at !== null && $this->expires_at->isPast());
+    }
+
+    public function canBeReactivated(): bool
+    {
+        return in_array($this->status, ['expired', 'inactive', 'rejected'], true);
+    }
+
+    public function daysRemaining(): ?int
+    {
+        if ($this->expires_at === null) {
+            return null;
+        }
+
+        return max(0, (int) now()->diffInDays($this->expires_at, false));
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'pending' => 'Pending review',
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'rejected' => 'Rejected',
+            'expired' => 'Expired',
+            'archived' => 'Archived',
+            'rented' => 'Rented',
+            'sold' => 'Sold',
+            default => ucfirst((string) $this->status),
+        };
     }
 }

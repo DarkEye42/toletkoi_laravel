@@ -16,6 +16,7 @@ class FavoriteController extends Controller
     public function index()
     {
         $favorites = Favorite::where('user_id', Auth::id())
+            ->whereHas('listing', fn ($query) => $query->published())
             ->with(['listing.propertyType', 'listing.images', 'listing.area.district'])
             ->latest()
             ->paginate(12);
@@ -28,6 +29,10 @@ class FavoriteController extends Controller
      */
     public function toggle(Listing $listing)
     {
+        if (!$listing->isPublished()) {
+            abort(404);
+        }
+
         $user = Auth::user();
 
         $existing = Favorite::where('user_id', $user->id)
@@ -47,6 +52,7 @@ class FavoriteController extends Controller
 
         if (request()->expectsJson()) {
             return response()->json([
+                'favorited' => $isFavorited,
                 'is_favorited' => $isFavorited,
                 'message' => $isFavorited ? 'Added to favorites' : 'Removed from favorites',
             ]);

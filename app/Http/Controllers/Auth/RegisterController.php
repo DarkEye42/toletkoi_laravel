@@ -10,6 +10,7 @@ use App\Models\UserPreference;
 use App\Models\CreditWallet;
 use App\Notifications\WelcomeNotification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -31,44 +32,48 @@ class RegisterController extends Controller
     {
         $validated = $request->validated();
 
-        // Create user
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'email_verification_token' => Str::random(60),
-        ]);
-
-        // Create user profile
-        UserProfile::create([
-            'user_id' => $user->id,
-            'phone' => $validated['phone'] ?? null,
-        ]);
-
-        // Create user preferences
-        UserPreference::create([
-            'user_id' => $user->id,
-            'language' => 'bn',
-            'currency' => 'BDT',
-        ]);
-
-        // Create credit wallet
-        CreditWallet::create([
-            'user_id' => $user->id,
-            'balance' => 50, // Welcome bonus
-        ]);
-
-        // Assign role (find or create with slug to avoid NOT NULL violations)
-        $roleName = $validated['role'];
-        $role = Role::where('name', $roleName)->first();
-        if (!$role) {
-            $role = Role::create([
-                'name' => $roleName,
-                'slug' => $roleName,
-                'guard_name' => 'web',
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'email_verification_token' => Str::random(60),
             ]);
-        }
-        $user->assignRole($role);
+
+            UserProfile::create([
+                'user_id' => $user->id,
+                'phone' => $validated['phone'] ?? null,
+            ]);
+
+            UserPreference::create([
+                'user_id' => $user->id,
+                'language' => 'bn',
+                'currency' => 'BDT',
+            ]);
+
+            CreditWallet::create([
+                'user_id' => $user->id,
+                'balance' => 50, // Welcome bonus
+            ]);
+
+            // Roles are seeded with a slug; matching on the display name
+            // ('landlord' vs 'Landlord') previously created a duplicate role
+            // without any permissions.
+            $roleSlug = $validated['role'];
+            $role = Role::where('slug', $roleSlug)->first();
+
+            if (!$role) {
+                $role = Role::create([
+                    'name' => ucfirst($roleSlug),
+                    'slug' => $roleSlug,
+                    'guard_name' => 'web',
+                ]);
+            }
+
+            $user->assignRole($role);
+
+            return $user;
+        });
 
         // Send verification email (queued)
         // Mail::to($user)->send(new VerifyEmail($user));

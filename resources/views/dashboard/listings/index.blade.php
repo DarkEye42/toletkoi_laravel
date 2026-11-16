@@ -41,15 +41,22 @@
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-sm text-muted">{{ $listing->propertyType->name ?? '-' }}</td>
                         <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-dark">৳{{ number_format($listing->price) }}</td>
-                        <td class="whitespace-nowrap px-6 py-4 text-sm text-muted">{{ number_format($listing->views_count) }}</td>
+                        <td class="whitespace-nowrap px-6 py-4 text-sm text-muted">{{ number_format($listing->stats->view_count ?? 0) }}</td>
                         <td class="whitespace-nowrap px-6 py-4">
                             <span class="inline-flex rounded-full px-2 py-1 text-xs font-medium
                                 {{ $listing->status === 'active' ? 'bg-green-50 text-green-700' : '' }}
                                 {{ $listing->status === 'pending' ? 'bg-yellow-50 text-yellow-700' : '' }}
                                 {{ $listing->status === 'rejected' ? 'bg-red-50 text-red-700' : '' }}
-                                {{ $listing->status === 'inactive' ? 'bg-gray-50 text-gray-700' : '' }}">
-                                {{ ucfirst($listing->status) }}
+                                {{ $listing->status === 'expired' ? 'bg-orange-50 text-orange-700' : '' }}
+                                {{ in_array($listing->status, ['inactive', 'archived'], true) ? 'bg-gray-50 text-gray-700' : '' }}">
+                                {{ $listing->statusLabel() }}
                             </span>
+                            @if($listing->status === 'active' && $listing->expires_at)
+                                <p class="mt-1 text-[11px] text-muted">Expires {{ $listing->expires_at->format('d M Y') }}</p>
+                            @endif
+                            @if($listing->status === 'rejected' && $listing->rejection_reason)
+                                <p class="mt-1 max-w-[220px] text-[11px] text-red-600">{{ $listing->rejection_reason }}</p>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-sm">
                             <div class="flex items-center gap-2">
@@ -57,6 +64,12 @@
                                     <a href="{{ $listing->getUrl() }}" target="_blank" class="text-muted hover:text-gray-700" title="View">👁️</a>
                                 @endif
                                 <a href="{{ route('dashboard.listings.edit', $listing) }}" class="text-primary hover:text-primary" title="Edit">✏️</a>
+                                @if($listing->canBeReactivated())
+                                    <form action="{{ route('dashboard.listings.reactivate', $listing) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="text-xs font-semibold text-primary hover:text-primary-dark" title="Reactivate">Reactivate</button>
+                                    </form>
+                                @endif
                                 <form action="{{ route('dashboard.listings.duplicate', $listing) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit" class="text-blue-600 hover:text-blue-700" title="Duplicate"></button>

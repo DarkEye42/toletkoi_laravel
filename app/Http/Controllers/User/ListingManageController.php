@@ -5,8 +5,10 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
+use App\Models\PropertyImage;
 use App\Models\PropertyType;
 use App\Models\Division;
+use App\Services\ListingLifecycleService;
 use App\Services\ListingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +17,7 @@ class ListingManageController extends Controller
 {
     public function __construct(
         protected ListingService $listingService,
+        protected ListingLifecycleService $lifecycleService,
     ) {}
 
     /**
@@ -22,7 +25,7 @@ class ListingManageController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Listing::where('user_id', Auth::id())->with('images');
+        $query = Listing::where('user_id', Auth::id())->with(['images', 'stats']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -86,6 +89,8 @@ class ListingManageController extends Controller
             abort(403);
         }
 
+        abort_if($listing->status === 'archived', 403, 'Archived listings can no longer be edited.');
+
         $listing->load('images');
         $propertyTypes = PropertyType::with('subtypes')->orderBy('name')->get();
         $divisions = Division::orderBy('name')->get();
@@ -104,6 +109,9 @@ class ListingManageController extends Controller
             abort(403);
         }
 
+        abort_if($listing->status === 'archived', 403, 'Archived listings can no longer be edited.');
+
+        $previousStatus = $listing->status;
         $validated = $request->validated();
 
         // Files are not part of validated() output; merge them in so
@@ -112,8 +120,15 @@ class ListingManageController extends Controller
 
         $this->listingService->updateListing($listing, $validated);
 
+        $needsReview = in_array($previousStatus, ['active', 'rejected', 'expired', 'inactive'], true);
+        if ($needsReview) {
+            $this->lifecycleService->submitForReview($listing->refresh(), Auth::user(), 'owner_edit');
+        }
+
         return redirect()->route('dashboard.listings.index')
-            ->with('success', 'Listing updated successfully!');
+            ->with('success', $needsReview
+                ? 'Listing updated and submitted for moderation.'
+                : 'Listing updated successfully!');
     }
 
     /**
@@ -144,5 +159,83 @@ class ListingManageController extends Controller
 
         return redirect()->route('dashboard.listings.index')
             ->with('success', 'Listing duplicated as a new draft!');
+    }
+
+    /**
+     * Ask for a fresh publication cycle on an expired/rejected listing.
+     */
+    public function reactivate(Listing $listing)
+    {
+        if ($listing->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!$listing->canBeReactivated()) {
+            return back()->withErrors([
+                'listing' => 'Only expired, inactive or rejected listings can be reactivated.',
+            ]);
+        }
+
+        $this->lifecycleService->requestReactivation($listing, Auth::user());
+
+        return redirect()->route('dashboard.listings.index')
+            ->with('success', 'Listing submitted for review. It will be published for another 30 days once approved.');
+    }
+
+    /**
+     * Add more images to an existing listing gallery.
+     */
+    public function addImages(Request $request, Listing $listing)
+    {
+        if ($listing->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'images' => ['required', 'array', 'max:' . $this->listingService->maxImages()],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+        ]);
+
+        $this->listingService->addImages($listing, $this->uploadedImages($request));
+
+        return back()->with('success', 'Images uploaded successfully.');
+    }
+
+    public function deleteImage(Listing $listing, PropertyImage $image)
+    {
+        if ($listing->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $this->listingService->deleteImage($listing, $image);
+
+        return back()->with('success', 'Image deleted.');
+    }
+
+    public function setPrimaryImage(Listing $listing, PropertyImage $image)
+    {
+        if ($listing->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $this->listingService->setPrimaryImage($listing, $image);
+
+        return back()->with('success', 'Primary image updated.');
+    }
+
+    public function reorderImages(Request $request, Listing $listing)
+    {
+        if ($listing->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'image_ids' => ['required', 'array'],
+            'image_ids.*' => ['integer'],
+        ]);
+
+        $this->listingService->reorderImages($listing, $validated['image_ids']);
+
+        return back()->with('success', 'Image order updated.');
     }
 }

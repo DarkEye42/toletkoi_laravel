@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             SubscriptionPlanSeeder::class,
             AdminUserSeeder::class,
             SiteSettingSeeder::class,
+            VerificationTypeSeeder::class,
             ToLetKoiDemoSeeder::class,
         ]);
     }

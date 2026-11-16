@@ -39,7 +39,7 @@ class ListingController extends Controller
      */
     public function show(District $district, $area, $propertyType, $propertySubtype, Listing $listing)
     {
-        if ($listing->status !== 'active') {
+        if (!$listing->isPublished()) {
             abort(404);
         }
 
@@ -47,6 +47,7 @@ class ListingController extends Controller
         $listing->load([
             'propertyType',
             'propertySubtype',
+            'district.division',
             'area.district.division',
             'images',
             'features',
@@ -57,6 +58,7 @@ class ListingController extends Controller
         // Validate that the URL slugs match the listing's actual relationships.
         // This prevents access via stale/incorrect slugs while keeping SEO-friendly URLs.
         if (
+            !$listing->district || !$listing->area || !$listing->propertyType || !$listing->propertySubtype ||
             $listing->district->slug !== $district->slug ||
             $listing->area->slug !== $area ||
             $listing->propertyType->slug !== $propertyType ||
@@ -83,8 +85,10 @@ class ListingController extends Controller
         }
 
         $relatedListings = $this->searchService->getRelated($listing);
+        $unlockCost = $this->creditService->getUnlockCost();
+        $walletBalance = Auth::check() ? $this->creditService->getBalance(Auth::user()) : null;
 
-        return view('listings.show', compact('listing', 'contactUnlocked', 'relatedListings'));
+        return view('listings.show', compact('listing', 'contactUnlocked', 'relatedListings', 'unlockCost', 'walletBalance'));
     }
 
     /**
@@ -97,25 +101,22 @@ class ListingController extends Controller
         $user = Auth::user();
         abort_if(!$user, 401, 'Unauthenticated.');
 
-        // Check if already unlocked
-        $alreadyUnlocked = ContactUnlock::where('user_id', $user->id)
-                ->where('lead_id', $listing->id)
-                ->exists();
-
-        if ($alreadyUnlocked) {
+        if (!$listing->isPublished()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Contact already unlocked.',
-                'contact' => [
-                    'name' => $listing->contact_name,
-                    'phone' => $listing->contact_phone,
-                    'email' => $listing->contact_email,
-                ],
-            ]);
+                'success' => false,
+                'message' => 'This listing is no longer available.',
+            ], 404);
+        }
+
+        if (!$listing->contact_phone && !$listing->contact_email) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This listing has no contact information available.',
+            ], 422);
         }
 
         try {
-            $this->creditService->deductForUnlock($user, $listing);
+            $transaction = $this->creditService->deductForUnlock($user, $listing);
         } catch (InsufficientCreditException $e) {
             return response()->json([
                 'success' => false,
@@ -123,14 +124,29 @@ class ListingController extends Controller
                 'credits_needed' => $e->creditsNeeded,
                 'credits_available' => $e->creditsAvailable,
             ], 402);
+        } catch (\DomainException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 404);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Lost a race against a concurrent unlock; the unique index means
+            // the contact is already available and no double charge occurred.
+            if (!$this->creditService->hasUnlocked($user, $listing)) {
+                throw $e;
+            }
+
+            $transaction = null;
         }
 
-        // Send notification with contact details
-        $user->notify(new ContactUnlockedNotification($user, $listing, $this->creditService->getUnlockCost()));
+        if ($transaction !== null) {
+            $user->notify(new ContactUnlockedNotification($user, $listing, $this->creditService->getUnlockCost()));
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Contact information unlocked successfully.',
+            'message' => $transaction === null ? 'Contact already unlocked.' : 'Contact information unlocked successfully.',
+            'credits_charged' => (int) ($transaction?->amount ?? 0),
             'contact' => [
                 'name' => $listing->contact_name,
                 'phone' => $listing->contact_phone,

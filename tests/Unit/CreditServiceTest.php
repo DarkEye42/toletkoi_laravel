@@ -105,7 +105,7 @@ class CreditServiceTest extends TestCase
     public function test_deduct_for_unlock_insufficient_credits(): void
     {
         $user = User::factory()->create();
-        CreditWallet::create(['user_id' => $user->id, 'balance' => 5]); // Less than unlock cost
+        CreditWallet::create(['user_id' => $user->id, 'balance' => 4]); // Less than the 5-credit unlock cost
 
         $listing = $this->createActiveListing();
 

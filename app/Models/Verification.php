@@ -13,18 +13,17 @@ class Verification extends Model
         'user_id',
         'verification_type_id',
         'status',
-        'submitted_at',
         'verified_at',
         'expires_at',
         'rejection_reason',
-        'notes',
         'verified_by',
+        'metadata',
     ];
 
     protected $casts = [
-        'submitted_at' => 'datetime',
         'verified_at' => 'datetime',
         'expires_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     // Relationships
@@ -56,7 +55,7 @@ class Verification extends Model
 
     public function scopeVerified($query)
     {
-        return $query->where('status', 'verified');
+        return $query->where('status', 'approved');
     }
 
     public function scopeRejected($query)

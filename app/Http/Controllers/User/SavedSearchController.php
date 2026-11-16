@@ -22,14 +22,15 @@ class SavedSearchController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'filters' => 'required|array',
+            'criteria' => 'required_without:filters|array',
+            'filters' => 'required_without:criteria|array',
         ]);
 
         SavedSearch::create([
             'user_id' => Auth::id(),
-            'name' => $request->name,
-            'filters' => $request->filters,
-            'email_alerts' => $request->boolean('email_alerts'),
+            'name' => $request->input('name'),
+            'criteria' => $request->input('criteria', $request->input('filters', [])),
+            'notify_new_matches' => $request->boolean('notify_new_matches', $request->boolean('email_alerts')),
         ]);
 
         if (request()->expectsJson()) {

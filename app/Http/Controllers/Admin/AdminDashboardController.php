@@ -7,7 +7,6 @@ use App\Models\BlogPost;
 use App\Models\ContactUnlock;
 use App\Models\CreditTransaction;
 use App\Models\Listing;
-use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -23,9 +22,9 @@ class AdminDashboardController extends Controller
     {
         $stats = [
             'total_users' => User::count(),
-            'total_listings' => Listing::withoutGlobalScopes()->count(),
-            'pending_listings' => Listing::withoutGlobalScopes()->where('status', 'pending')->count(),
-            'active_listings' => Listing::withoutGlobalScopes()->where('status', 'active')->count(),
+            'total_listings' => Listing::count(),
+            'pending_listings' => Listing::where('status', 'pending')->count(),
+            'active_listings' => Listing::published()->count(),
             'total_contact_unlocks' => ContactUnlock::count(),
             'credits_spent' => (int) CreditTransaction::where('type', 'spend')->sum('amount'),
         ];
@@ -42,7 +41,7 @@ class AdminDashboardController extends Controller
             return [$date => (int) ($registrations[$date] ?? 0)];
         });
 
-        $recentListings = Listing::withoutGlobalScopes()
+        $recentListings = Listing::query()
             ->with(['user', 'propertyType', 'area'])
             ->latest()
             ->limit(8)
@@ -50,7 +49,7 @@ class AdminDashboardController extends Controller
 
         $recentUsers = User::latest()->limit(8)->get();
 
-        $pendingByType = Listing::withoutGlobalScopes()
+        $pendingByType = Listing::query()
             ->where('status', 'pending')
             ->with('propertyType')
             ->get()

@@ -35,6 +35,18 @@
             </div>
 
             <div>
+                <label for="subtype_id" class="block text-sm font-medium text-gray-700">Property Sub-Type *</label>
+                <select id="subtype_id" name="subtype_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    <option value="">Select Sub-Type</option>
+                    @foreach($propertyTypes as $type)
+                        @foreach($type->subtypes as $subtype)
+                            <option value="{{ $subtype->id }}" data-type="{{ $type->id }}" {{ old('subtype_id') == $subtype->id ? 'selected' : '' }}>{{ $subtype->name }}</option>
+                        @endforeach
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
                 <label for="listing_type" class="block text-sm font-medium text-gray-700">Listing Type *</label>
                 <select id="listing_type" name="listing_type" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="rent" {{ old('listing_type') === 'rent' ? 'selected' : '' }}>For Rent</option>
@@ -58,9 +70,9 @@
             <div>
                 <label for="price_type" class="block text-sm font-medium text-gray-700">Price Type</label>
                 <select id="price_type" name="price_type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
-                    <option value="one_time">One Time</option>
+                    @foreach (['monthly' => 'Monthly', 'weekly' => 'Weekly', 'daily' => 'Daily', 'yearly' => 'Yearly', 'one_time' => 'One Time', 'negotiable' => 'Negotiable'] as $value => $label)
+                        <option value="{{ $value }}" {{ old('price_type', 'monthly') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
                 </select>
             </div>
         </div>
@@ -103,9 +115,9 @@
             <div>
                 <label for="furnishing_status" class="block text-sm font-medium text-gray-700">Furnishing</label>
                 <select id="furnishing_status" name="furnishing_status" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-                    <option value="unfurnished">Unfurnished</option>
-                    <option value="semi_furnished" {{ old('furnishing_status') === 'semi_furnished' ? 'selected' : '' }}>Semi Furnished</option>
-                    <option value="fully_furnished" {{ old('furnishing_status') === 'fully_furnished' ? 'selected' : '' }}>Fully Furnished</option>
+                    @foreach (['unfurnished' => 'Unfurnished', 'semi_furnished' => 'Semi Furnished', 'furnished' => 'Fully Furnished'] as $value => $label)
+                        <option value="{{ $value }}" {{ old('furnishing_status', 'unfurnished') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>
@@ -136,8 +148,8 @@
                 </select>
             </div>
             <div>
-                <label for="area_id" class="block text-sm font-medium text-gray-700">Area</label>
-                <select id="area_id" name="area_id" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                <label for="area_id" class="block text-sm font-medium text-gray-700">Area *</label>
+                <select id="area_id" name="area_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="">Select Area</option>
                 </select>
             </div>
@@ -148,18 +160,7 @@
                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20"
                    placeholder="House #, Road #, Block, Area">
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="lat" class="block text-sm font-medium text-gray-700">Latitude</label>
-                <input type="number" step="any" id="lat" name="lat" value="{{ old('lat') }}"
-                       class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-            </div>
-            <div>
-                <label for="lng" class="block text-sm font-medium text-gray-700">Longitude</label>
-                <input type="number" step="any" id="lng" name="lng" value="{{ old('lng') }}"
-                       class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
-            </div>
-        </div>
+        @include('dashboard.listings.partials.location-picker')
     </div>
 
     {{-- Description --}}
@@ -179,7 +180,8 @@
 
     {{-- Images --}}
     <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-6">
-        <h3 class="text-lg font-semibold text-dark">Photos (Max 20)</h3>
+        <h3 class="text-lg font-semibold text-dark">Photos (Max 6)</h3>
+        <p class="text-sm text-muted">JPEG, PNG, GIF or WebP, up to 5MB each. The first image becomes the primary photo.</p>
         <input type="file" name="images[]" multiple accept="image/*"
                class="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-emerald-100">
     </div>
@@ -217,13 +219,71 @@
 
 @push('scripts')
 <script>
-document.getElementById('division_id')?.addEventListener('change', async function() {
-    const divisionId = this.value;
+(() => {
+    const typeSelect = document.getElementById('property_type_id');
+    const subtypeSelect = document.getElementById('subtype_id');
+    const divisionSelect = document.getElementById('division_id');
     const districtSelect = document.getElementById('district_id');
-    if (!divisionId) { districtSelect.innerHTML = '<option value="">Select District</option>'; return; }
-    const res = await fetch(`/api/areas?division_id=${divisionId}`);
-    // Simplified: reload with division to populate districts
-});
+    const areaSelect = document.getElementById('area_id');
+    const oldDistrict = @json(old('district_id'));
+    const oldArea = @json(old('area_id'));
+
+    const filterSubtypes = () => {
+        const typeId = typeSelect.value;
+        Array.from(subtypeSelect.options).forEach((option) => {
+            if (!option.value) return;
+            const matches = !typeId || option.dataset.type === typeId;
+            option.hidden = !matches;
+            option.disabled = !matches;
+            if (!matches && option.selected) subtypeSelect.value = '';
+        });
+    };
+
+    const loadDistricts = async (divisionId, selected = null) => {
+        districtSelect.innerHTML = '<option value="">Select District</option>';
+        areaSelect.innerHTML = '<option value="">Select Area</option>';
+        if (!divisionId) return;
+
+        const res = await fetch(`/api/districts/${divisionId}`);
+        if (!res.ok) return;
+        const districts = await res.json();
+        districts.forEach((district) => {
+            const option = document.createElement('option');
+            option.value = district.id;
+            option.textContent = district.name;
+            if (String(selected) === String(district.id)) option.selected = true;
+            districtSelect.appendChild(option);
+        });
+    };
+
+    const loadAreas = async (districtId, selected = null) => {
+        areaSelect.innerHTML = '<option value="">Select Area</option>';
+        if (!districtId) return;
+
+        const res = await fetch(`/api/areas/${districtId}`);
+        if (!res.ok) return;
+        const areas = await res.json();
+        areas.forEach((area) => {
+            const option = document.createElement('option');
+            option.value = area.id;
+            option.textContent = area.name;
+            if (String(selected) === String(area.id)) option.selected = true;
+            areaSelect.appendChild(option);
+        });
+    };
+
+    typeSelect?.addEventListener('change', filterSubtypes);
+    divisionSelect?.addEventListener('change', () => loadDistricts(divisionSelect.value));
+    districtSelect?.addEventListener('change', () => loadAreas(districtSelect.value));
+
+    filterSubtypes();
+
+    if (divisionSelect.value) {
+        loadDistricts(divisionSelect.value, oldDistrict).then(() => {
+            if (districtSelect.value) loadAreas(districtSelect.value, oldArea);
+        });
+    }
+})();
 </script>
 @endpush
 @endsection

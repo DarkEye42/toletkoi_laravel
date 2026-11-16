@@ -6,16 +6,28 @@ use App\Models\Listing;
 use App\Models\ListingFeature;
 use App\Models\PropertyImage;
 use App\Models\User;
+use App\Notifications\ListingSubmittedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ListingService
 {
     public function __construct(
-        protected ImageService $imageService
+        protected ImageService $imageService,
+        protected ListingLifecycleService $lifecycleService,
     ) {
+    }
+
+    /**
+     * Maximum gallery images per listing, configurable by admins.
+     */
+    public function maxImages(): int
+    {
+        return max(1, (int) setting('max_images_per_listing', 6));
     }
 
     /**
@@ -33,7 +45,7 @@ class ListingService
      */
     public function createListing(User $user, array $data): Listing
     {
-        return DB::transaction(function () use ($user, $data) {
+        $listing = DB::transaction(function () use ($user, $data) {
             $listing = Listing::create($this->buildAttributes($data, $user, true));
 
             $this->createFeatureRecord($listing, $data);
@@ -42,8 +54,27 @@ class ListingService
                 $this->uploadImages($listing, $data['images']);
             }
 
+            $this->lifecycleService->recordEvent(
+                $listing,
+                ListingLifecycleService::EVENT_REVIEW_REQUESTED,
+                $user,
+                null,
+                'pending'
+            );
+
             return $listing;
         });
+
+        try {
+            $user->notify(new ListingSubmittedNotification($listing));
+        } catch (\Throwable $e) {
+            Log::warning('Listing submitted notification failed.', [
+                'listing_id' => $listing->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $listing;
     }
 
     /**
@@ -125,11 +156,26 @@ class ListingService
             ->all();
 
         DB::transaction(function () use ($listing) {
+            $from = $listing->status;
+
+            $listing->update(['status' => 'archived']);
             $listing->images()->delete();
             $listing->features()->delete();
             $listing->stats()->delete();
             $listing->views()->delete();
+
+            // Soft delete keeps leads, rental agreements and financial history
+            // intact while removing the listing from every public surface.
             $listing->delete();
+
+            $this->lifecycleService->recordEvent(
+                $listing,
+                ListingLifecycleService::EVENT_ARCHIVED,
+                null,
+                $from,
+                'archived',
+                ['reason' => 'deleted']
+            );
         });
 
         // Only remove the files once the database rows are committed, so a
@@ -170,32 +216,52 @@ class ListingService
     public function duplicateListing(Listing $original, User $user): Listing
     {
         $data = $original->toArray();
-        unset($data['id'], $data['created_at'], $data['updated_at'], $data['deleted_at']);
+        unset(
+            $data['id'], $data['created_at'], $data['updated_at'], $data['deleted_at'],
+            $data['images'], $data['features'], $data['stats'], $data['user'],
+            $data['property_type'], $data['property_subtype'], $data['division'],
+            $data['district'], $data['area'],
+            $data['published_at'], $data['expires_at'], $data['reviewed_at'],
+            $data['approved_by'], $data['publication_cycle'], $data['status'],
+        );
         $data['title'] = $data['title'] . ' (Copy)';
         $data['subtype_id'] = $data['property_subtype_id'];
 
         $imageRecords = $original->images()
             ->orderBy('sort_order')
-            ->get(['path', 'original_name', 'is_primary', 'sort_order']);
+            ->get();
 
         $listing = $this->createListing($user, $data);
 
         $sortOrder = 0;
 
         foreach ($imageRecords as $img) {
-            if ($img->path && Storage::disk('public')->exists($img->path)) {
-                $contents = Storage::disk('public')->get($img->path);
-                $filename = basename($img->path);
-                $newPath = 'listings/' . $listing->id . '/' . $filename;
-                Storage::disk('public')->put($newPath, $contents);
-                PropertyImage::create([
-                    'listing_id'    => $listing->id,
-                    'path'          => $newPath,
-                    'original_name' => $img->original_name,
-                    'sort_order'    => $sortOrder++,
-                    'is_primary'    => $img->is_primary,
-                ]);
+            if (!$img->path || !Storage::disk('public')->exists($img->path)) {
+                continue;
             }
+
+            $filename = basename($img->path);
+            $newPath = 'listings/' . $listing->id . '/' . $filename;
+            Storage::disk('public')->put($newPath, Storage::disk('public')->get($img->path));
+
+            $newThumbnailPath = null;
+
+            if ($img->thumbnail_path && Storage::disk('public')->exists($img->thumbnail_path)) {
+                $newThumbnailPath = 'listings/' . $listing->id . '/thumbnails/' . basename($img->thumbnail_path);
+                Storage::disk('public')->put($newThumbnailPath, Storage::disk('public')->get($img->thumbnail_path));
+            }
+
+            PropertyImage::create([
+                'listing_id'     => $listing->id,
+                'path'           => $newPath,
+                'thumbnail_path' => $newThumbnailPath,
+                'original_name'  => $img->original_name,
+                'sort_order'     => $sortOrder++,
+                'is_primary'     => $img->is_primary,
+                'width'          => $img->width,
+                'height'         => $img->height,
+                'size'           => $img->size,
+            ]);
         }
 
         return $listing;
@@ -272,33 +338,149 @@ class ListingService
     protected function uploadImages(Listing $listing, array $images): void
     {
         $existingCount = $listing->images()->count();
+        $maxImages = $this->maxImages();
 
-        foreach ($images as $index => $image) {
-            if (!$image instanceof UploadedFile) {
-                throw new \InvalidArgumentException(sprintf(
-                    'Image at index %s must be an instance of %s, %s given.',
-                    $index,
-                    UploadedFile::class,
-                    is_object($image) ? get_class($image) : gettype($image)
-                ));
+        if ($existingCount + count($images) > $maxImages) {
+            $remaining = max(0, $maxImages - $existingCount);
+
+            throw ValidationException::withMessages([
+                'images' => $remaining === 0
+                    ? "This listing already has the maximum of {$maxImages} images."
+                    : "You can add {$remaining} more image(s); the maximum is {$maxImages} per listing.",
+            ]);
+        }
+
+        $storedPaths = [];
+
+        try {
+            foreach ($images as $index => $image) {
+                if (!$image instanceof UploadedFile) {
+                    throw new \InvalidArgumentException(sprintf(
+                        'Image at index %s must be an instance of %s, %s given.',
+                        $index,
+                        UploadedFile::class,
+                        is_object($image) ? get_class($image) : gettype($image)
+                    ));
+                }
+
+                $processed = $this->imageService->processListingImage(
+                    $image,
+                    'listings/' . $listing->id
+                );
+
+                $storedPaths[] = $processed['path'];
+                $storedPaths[] = $processed['thumbnail_path'];
+
+                PropertyImage::create([
+                    'listing_id'     => $listing->id,
+                    'path'           => $processed['path'],
+                    'thumbnail_path' => $processed['thumbnail_path'],
+                    'original_name'  => $image->getClientOriginalName(),
+                    'sort_order'     => $existingCount + $index,
+                    'is_primary'     => ($existingCount === 0 && $index === 0),
+                    'width'          => $processed['width'],
+                    'height'         => $processed['height'],
+                    'size'           => $processed['size'],
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // A failed upload must not leave orphaned files behind when the
+            // surrounding transaction rolls back the database rows.
+            $this->deleteStoredFiles($storedPaths);
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Add more gallery images to an existing listing.
+     *
+     * @param  array<int, UploadedFile>  $images
+     */
+    public function addImages(Listing $listing, array $images): void
+    {
+        DB::transaction(fn () => $this->uploadImages($listing, $images));
+    }
+
+    /**
+     * Remove one image, promote a replacement primary image if needed and
+     * only delete the stored files after the database change committed.
+     */
+    public function deleteImage(Listing $listing, PropertyImage $image): void
+    {
+        if ($image->listing_id !== $listing->id) {
+            abort(404);
+        }
+
+        $paths = array_filter([$image->path, $image->thumbnail_path]);
+        $wasPrimary = (bool) $image->is_primary;
+
+        DB::transaction(function () use ($listing, $image, $wasPrimary) {
+            $image->delete();
+
+            if ($wasPrimary) {
+                $replacement = $listing->images()->orderBy('sort_order')->first();
+
+                if ($replacement) {
+                    $listing->images()->update(['is_primary' => false]);
+                    $replacement->update(['is_primary' => true]);
+                }
             }
 
-            $processed = $this->imageService->processListingImage(
-                $image,
-                'listings/' . $listing->id
-            );
+            $this->resequenceImages($listing);
+        });
 
-            PropertyImage::create([
-                'listing_id'     => $listing->id,
-                'path'           => $processed['path'],
-                'thumbnail_path' => $processed['thumbnail_path'],
-                'original_name'  => $image->getClientOriginalName(),
-                'sort_order'     => $existingCount + $index,
-                'is_primary'     => ($existingCount === 0 && $index === 0),
-                'width'          => $processed['width'],
-                'height'         => $processed['height'],
-                'size'           => $processed['size'],
+        $this->deleteStoredFiles($paths);
+    }
+
+    public function setPrimaryImage(Listing $listing, PropertyImage $image): void
+    {
+        if ($image->listing_id !== $listing->id) {
+            abort(404);
+        }
+
+        DB::transaction(function () use ($listing, $image) {
+            $listing->images()->update(['is_primary' => false]);
+            $image->update(['is_primary' => true]);
+        });
+    }
+
+    /**
+     * Persist a new image order. The first image becomes the primary one.
+     *
+     * @param  array<int, int|string>  $imageIds
+     */
+    public function reorderImages(Listing $listing, array $imageIds): void
+    {
+        $ownedIds = $listing->images()->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        $ordered = array_values(array_filter(array_map('intval', $imageIds)));
+        sort($ownedIds);
+        $sortedRequested = $ordered;
+        sort($sortedRequested);
+
+        if ($ownedIds !== $sortedRequested) {
+            throw ValidationException::withMessages([
+                'images' => 'The image order payload does not match this listing.',
             ]);
+        }
+
+        DB::transaction(function () use ($listing, $ordered) {
+            foreach ($ordered as $index => $id) {
+                $listing->images()->whereKey($id)->update([
+                    'sort_order' => $index,
+                    'is_primary' => $index === 0,
+                ]);
+            }
+        });
+    }
+
+    protected function resequenceImages(Listing $listing): void
+    {
+        $images = $listing->images()->orderBy('sort_order')->orderBy('id')->get();
+
+        foreach ($images as $index => $image) {
+            $image->update(['sort_order' => $index]);
         }
     }
 

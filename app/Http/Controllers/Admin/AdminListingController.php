@@ -6,17 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\PropertyType;
 use App\Notifications\ListingApprovedNotification;
+use App\Services\ListingLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class AdminListingController extends Controller
 {
+    public function __construct(
+        protected ListingLifecycleService $lifecycleService,
+    ) {}
+
     /**
      * Paginated listing queue with status and search filters.
      */
     public function index(Request $request)
     {
-        $listings = Listing::withoutGlobalScopes()
+        $listings = Listing::query()
             ->with(['user', 'propertyType', 'division', 'district', 'area', 'images'])
             ->when($request->filled('status'), fn($q) => $q->where('status', $request->input('status')))
             ->when($request->filled('property_type_id'), fn($q) => $q->where('property_type_id', $request->input('property_type_id')))
@@ -33,10 +38,11 @@ class AdminListingController extends Controller
         $propertyTypes = PropertyType::orderBy('name')->get();
 
         $counts = [
-            'all' => Listing::withoutGlobalScopes()->count(),
-            'pending' => Listing::withoutGlobalScopes()->where('status', 'pending')->count(),
-            'active' => Listing::withoutGlobalScopes()->where('status', 'active')->count(),
-            'rejected' => Listing::withoutGlobalScopes()->where('status', 'rejected')->count(),
+            'all' => Listing::count(),
+            'pending' => Listing::where('status', 'pending')->count(),
+            'active' => Listing::where('status', 'active')->count(),
+            'rejected' => Listing::where('status', 'rejected')->count(),
+            'expired' => Listing::where('status', 'expired')->count(),
         ];
 
         return view('admin.listings.index', compact('listings', 'propertyTypes', 'counts'));
@@ -47,20 +53,20 @@ class AdminListingController extends Controller
      */
     public function show(Listing $listing)
     {
-        $listing->load(['user', 'propertyType', 'propertySubtype', 'division', 'district', 'area', 'images', 'features', 'stats']);
+        $listing->load([
+            'user', 'propertyType', 'propertySubtype', 'division', 'district',
+            'area', 'images', 'features', 'stats', 'lifecycleEvents.actor', 'approvedBy',
+        ]);
 
         return view('admin.listings.show', compact('listing'));
     }
 
     /**
-     * Approve a listing so it becomes publicly visible.
+     * Approve a listing and start a fresh publication window.
      */
     public function approve(Listing $listing)
     {
-        $listing->update([
-            'status' => 'active',
-            'rejection_reason' => null,
-        ]);
+        $this->lifecycleService->approve($listing, request()->user());
 
         try {
             $listing->user->notify(new ListingApprovedNotification($listing));
@@ -84,10 +90,7 @@ class AdminListingController extends Controller
             'rejection_reason' => ['required', 'string', 'max:500'],
         ]);
 
-        $listing->update([
-            'status' => 'rejected',
-            'rejection_reason' => $validated['rejection_reason'],
-        ]);
+        $this->lifecycleService->reject($listing, $request->user(), $validated['rejection_reason']);
 
         return back()->with('success', "Listing \"{$listing->title}\" rejected.");
     }

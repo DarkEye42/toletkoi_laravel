@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\DB;
 class CreditService
 {
     /**
-     * Cost per contact unlock in credits.
+     * Cost per contact unlock in credits, configurable from site settings.
      */
     public function getUnlockCost(): int
     {
-        return (int) setting('credits.contact_unlock', 50);
+        return max(0, (int) setting('contact_unlock_credits', 5));
     }
 
     /**
@@ -57,50 +57,71 @@ class CreditService
     }
 
     /**
-     * Deduct credits for a contact unlock. Returns true on success, throws on failure.
+     * Deduct credits for a contact unlock.
+     *
+     * Returns the credit transaction, or null when the contact was already
+     * unlocked (or the user owns the listing) so callers never double-charge.
+     *
+     * @throws \App\Exceptions\InsufficientCreditException
      */
-    public function deductForUnlock(User $user, Listing $listing): CreditTransaction
+    public function deductForUnlock(User $user, Listing $listing): ?CreditTransaction
     {
-        $unlockCost = $this->getUnlockCost();
-
-        // Subscription users don't pay credits
-        if ($this->hasSubscriptionAllowance($user)) {
-            $this->createUnlockRecord($user, $listing, 0);
-            $wallet = $this->getWallet($user);
-            return CreditTransaction::create([
-                'wallet_id' => $wallet->id,
-                'user_id' => $user->id,
-                'type' => 'spend',
-                'amount' => 0,
-                'balance_after' => $wallet->balance,
-                'description' => "Contact unlock for listing #{$listing->id} (subscription)",
-                'reference_type' => Listing::class,
-                'reference_id' => $listing->id,
-            ]);
+        if (!$listing->isPublished()) {
+            throw new \DomainException('This listing is not available for contact unlock.');
         }
 
-        $this->getWallet($user);
+        if ($user->id === $listing->user_id) {
+            return null;
+        }
 
-        return DB::transaction(function () use ($unlockCost, $user, $listing) {
-            // Re-fetch the wallet inside the transaction and lock the row so two
-            // concurrent unlocks can't both pass the balance check.
-            $wallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+        if ($this->hasUnlocked($user, $listing)) {
+            return null;
+        }
 
-            if ($wallet->balance < $unlockCost) {
+        return DB::transaction(function () use ($user, $listing) {
+            // Re-check inside the transaction; the unique (user_id, lead_id)
+            // index is the final guard against two concurrent requests.
+            if ($this->hasUnlocked($user, $listing)) {
+                return null;
+            }
+
+            $unlockCost = $this->getUnlockCost();
+            $wallet = $this->getWallet($user);
+
+            if ($this->hasSubscriptionAllowance($user)) {
+                $this->createUnlockRecord($user, $listing, 0);
+
+                return CreditTransaction::create([
+                    'wallet_id' => $wallet->id,
+                    'user_id' => $user->id,
+                    'type' => 'spend',
+                    'amount' => 0,
+                    'balance_after' => $wallet->balance,
+                    'description' => "Contact unlock for listing #{$listing->id} (subscription)",
+                    'reference_type' => Listing::class,
+                    'reference_id' => $listing->id,
+                ]);
+            }
+
+            // Lock the wallet row so concurrent unlocks can't both pass the
+            // balance check.
+            $lockedWallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedWallet->balance < $unlockCost) {
                 throw new \App\Exceptions\InsufficientCreditException(
                     $unlockCost,
-                    $wallet->balance
+                    $lockedWallet->balance
                 );
             }
 
-            $wallet->decrement('balance', $unlockCost);
+            $lockedWallet->decrement('balance', $unlockCost);
 
             $transaction = CreditTransaction::create([
-                'wallet_id' => $wallet->id,
+                'wallet_id' => $lockedWallet->id,
                 'user_id' => $user->id,
                 'type' => 'spend',
                 'amount' => $unlockCost,
-                'balance_after' => $wallet->fresh()->balance,
+                'balance_after' => $lockedWallet->fresh()->balance,
                 'description' => "Contact unlock for listing #{$listing->id}",
                 'reference_type' => Listing::class,
                 'reference_id' => $listing->id,
@@ -110,6 +131,13 @@ class CreditService
 
             return $transaction;
         });
+    }
+
+    public function hasUnlocked(User $user, Listing $listing): bool
+    {
+        return \App\Models\ContactUnlock::where('user_id', $user->id)
+            ->where('lead_id', $listing->id)
+            ->exists();
     }
 
     /**

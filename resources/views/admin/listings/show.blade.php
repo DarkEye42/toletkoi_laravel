@@ -28,7 +28,7 @@
                     </div>
                     <div>
                         <p class="text-xs text-muted mb-0">Current status</p>
-                        <p class="text-base font-bold text-dark mb-0">{{ ucfirst($listing->status) }}</p>
+                        <p class="text-base font-bold text-dark mb-0">{{ $listing->statusLabel() }}</p>
                         @if ($listing->status === 'rejected' && $listing->rejection_reason)
                             <p class="text-[11px] text-danger mb-0">Reason: {{ $listing->rejection_reason }}</p>
                         @endif
@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    @if ($listing->status !== 'active')
+                    @if (in_array($listing->status, ['pending', 'rejected', 'expired'], true))
                         <form method="POST" action="{{ route('admin.listings.approve', $listing) }}">
                             @csrf
                             <button type="submit" class="btn btn-success btn-sm"><i
@@ -241,6 +241,59 @@
                                 </div>
                             @endforeach
                         </dl>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="text-base font-bold text-dark mb-0">Lifecycle</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="space-y-2.5 text-xs">
+                            <div class="flex justify-between gap-3">
+                                <dt class="text-muted font-medium">Publication cycle</dt>
+                                <dd class="text-dark font-semibold mb-0">{{ $listing->publication_cycle ?? 0 }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <dt class="text-muted font-medium">Published</dt>
+                                <dd class="text-dark font-semibold mb-0">
+                                    {{ $listing->published_at?->format('M d, Y') ?? '—' }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <dt class="text-muted font-medium">Expires</dt>
+                                <dd class="text-dark font-semibold mb-0">
+                                    {{ $listing->expires_at?->format('M d, Y') ?? '—' }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <dt class="text-muted font-medium">Reviewed by</dt>
+                                <dd class="text-dark font-semibold mb-0">{{ $listing->approvedBy->name ?? '—' }}</dd>
+                            </div>
+                        </dl>
+
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <p class="text-[11px] font-bold text-muted uppercase tracking-wide mb-3">History</p>
+                            @forelse ($listing->lifecycleEvents as $event)
+                                <div class="flex gap-2.5 pb-3 last:pb-0">
+                                    <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] font-semibold text-dark mb-0">
+                                            {{ ucfirst(str_replace('_', ' ', $event->event)) }}
+                                        </p>
+                                        <p class="text-[10px] text-muted mb-0">
+                                            {{ $event->created_at?->format('M d, Y H:i') }}
+                                            @if ($event->actor)
+                                                · {{ $event->actor->name }}
+                                            @endif
+                                        </p>
+                                        @if ($event->notes)
+                                            <p class="text-[10px] text-gray-500 mt-0.5 mb-0">{{ $event->notes }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-[11px] text-muted mb-0">No lifecycle events yet.</p>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
 

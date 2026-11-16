@@ -23,7 +23,7 @@ class SearchService
             'images',
             'features',
         ])
-        ->where('status', 'active');
+        ->published();
 
         $this->applyTextFilter($query, $request);
         $this->applyCategoryFilters($query, $request);
@@ -31,13 +31,24 @@ class SearchService
         $this->applyBudgetFilter($query, $request);
         $this->applySizeFilters($query, $request);
         $this->applyFeatureFilters($query, $request);
+        $this->applyRadiusFilter($query, $request);
 
-        // Verified only
+        // Verified owners keep the KYC flag on user_profiles, not users.
         if ($request->boolean('verified_only')) {
-            $query->whereHas('user', fn($q) => $q->where('nid_verified_at', '!=', null));
+            $query->whereHas(
+                'user.profile',
+                fn (Builder $q) => $q->whereNotNull('nid_verified_at')
+            );
         }
 
-        return $this->applySorting($query, $request->input('sort', 'newest'));
+        $hasCoordinates = $request->filled('lat') && $request->filled('lng');
+        $sort = (string) $request->input('sort', $hasCoordinates ? 'distance' : 'newest');
+
+        if ($sort === 'distance' && !$hasCoordinates) {
+            $sort = 'newest';
+        }
+
+        return $this->applySorting($query, $sort);
     }
 
     /**
@@ -156,6 +167,41 @@ class SearchService
     }
 
     /**
+     * Nearby search: bounding box pre-filter plus accurate haversine filtering
+     * and distance ordering on MySQL. SQLite (test environment) falls back to
+     * the bounding box because its bundled build may lack trig functions.
+     */
+    protected function applyRadiusFilter(Builder $query, Request $request): void
+    {
+        if (!$request->filled('lat') || !$request->filled('lng')) {
+            return;
+        }
+
+        $lat = (float) $request->input('lat');
+        $lng = (float) $request->input('lng');
+        $radiusKm = min(100.0, max(0.5, (float) $request->input('radius', 5)));
+
+        $latDelta = $radiusKm / 111.045;
+        $lngDelta = $radiusKm / (111.045 * max(cos(deg2rad($lat)), 0.01));
+
+        $query->whereNotNull('lat')
+            ->whereNotNull('lng')
+            ->whereBetween('lat', [$lat - $latDelta, $lat + $latDelta])
+            ->whereBetween('lng', [$lng - $lngDelta, $lng + $lngDelta]);
+
+        if ($query->getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
+        $haversine = '(6371 * acos(LEAST(1, GREATEST(-1, '
+            . 'cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) '
+            . '+ sin(radians(?)) * sin(radians(lat))))))';
+
+        $query->whereRaw("{$haversine} <= ?", [$lat, $lng, $lat, $radiusKm])
+            ->selectRaw("listings.*, {$haversine} AS distance", [$lat, $lng, $lat]);
+    }
+
+    /**
      * Boolean feature filters backed by the listing_features table.
      */
     protected function applyFeatureFilters(Builder $query, Request $request): void
@@ -190,6 +236,8 @@ class SearchService
             'price_low'   => $query->orderBy('price', 'asc'),
             'price_high'  => $query->orderBy('price', 'desc'),
             'popular'     => $this->applyPopularSort($query),
+            'oldest'      => $query->orderBy('listings.created_at'),
+            'distance'    => $query->orderBy('distance')->orderByDesc('listings.created_at'),
             'newest'      => $query->orderByDesc('listings.created_at'),
             default       => $query->orderByDesc('listings.created_at'),
         };
@@ -217,7 +265,7 @@ class SearchService
     public function getFeatured(int $limit = 6): \Illuminate\Database\Eloquent\Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('is_featured', true)
             ->orderByDesc('created_at')
             ->limit($limit)
@@ -230,7 +278,7 @@ class SearchService
     public function getRecent(int $limit = 8): \Illuminate\Database\Eloquent\Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get();
@@ -242,7 +290,7 @@ class SearchService
     public function getRelated(Listing $listing, int $limit = 4): \Illuminate\Database\Eloquent\Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where('id', '!=', $listing->id)
             ->where(function (Builder $q) use ($listing) {
                 $q->where('area_id', $listing->area_id)
@@ -260,7 +308,7 @@ class SearchService
     public function getByRegion(string $column, int $regionId, int $perPage = 12)
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
-            ->where('status', 'active')
+            ->published()
             ->where($column, $regionId)
             ->orderByDesc('created_at')
             ->paginate($perPage);

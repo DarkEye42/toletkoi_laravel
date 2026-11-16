@@ -14,13 +14,19 @@ class MapSearchController extends Controller
     public function index(SearchRequest $request)
     {
         $query = Listing::with(['propertyType', 'area.district.division'])
-            ->where('status', 'active')
+            ->published()
             ->whereNotNull('lat')
             ->whereNotNull('lng');
 
         // Apply same filters as search
         if ($request->filled('division_id')) {
             $query->where('division_id', $request->division_id);
+        }
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+        if ($request->filled('area_id')) {
+            $query->where('area_id', $request->area_id);
         }
         if ($request->filled('listing_type')) {
             $query->where('listing_type', $request->listing_type);

@@ -348,8 +348,11 @@
                             class="w-full bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/30"
                         >
                             <i class="material-icons text-[16px]">lock_open</i>
-                            Unlock Contact (50 credits)
+                            Unlock Contact ({{ $unlockCost }} credits)
                         </button>
+                        @if($walletBalance !== null)
+                            <p class="mt-2 text-center text-[11px] text-gray-400">Your balance: {{ $walletBalance }} credits</p>
+                        @endif
                     @else
                         <a href="{{ route('login') }}" class="block w-full bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl text-sm font-bold text-center shadow-md shadow-primary/20 transition-all">
                             Login to Unlock

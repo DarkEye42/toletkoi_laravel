@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ListingRequest extends FormRequest
 {
@@ -19,23 +20,35 @@ class ListingRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'title_bn' => ['nullable', 'string', 'max:255'],
             'property_type_id' => ['required', 'exists:property_types,id'],
-            'subtype_id' => ['nullable', 'exists:property_subtypes,id'],
+            'subtype_id' => [
+                'required',
+                Rule::exists('property_subtypes', 'id')
+                    ->where(fn ($query) => $query->where('property_type_id', $this->input('property_type_id'))),
+            ],
             'listing_type' => ['required', 'in:rent,sale,sublet,shared'],
             'price' => ['required', 'numeric', 'min:0'],
-            'price_type' => ['nullable', 'in:monthly,yearly,one_time'],
+            'price_type' => ['nullable', 'in:monthly,weekly,daily,yearly,one_time,negotiable'],
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:20'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:20'],
             'balconies' => ['nullable', 'integer', 'min:0', 'max:10'],
             'floor_level' => ['nullable', 'integer'],
             'total_floors' => ['nullable', 'integer'],
             'area_sqft' => ['nullable', 'numeric', 'min:0'],
-            'furnishing_status' => ['nullable', 'in:unfurnished,semi_furnished,fully_furnished'],
+            'furnishing_status' => ['nullable', 'in:unfurnished,semi_furnished,furnished'],
             'description' => ['required', 'string', 'max:10000'],
             'description_bn' => ['nullable', 'string', 'max:10000'],
             'address' => ['required', 'string', 'max:500'],
             'division_id' => ['required', 'exists:divisions,id'],
-            'district_id' => ['required', 'exists:districts,id'],
-            'area_id' => ['nullable', 'exists:areas,id'],
+            'district_id' => [
+                'required',
+                Rule::exists('districts', 'id')
+                    ->where(fn ($query) => $query->where('division_id', $this->input('division_id'))),
+            ],
+            'area_id' => [
+                'required',
+                Rule::exists('areas', 'id')
+                    ->where(fn ($query) => $query->where('district_id', $this->input('district_id'))),
+            ],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
             'contact_name' => ['nullable', 'string', 'max:255'],
@@ -44,21 +57,21 @@ class ListingRequest extends FormRequest
             'available_from' => ['nullable', 'date', 'after_or_equal:today'],
             'images' => ['nullable', 'array', 'max:6'],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
-            // Feature flags
+            // Feature flags (must match the listing_features table columns)
             'has_parking' => ['nullable', 'boolean'],
             'has_lift' => ['nullable', 'boolean'],
             'has_generator' => ['nullable', 'boolean'],
-            'has_cctv' => ['nullable', 'boolean'],
-            'has_security' => ['nullable', 'boolean'],
-            'has_swimming_pool' => ['nullable', 'boolean'],
-            'has_gym' => ['nullable', 'boolean'],
-            'has_rooftop' => ['nullable', 'boolean'],
-            'has_balcony' => ['nullable', 'boolean'],
-            'has_garden' => ['nullable', 'boolean'],
-            'has_internet' => ['nullable', 'boolean'],
             'has_gas' => ['nullable', 'boolean'],
-            'has_water_supply' => ['nullable', 'boolean'],
-            'pet_friendly' => ['nullable', 'boolean'],
+            'electricity_included' => ['nullable', 'boolean'],
+            'water_included' => ['nullable', 'boolean'],
+            'has_security' => ['nullable', 'boolean'],
+            'has_cctv' => ['nullable', 'boolean'],
+            'has_wifi' => ['nullable', 'boolean'],
+            'is_furnished' => ['nullable', 'boolean'],
+            'has_ac' => ['nullable', 'boolean'],
+            'has_washing_machine' => ['nullable', 'boolean'],
+            'shared_kitchen' => ['nullable', 'boolean'],
+            'attached_bathroom' => ['nullable', 'boolean'],
         ];
     }
 

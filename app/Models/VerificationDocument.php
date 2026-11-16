@@ -11,15 +11,14 @@ class VerificationDocument extends Model
 
     protected $fillable = [
         'verification_id',
-        'type',
-        'file_path',
+        'path',
         'original_name',
-        'file_size',
         'mime_type',
+        'size',
     ];
 
     protected $casts = [
-        'file_size' => 'integer',
+        'size' => 'integer',
     ];
 
     // Relationships
@@ -28,9 +27,6 @@ class VerificationDocument extends Model
         return $this->belongsTo(Verification::class);
     }
 
-    // Helpers
-    public function getUrl()
-    {
-        return asset('storage/' . $this->file_path);
-    }
+    // KYC documents live on the private disk; there is intentionally no public
+    // URL. Authorised admins receive a temporary URL from the review screen.
 }

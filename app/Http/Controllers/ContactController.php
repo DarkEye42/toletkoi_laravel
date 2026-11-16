@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use App\Models\ContactMessage;
+use App\Notifications\ContactMessageReceivedNotification;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
 class ContactController extends Controller
 {
@@ -17,9 +19,25 @@ class ContactController extends Controller
     {
         $validated = $request->validated();
 
-        // In production: send email to admin
-        // Mail::to(setting('general.admin_email', 'admin@toletkoi.com'))
-        //     ->send(new ContactFormSubmission($validated));
+        $contactMessage = ContactMessage::create([
+            ...$validated,
+            'status' => 'new',
+            'ip_address' => $request->ip(),
+        ]);
+
+        $adminEmail = setting('contact_email', config('mail.from.address'));
+
+        if ($adminEmail) {
+            try {
+                Notification::route('mail', $adminEmail)
+                    ->notify(new ContactMessageReceivedNotification($contactMessage));
+            } catch (\Throwable $e) {
+                Log::warning('Contact form notification failed.', [
+                    'contact_message_id' => $contactMessage->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         return back()->with('success', 'Thank you for your message! We will get back to you within 24 hours.');
     }

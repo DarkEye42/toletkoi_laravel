@@ -64,7 +64,7 @@ Route::middleware('throttle:120,1')->prefix('api/maps')->name('api.maps.')->grou
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 
@@ -74,7 +74,7 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 // SEO: Sitemap
 Route::get('/sitemap.xml', function () {
-    $listings = \App\Models\Listing::where('status', 'active')->latest()->get();
+    $listings = \App\Models\Listing::published()->latest()->get();
     $propertyTypes = \App\Models\PropertyType::all();
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -107,15 +107,15 @@ Route::get('/sitemap.xml', function () {
 Route::middleware('guest')->group(function () {
     // Registration
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
 
     // Login
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.store');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
 
     // Password Reset
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:3,1')->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 
@@ -147,6 +147,15 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::put('/listings/{listing}', [ListingManageController::class, 'update'])->name('listings.update')->middleware('listing.owner');
     Route::delete('/listings/{listing}', [ListingManageController::class, 'destroy'])->name('listings.destroy')->middleware('listing.owner');
     Route::post('/listings/{listing}/duplicate', [ListingManageController::class, 'duplicate'])->name('listings.duplicate')->middleware('listing.owner');
+    Route::post('/listings/{listing}/reactivate', [ListingManageController::class, 'reactivate'])->name('listings.reactivate')->middleware('listing.owner');
+
+    // Listing image management (owner-only)
+    Route::middleware(['listing.owner', 'throttle:30,1'])->group(function () {
+        Route::post('/listings/{listing}/images', [ListingManageController::class, 'addImages'])->name('listings.images.store');
+        Route::delete('/listings/{listing}/images/{image}', [ListingManageController::class, 'deleteImage'])->name('listings.images.destroy');
+        Route::post('/listings/{listing}/images/{image}/primary', [ListingManageController::class, 'setPrimaryImage'])->name('listings.images.primary');
+        Route::post('/listings/{listing}/images/reorder', [ListingManageController::class, 'reorderImages'])->name('listings.images.reorder');
+    });
 
     // Favorites
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
@@ -186,12 +195,12 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 
 // Contact Unlock (AJAX)
 Route::post('/api/listings/{listing}/unlock-contact', [ListingController::class, 'unlockContact'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'throttle:10,1'])
     ->name('listings.unlock-contact');
 
 // Favorite Toggle (AJAX)
 Route::post('/api/favorites/{listing}', [FavoriteController::class, 'toggle'])
-    ->middleware(['auth'])
+    ->middleware(['auth', 'throttle:30,1'])
     ->name('api.favorites.toggle');
 // Search API (for AJAX/live search)
 Route::middleware('throttle:60,1')->group(function () {
@@ -257,4 +266,14 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('listings.feature');
         Route::delete('/listings/{listing}', [\App\Http\Controllers\Admin\AdminListingController::class, 'destroy'])
             ->name('listings.destroy');
+
+        // Verification (KYC) review
+        Route::get('/verifications', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'index'])
+            ->name('verifications.index');
+        Route::get('/verifications/{verification}/documents/{document}', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'download'])
+            ->name('verifications.download');
+        Route::post('/verifications/{verification}/approve', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'approve'])
+            ->name('verifications.approve');
+        Route::post('/verifications/{verification}/reject', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'reject'])
+            ->name('verifications.reject');
     });

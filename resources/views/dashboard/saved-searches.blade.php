@@ -14,11 +14,11 @@
                         </div>
                         <div class="min-w-0">
                             <h4 class="font-bold text-sm text-dark mb-0">{{ $search->name }}</h4>
-                            <p class="text-[11px] text-muted mb-0 truncate">{{ json_encode($search->filters) }}</p>
+                            <p class="text-[11px] text-muted mb-0 truncate">{{ json_encode($search->criteria) }}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <a href="{{ route('search') . '?' . http_build_query($search->filters ?? []) }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route('search') . '?' . http_build_query($search->criteria ?? []) }}" class="btn btn-primary btn-sm">
                             <i class="material-icons text-[14px]">search</i> Run Search
                         </a>
                         <form action="{{ route('dashboard.saved-searches.destroy', $search) }}" method="POST" onsubmit="return confirm('Delete this saved search?')">
