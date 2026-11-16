@@ -11,9 +11,9 @@ class RoleChangeLog extends Model
 
     protected $fillable = [
         'user_id',
-        'previous_role_id',
+        'old_role_id',
         'new_role_id',
-        'changed_by',
+        'action',
         'reason',
         'ip_address',
         'user_agent',
@@ -32,7 +32,7 @@ class RoleChangeLog extends Model
 
     public function previousRole()
     {
-        return $this->belongsTo(Role::class, 'previous_role_id');
+        return $this->belongsTo(Role::class, 'old_role_id');
     }
 
     public function newRole()

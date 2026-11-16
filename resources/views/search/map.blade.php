@@ -262,9 +262,9 @@ function mapSearch() {
                         marker.bindPopup(
                             '<div style="padding:10px;font-family:system-ui;min-width:150px;">' +
                                 '<div style="font-size:12px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">' + listing.title + '</div>' +
-                                '<div style="font-size:14px;font-weight:800;color:#5d87ff;">&#2547;' + price + '</div>' +
+                                '<div style="font-size:14px;font-weight:800;color:#ff385c;">&#2547;' + price + '</div>' +
                                 (pType ? '<div style="font-size:10px;color:#666;margin-top:2px;">' + pType + '</div>' : '') +
-                                '<a href="' + listing.url + '" style="display:inline-block;margin-top:6px;padding:3px 10px;background:#5d87ff;color:#fff;border-radius:6px;font-size:10px;font-weight:600;text-decoration:none;">View</a>' +
+                                '<a href="' + listing.url + '" style="display:inline-block;margin-top:6px;padding:3px 10px;background:#ff385c;color:#fff;border-radius:6px;font-size:10px;font-weight:600;text-decoration:none;">View</a>' +
                             '</div>'
                         );
                         marker.on('mouseover', function() { this.openPopup(); });

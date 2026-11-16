@@ -31,6 +31,6 @@ class CmsPage extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('sort_order')->orderBy('title');
+        return $query->orderByDesc('updated_at')->orderBy('title');
     }
 }

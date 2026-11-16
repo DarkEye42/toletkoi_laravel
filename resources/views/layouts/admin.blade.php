@@ -9,6 +9,16 @@
             'items' => [
                 ['route' => 'admin.listings.index', 'label' => 'Listings', 'icon' => 'apartment'],
                 ['route' => 'admin.verifications.index', 'label' => 'Verifications', 'icon' => 'verified_user'],
+                ['route' => 'admin.users.index', 'label' => 'Users', 'icon' => 'group'],
+            ],
+        ],
+        [
+            'title' => 'Content',
+            'items' => [
+                ['route' => 'admin.blog.index', 'label' => 'Blog Posts', 'icon' => 'article'],
+                ['route' => 'admin.blog.comments', 'label' => 'Comments', 'icon' => 'forum'],
+                ['route' => 'admin.cms.index', 'label' => 'CMS Pages', 'icon' => 'description'],
+                ['route' => 'admin.reports.index', 'label' => 'Reports', 'icon' => 'bar_chart'],
             ],
         ],
     ];

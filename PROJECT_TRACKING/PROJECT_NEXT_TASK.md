@@ -1,7 +1,36 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-09-16 (Barikoi complete)
-## Latest: Barikoi Map Integration [COMPLETE]
+**Last Updated:** 2026-11-16 (Phase 03 admin extension + browser QA)
+
+## Latest: Phase 03 Admin Extension + Browser QA [COMPLETE]
+
+### Delivered
+- **Browser-render QA of the Airbnb palette** — verified at 375/768/1280px in a real headless Chromium: zero horizontal overflow, zero console errors, correct rausch/hairline rendering on homepage, search and mobile search.
+- **Admin user management** (`AdminUserController` + 4 views): paginated/searchable/role-filtered user list, user detail with listing/credit stats and role-change history, create (with initial role + verified flag), edit, audited role change (writes `role_change_logs` + keeps `user_roles`/spatie pivots in sync), verify toggle, delete guarded against self-delete and deleting the last Super Admin.
+- **Admin blog management** (`AdminBlogController` + 3 views): post list with status filter/search, create/edit with auto-unique slugs and auto `published_at`, publish/unpublish toggle, delete, comment moderation queue (approve/delete).
+- **Admin CMS pages** (`AdminCmsPageController` + 3 views): page CRUD, slug generation, active/hidden toggle, delete. `CmsPage::scopeOrdered` fixed to real schema (was ordering by a non-existent `sort_order` column → 500 on MySQL).
+- **Admin reports & analytics** (`AdminReportController` + view): 7/30/90-day selector (clamped/sanitised), overview tiles, three daily-series bar charts, users-by-role (from spatie's `model_has_roles`), listings-by-status, most-viewed listings, most-popular areas.
+- Admin sidebar nav extended: Moderation now includes Users; new Content section (Blog Posts, Comments, CMS Pages, Reports).
+
+### Bug fixes (pre-existing failures resolved)
+- `RentalMvpWorkflowTest::test_price_range_filter` — test data created listings outside its own filter range (10000/50000 against a 20000–30000 filter); fixed to 25000/50000.
+- `RentalMvpWorkflowTest::test_location_filter` — invalid `area_id` failed form-request `exists` validation (302) instead of yielding an empty result; relaxed to `integer` so the query scopes naturally.
+- `RentalMvpWorkflowTest::test_guest_cannot_access_owner_dashboard` — API routes now return JSON 401 (`bootstrap/app.php` exception renderer) instead of a web login redirect.
+- `RoleChangeLog` model aligned to real schema (`old_role_id`/`action`, no `changed_by` column); `BlogComment::$fillable`/casts gained `is_approved`.
+
+### Verification
+- `php artisan test` — **120 passed / 321 assertions** (was 84/209). New suites: `AdminUserManagementTest` (11), `AdminContentTest` (13), `AdminReportsTest` (4).
+- `php artisan view:cache` — all templates compile.
+- Real-browser QA (headless Chromium): `/admin/users`, `/admin/users/1`, `/admin/blog`, `/admin/cms`, `/admin/reports?days=7/30` all render 200 with zero horizontal overflow and zero console errors; screenshots reviewed.
+
+### Next Tasks
+1. **Extend Phase 03 admin**: file manager (remaining Definition-of-Done item)
+2. **Set up notifications/email** (ISSUE-004) — password reset and moderation emails
+3. **Phase 04** — User dashboards & role switching
+4. **Phase 05** — Monetization, payments & growth
+5. **Phase 06–09** — Trust/AI/KoiFind, Property Management SaaS, Flutter, QA & deployment
+
+## Previous: Barikoi Map Integration [COMPLETE]
 
 ### Delivered
 - **Barikoi live geocoding works.** Three mistakes were fixed: host `barikoi.com` → **`barikoi.xyz`**, parameter `key` → **`api_key`**, reverse path `/search/reverse` → **`/search/reverse/geocode`** with `longitude` before `latitude`.

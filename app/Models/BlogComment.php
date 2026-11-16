@@ -14,12 +14,14 @@ class BlogComment extends Model
         'user_id',
         'parent_id',
         'content',
+        'is_approved',
         'status',
         'likes_count',
     ];
 
     protected $casts = [
         'likes_count' => 'integer',
+        'is_approved' => 'boolean',
     ];
 
     // Relationships

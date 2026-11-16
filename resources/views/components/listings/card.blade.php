@@ -10,18 +10,18 @@
     $url = $listing->getUrl();
 @endphp
 
-<a href="{{ $url }}" class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
-    <div class="relative h-32 overflow-hidden bg-gray-100">
+<a href="{{ $url }}" class="bg-white rounded-xl shadow-airbnb hover:shadow-lg transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
+    <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
         <img src="{{ $image }}" alt="{{ $listing->title }}" loading="lazy" decoding="async"
              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
         <div class="absolute bottom-2 right-2">
-            <span class="bg-primary/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
+            <span class="bg-white/95 text-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                 ৳ {{ $price }}
             </span>
         </div>
     </div>
-    <div class="p-2.5 flex flex-col flex-1">
-        <h3 class="font-bold text-[11px] text-dark mb-1 leading-tight group-hover:text-primary transition-colors line-clamp-2">{{ $listing->title }}</h3>
+    <div class="p-3 flex flex-col flex-1">
+        <h3 class="font-semibold text-xs text-dark mb-1 leading-snug group-hover:text-primary transition-colors line-clamp-2">{{ $listing->title }}</h3>
         <p class="text-gray-400 text-[10px] mb-2 flex items-center gap-1 truncate">
             <i class="material-icons text-[10px]">place</i> {{ $location }}
         </p>

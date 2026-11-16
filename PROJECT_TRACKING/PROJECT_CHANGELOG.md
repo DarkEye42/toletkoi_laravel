@@ -1,3 +1,19 @@
+## 2026-11-16
+### Airbnb-inspired design token migration (Phase 1 UI pass)
+#### Changed
+- `resources/css/app.css`: design tokens migrated to the Airbnb palette from `design_ref/AIRBNB_DESIGN.md` — primary `#5d87ff`/`#00a1ff` → Rausch `#ff385c` (active `#e00b41`, disabled tint `--color-primary-light` `#ffe9ed`), ink `#2a3547` → `#222222`, muted → `#6a6a6a`, hairline border → `#dddddd`, canvas → `#f7f7f7`/white, danger → `#c13515`. Inputs restyled to Airbnb form convention (hairline border, ink focus border, no glow). Added `.shadow-airbnb` (the reference's single shadow tier).
+- `resources/views/home.blade.php`: replaced all hardcoded `bg-[#f2f4f8]` canvas classes with the shared `bg-light` token, fixed an invalid `text-black-50` class, and updated both inline card grids (featured + category rails) to the Airbnb card treatment (white price pill over photo, 4:3 aspect, softer weight, `shadow-airbnb`).
+- `resources/views/components/listings/card.blade.php`: same Airbnb card treatment applied to the shared listing card component.
+- `resources/views/layouts/app.blade.php` + `resources/views/listings/show.blade.php` + `resources/views/search/map.blade.php`: Barikoi map-marker accent, popup price color and View link updated from the old blue to Rausch.
+
+#### Preserved (per Master_Prompt §34)
+- Layout conventions, nav structure, search modal, category strip, footer, dashboard/admin views untouched — the change re-values the shared tokens only, so every screen inherits the new palette without redesign.
+
+#### Verified
+- `php artisan test` — **84 passed, 209 assertions**.
+- `php artisan view:cache` — all templates compile.
+- `npm run build` — compiled CSS (`public/build/assets/app-cZunSAZF.css`) contains the new `#ff385c` palette.
+
 ## 2026-11-15
 ### Public listing visibility restored
 #### Fixed

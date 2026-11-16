@@ -32,9 +32,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'listing.owner' => \App\Http\Middleware\EnsureListingOwner::class,
         ]);
 
-        // Redirect guests to login
-        $middleware->redirectGuestsTo('/login');
+        // Redirect guests to login for web pages; API routes get JSON 401.
+        $middleware->redirectGuestsTo(fn ($request) => $request->expectsJson() || $request->is('api/*') ? null : '/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, \Illuminate\Http\Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+            }
+        });
     })->create();

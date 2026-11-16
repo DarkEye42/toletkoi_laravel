@@ -7,7 +7,7 @@
         locationSearch: '',
         barikoiResults: [],
         barikoiSearching: false,
-    }" class="bg-[#f2f4f8] min-h-screen text-dark font-sans text-sm">
+    }" class="bg-light min-h-screen text-dark font-sans text-sm">
 
         {{-- 1. HERO with Search --}}
         <section class="bg-gradient-to-br from-primary/5 to-primary/10 py-8 md:py-12">
@@ -97,7 +97,7 @@
                     <h2 class="text-sm font-bold text-dark">
                         Featured Properties
                     </h2>
-                    <p class="text-xs text-black-50">Browse the best available listings.</p>
+                    <p class="text-xs text-gray-400">Browse the best available listings.</p>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                     @php
@@ -115,20 +115,20 @@
                             $location = $listing->area ? $location . ', ' . ($listing->area->district?->name ?? '') : $location;
                         @endphp
                         <a href="{{ $listing->getUrl() }}"
-                            class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
-                            <div class="relative h-32 overflow-hidden bg-gray-100">
+                            class="bg-white rounded-xl shadow-airbnb hover:shadow-lg transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
+                            <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
                                 <img src="{{ $image }}" alt="{{ $listing->title }}" loading="lazy" decoding="async"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute bottom-2 right-2">
                                     <span
-                                        class="bg-primary/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
+                                        class="bg-white/95 text-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                                         ৳ {{ number_format($listing->price) }}
                                     </span>
                                 </div>
                             </div>
-                            <div class="p-2.5 flex flex-col flex-1">
+                            <div class="p-3 flex flex-col flex-1">
                                 <h3
-                                    class="font-bold text-[11px] text-dark mb-1 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                                    class="font-semibold text-xs text-dark mb-1 leading-snug group-hover:text-primary transition-colors line-clamp-2">
                                     {{ $listing->title }}</h3>
                                 <p class="text-gray-400 text-[10px] mb-2 flex items-center gap-1 truncate">
                                     <i class="material-icons text-[10px]">place</i> {{ $location }}
@@ -158,7 +158,7 @@
         </section>
 
         {{-- 3. JOB FEED --}}
-        <section class="py-6 bg-[#f2f4f8]">
+        <section class="py-6 bg-light">
             <div class="max-w-6xl mx-auto px-4">
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-sm font-bold text-dark">Job Feed</h2>
@@ -251,21 +251,21 @@
                                     $location = $listing->area ? $location . ', ' . ($listing->area->district?->name ?? '') : $location;
                                 @endphp
                                 <a href="{{ $listing->getUrl() }}"
-                                    class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
-                                    <div class="relative h-32 overflow-hidden bg-gray-100">
+                                    class="bg-white rounded-xl shadow-airbnb hover:shadow-lg transition-all duration-200 border border-gray-100 group flex flex-col h-full overflow-hidden">
+                                    <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
                                         <img src="{{ $image }}" alt="{{ $listing->title }}" loading="lazy"
                                             decoding="async"
                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute bottom-2 right-2">
                                             <span
-                                                class="bg-primary/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
+                                                class="bg-white/95 text-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                                                 ৳ {{ number_format($listing->price) }}
                                             </span>
                                         </div>
                                     </div>
-                                    <div class="p-2.5 flex flex-col flex-1">
+                                    <div class="p-3 flex flex-col flex-1">
                                         <h3
-                                            class="font-bold text-[11px] text-dark mb-1 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                                            class="font-semibold text-xs text-dark mb-1 leading-snug group-hover:text-primary transition-colors line-clamp-2">
                                             {{ $listing->title }}</h3>
                                         <p class="text-gray-400 text-[10px] mb-2 flex items-center gap-1 truncate">
                                             <i class="material-icons text-[10px]">place</i> {{ $location }}
@@ -297,7 +297,7 @@
 
         {{-- 5. MOST POPULAR PLACES --}}
         @if ($popularAreas->count())
-            <section class="py-8 bg-[#f2f4f8]">
+            <section class="py-8 bg-light">
                 <div class="max-w-6xl mx-auto px-4">
                     <h2 class="text-sm font-bold text-dark text-center mb-4">Most Popular Places</h2>
                     <div class="bg-white rounded-xl border border-gray-100 p-4 md:p-6">
@@ -372,7 +372,7 @@
 
         {{-- 7. RECENT ARTICLES --}}
         @if ($recentArticles->count())
-            <section class="py-8 bg-[#f2f4f8]">
+            <section class="py-8 bg-light">
                 <div class="max-w-6xl mx-auto px-4">
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-sm font-bold text-dark border-l-4 border-primary pl-2">Recent Articles</h2>
@@ -476,7 +476,7 @@
                 ],
             ];
         @endphp
-        <section class="py-10 bg-[#f2f4f8]">
+        <section class="py-10 bg-light">
             <div class="max-w-6xl mx-auto px-4">
                 <h2 class="text-sm font-bold text-dark text-center mb-1">Feedback</h2>
                 <p class="text-[10px] text-gray-400 text-center mb-4">We highly value the feedback of our customers</p>
@@ -507,7 +507,7 @@
         </section>
 
         {{-- 10. OUR PURPOSE --}}
-        <section class="py-10 bg-[#f2f4f8] text-center">
+        <section class="py-10 bg-light text-center">
             <div class="max-w-3xl mx-auto px-4">
                 <h2 class="text-sm font-bold text-dark mb-3">Our Purpose</h2>
                 <p class="text-xs text-gray-600 leading-relaxed">

@@ -276,4 +276,65 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('verifications.approve');
         Route::post('/verifications/{verification}/reject', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'reject'])
             ->name('verifications.reject');
+
+        // User management
+        Route::get('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'index'])
+            ->name('users.index');
+        Route::get('/users/create', [\App\Http\Controllers\Admin\AdminUserController::class, 'create'])
+            ->name('users.create');
+        Route::post('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'store'])
+            ->name('users.store');
+        Route::get('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'show'])
+            ->name('users.show');
+        Route::get('/users/{user}/edit', [\App\Http\Controllers\Admin\AdminUserController::class, 'edit'])
+            ->name('users.edit');
+        Route::put('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'update'])
+            ->name('users.update');
+        Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\AdminUserController::class, 'changeRole'])
+            ->name('users.change-role');
+        Route::post('/users/{user}/toggle-verified', [\App\Http\Controllers\Admin\AdminUserController::class, 'toggleVerified'])
+            ->name('users.toggle-verified');
+        Route::delete('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'destroy'])
+            ->name('users.destroy');
+
+        // Blog / CMS management
+        Route::get('/blog/comments', [\App\Http\Controllers\Admin\AdminBlogController::class, 'comments'])
+            ->name('blog.comments');
+        Route::post('/blog/comments/{comment}/approve', [\App\Http\Controllers\Admin\AdminBlogController::class, 'approveComment'])
+            ->name('blog.comments.approve');
+        Route::delete('/blog/comments/{comment}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'destroyComment'])
+            ->name('blog.comments.destroy');
+        Route::get('/blog', [\App\Http\Controllers\Admin\AdminBlogController::class, 'index'])
+            ->name('blog.index');
+        Route::get('/blog/create', [\App\Http\Controllers\Admin\AdminBlogController::class, 'create'])
+            ->name('blog.create');
+        Route::post('/blog', [\App\Http\Controllers\Admin\AdminBlogController::class, 'store'])
+            ->name('blog.store');
+        Route::get('/blog/{post}/edit', [\App\Http\Controllers\Admin\AdminBlogController::class, 'edit'])
+            ->name('blog.edit');
+        Route::put('/blog/{post}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'update'])
+            ->name('blog.update');
+        Route::post('/blog/{post}/toggle-publish', [\App\Http\Controllers\Admin\AdminBlogController::class, 'togglePublish'])
+            ->name('blog.toggle-publish');
+        Route::delete('/blog/{post}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'destroy'])
+            ->name('blog.destroy');
+
+        Route::get('/cms', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'index'])
+            ->name('cms.index');
+        Route::get('/cms/create', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'create'])
+            ->name('cms.create');
+        Route::post('/cms', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'store'])
+            ->name('cms.store');
+        Route::get('/cms/{page}/edit', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'edit'])
+            ->name('cms.edit');
+        Route::put('/cms/{page}', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'update'])
+            ->name('cms.update');
+        Route::post('/cms/{page}/toggle-active', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'toggleActive'])
+            ->name('cms.toggle-active');
+        Route::delete('/cms/{page}', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'destroy'])
+            ->name('cms.destroy');
+
+        // Reports & analytics
+        Route::get('/reports', [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])
+            ->name('reports.index');
     });

@@ -1,3 +1,9 @@
+## 2026-11-16 (Airbnb design token migration) — VERIFIED
+### Commands
+- `php artisan test` — **84 passed, 209 assertions**.
+- `npm run build` — compiled CSS `app-cZunSAZF.css` contains `#ff385c` Rausch palette (grep verified).
+- `php artisan view:cache` — all templates compile.
+
 ## 2026-09-16 (Barikoi integration) — VERIFIED
 ### Commands
 - `php artisan testfilter=BarikoiServiceTest` — **15 passed, 34 assertions** (HTTP faked; no API quota spent).
