@@ -42,6 +42,43 @@ class ListingLifecycleService
     }
 
     /**
+     * Whether new/edited listings must pass admin moderation before going live.
+     */
+    public function approvalRequired(): bool
+    {
+        return filter_var(setting('listing_approval_required', true), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Publish a listing without moderation when the platform allows it.
+     */
+    public function publishAutomatically(Listing $listing): Listing
+    {
+        return DB::transaction(function () use ($listing) {
+            $listing->refresh();
+            $from = $listing->status;
+
+            $listing->update([
+                'status' => 'active',
+                'rejection_reason' => null,
+                'reviewed_at' => now(),
+                'approved_by' => null,
+                'published_at' => now(),
+                'expires_at' => now()->addDays($this->durationDays()),
+                'reminder_25_sent_at' => null,
+                'reminder_28_sent_at' => null,
+            ]);
+
+            $this->recordEvent($listing, self::EVENT_APPROVED, null, $from, 'active', [
+                'auto_approved' => true,
+                'expires_at' => $listing->expires_at?->toIso8601String(),
+            ]);
+
+            return $listing->refresh();
+        });
+    }
+
+    /**
      * Approve a listing and start a fresh 30-day publication window.
      */
     public function approve(Listing $listing, User $actor): Listing

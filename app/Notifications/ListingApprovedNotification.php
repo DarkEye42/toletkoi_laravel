@@ -19,7 +19,17 @@ class ListingApprovedNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => 'Listing approved',
+            'message' => "\"{$this->listing->title}\" is now live on ToLetKoi.",
+            'listing_id' => $this->listing->id,
+            'action_url' => $this->listing->getUrl(),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

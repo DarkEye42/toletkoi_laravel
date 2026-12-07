@@ -63,10 +63,26 @@ class SearchController extends Controller
         }
 
         $listings = $query->limit(50)->get()->map(function ($listing) {
-            $listing->url = $listing->getUrl();
-            $listing->primary_image_url = $listing->getPrimaryImageUrl();
-            $listing->property_type_name = $listing->propertyType->name ?? '';
-            return $listing;
+            return [
+                'id' => $listing->id,
+                'title' => $listing->title,
+                'slug' => $listing->slug,
+                'listing_type' => $listing->listing_type,
+                'price' => $listing->price,
+                'price_type' => $listing->price_type,
+                'bedrooms' => $listing->bedrooms,
+                'bathrooms' => $listing->bathrooms,
+                'area_sqft' => $listing->area_sqft,
+                'address' => $listing->address,
+                'lat' => $listing->lat,
+                'lng' => $listing->lng,
+                'is_featured' => (bool) $listing->is_featured,
+                'url' => $listing->getUrl(),
+                'primary_image_url' => $listing->getPrimaryImageUrl(),
+                'property_type_name' => $listing->propertyType->name ?? '',
+                'area_name' => $listing->area->name ?? '',
+                'district_name' => $listing->district->name ?? '',
+            ];
         });
 
         return response()->json(['data' => $listings]);

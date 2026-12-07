@@ -59,10 +59,12 @@ class ListingManageController extends Controller
         // receives them and no images are ever stored.
         $validated['images'] = $this->uploadedImages($request);
 
-        $this->listingService->createListing(Auth::user(), $validated);
+        $listing = $this->listingService->createListing(Auth::user(), $validated);
 
         return redirect()->route('dashboard.listings.index')
-            ->with('success', 'Listing created successfully! It will be visible after admin approval.');
+            ->with('success', $listing->status === 'active'
+                ? 'Listing created successfully and published!'
+                : 'Listing created successfully! It will be visible after admin approval.');
     }
 
     /**
@@ -81,17 +83,30 @@ class ListingManageController extends Controller
     }
 
     /**
+     * Show owner preview of a listing.
+     */
+    public function show(Listing $listing)
+    {
+        $this->authorize('view', $listing);
+
+        $listing->load([
+            'propertyType', 'propertySubtype', 'division', 'district',
+            'area', 'images', 'features', 'stats', 'lifecycleEvents.actor',
+        ]);
+
+        return view('dashboard.listings.show', compact('listing'));
+    }
+
+    /**
      * Show edit listing form.
      */
     public function edit(Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('update', $listing);
 
         abort_if($listing->status === 'archived', 403, 'Archived listings can no longer be edited.');
 
-        $listing->load('images');
+        $listing->load(['images', 'features']);
         $propertyTypes = PropertyType::with('subtypes')->orderBy('name')->get();
         $divisions = Division::orderBy('name')->get();
         $districts = $listing->division ? $listing->division->districts()->orderBy('name')->get() : collect();
@@ -105,9 +120,7 @@ class ListingManageController extends Controller
      */
     public function update(ListingRequest $request, Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('update', $listing);
 
         abort_if($listing->status === 'archived', 403, 'Archived listings can no longer be edited.');
 
@@ -120,7 +133,8 @@ class ListingManageController extends Controller
 
         $this->listingService->updateListing($listing, $validated);
 
-        $needsReview = in_array($previousStatus, ['active', 'rejected', 'expired', 'inactive'], true);
+        $needsReview = $this->lifecycleService->approvalRequired()
+            && in_array($previousStatus, ['active', 'rejected', 'expired', 'inactive'], true);
         if ($needsReview) {
             $this->lifecycleService->submitForReview($listing->refresh(), Auth::user(), 'owner_edit');
         }
@@ -136,9 +150,7 @@ class ListingManageController extends Controller
      */
     public function destroy(Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('delete', $listing);
 
         $this->listingService->deleteListing($listing);
 
@@ -151,9 +163,7 @@ class ListingManageController extends Controller
      */
     public function duplicate(Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('update', $listing);
 
         $this->listingService->duplicateListing($listing, Auth::user());
 
@@ -166,9 +176,7 @@ class ListingManageController extends Controller
      */
     public function reactivate(Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('update', $listing);
 
         if (!$listing->canBeReactivated()) {
             return back()->withErrors([
@@ -187,13 +195,11 @@ class ListingManageController extends Controller
      */
     public function addImages(Request $request, Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('manageImages', $listing);
 
         $request->validate([
             'images' => ['required', 'array', 'max:' . $this->listingService->maxImages()],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:' . app(\App\Services\ImageService::class)->maxFileKilobytes()],
         ]);
 
         $this->listingService->addImages($listing, $this->uploadedImages($request));
@@ -203,9 +209,7 @@ class ListingManageController extends Controller
 
     public function deleteImage(Listing $listing, PropertyImage $image)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('manageImages', $listing);
 
         $this->listingService->deleteImage($listing, $image);
 
@@ -214,9 +218,7 @@ class ListingManageController extends Controller
 
     public function setPrimaryImage(Listing $listing, PropertyImage $image)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('manageImages', $listing);
 
         $this->listingService->setPrimaryImage($listing, $image);
 
@@ -225,9 +227,7 @@ class ListingManageController extends Controller
 
     public function reorderImages(Request $request, Listing $listing)
     {
-        if ($listing->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('manageImages', $listing);
 
         $validated = $request->validate([
             'image_ids' => ['required', 'array'],

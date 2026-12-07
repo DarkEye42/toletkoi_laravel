@@ -49,7 +49,7 @@
          shareListing() {
              if (navigator.share) {
                  navigator.share({
-                     title: '{{ addslashes($listing->title) }}',
+                     title: @js($listing->title),
                      url: window.location.href,
                  });
              }
@@ -232,17 +232,17 @@
                         'has_parking' => ['Parking', 'local_parking'],
                         'has_lift' => ['Lift', 'elevator'],
                         'has_generator' => ['Generator', 'bolt'],
-                        'has_cctv' => ['CCTV', 'videocam'],
-                        'has_security' => ['Security', 'shield'],
-                        'has_swimming_pool' => ['Swimming Pool', 'pool'],
-                        'has_gym' => ['Gym', 'fitness_center'],
-                        'has_rooftop' => ['Rooftop', 'roofing'],
-                        'has_balcony' => ['Balcony', 'balcony'],
-                        'has_garden' => ['Garden', 'yard'],
-                        'has_internet' => ['Internet', 'wifi'],
                         'has_gas' => ['Gas', 'local_fire_department'],
-                        'has_water_supply' => ['Water Supply', 'water_drop'],
-                        'pet_friendly' => ['Pet Friendly', 'pets'],
+                        'electricity_included' => ['Electricity Included', 'electric_bolt'],
+                        'water_included' => ['Water Included', 'water_drop'],
+                        'has_security' => ['Security', 'shield'],
+                        'has_cctv' => ['CCTV', 'videocam'],
+                        'has_wifi' => ['Wi-Fi', 'wifi'],
+                        'is_furnished' => ['Furnished', 'chair'],
+                        'has_ac' => ['AC', 'ac_unit'],
+                        'has_washing_machine' => ['Washing Machine', 'local_laundry_service'],
+                        'shared_kitchen' => ['Shared Kitchen', 'kitchen'],
+                        'attached_bathroom' => ['Attached Bath', 'bathroom'],
                     ];
                     $activeFeatures = collect($featureLabels)->filter(fn($v, $k) => $listing->features->$k ?? false);
                 @endphp
@@ -487,9 +487,23 @@
             popupAnchor: [0, -36],
         });
 
+        const popupEl = document.createElement('div');
+        popupEl.style.minWidth = '150px';
+        const popupTitle = document.createElement('strong');
+        popupTitle.style.fontSize = '13px';
+        popupTitle.textContent = title || '';
+        const popupBr = document.createElement('br');
+        const popupAddr = document.createElement('span');
+        popupAddr.style.fontSize = '11px';
+        popupAddr.style.color = '#666';
+        popupAddr.textContent = address || '';
+        popupEl.appendChild(popupTitle);
+        popupEl.appendChild(popupBr);
+        popupEl.appendChild(popupAddr);
+
         L.marker([lat, lng], { icon: primaryIcon })
             .addTo(map)
-            .bindPopup('<div style="min-width:150px;"><strong style="font-size:13px;">' + title + '</strong><br><span style="font-size:11px;color:#666;">' + address + '</span></div>')
+            .bindPopup(popupEl)
             .openPopup();
 
         // Fix map rendering after load

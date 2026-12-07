@@ -41,7 +41,7 @@ class MapSearchController extends Controller
             $query->where('price', '<=', $request->max_price);
         }
 
-        $listings = $query->get();
+        $listings = $query->latest()->limit(500)->get();
         $propertyTypes = PropertyType::orderBy('name')->get();
 
         // Default center: Dhaka

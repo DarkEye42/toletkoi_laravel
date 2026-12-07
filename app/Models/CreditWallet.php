@@ -47,13 +47,18 @@ class CreditWallet extends Model
     {
         $this->balance += $amount;
 
-        if ($type === 'earn' || $type === 'purchase' || $type === 'refund' || $type === 'bonus') {
+        if ($type === 'purchase') {
+            $this->total_purchased += $amount;
+        } elseif ($type === 'refund') {
+            $this->total_refunded += $amount;
+        } elseif (in_array($type, ['earn', 'bonus', 'admin_adjustment'], true)) {
             $this->total_earned += $amount;
         }
 
         $this->save();
 
         return $this->transactions()->create([
+            'user_id' => $this->user_id,
             'type' => $type,
             'amount' => $amount,
             'balance_after' => $this->balance,
@@ -66,7 +71,7 @@ class CreditWallet extends Model
     public function debit($amount, $type, $description, $referenceType = null, $referenceId = null)
     {
         if (!$this->hasEnoughCredits($amount)) {
-            throw new \InsufficientCreditException('Insufficient credits');
+            throw new \App\Exceptions\InsufficientCreditException((int) $amount, (int) $this->balance);
         }
 
         $this->balance -= $amount;
@@ -78,6 +83,7 @@ class CreditWallet extends Model
         $this->save();
 
         return $this->transactions()->create([
+            'user_id' => $this->user_id,
             'type' => $type,
             'amount' => -$amount,
             'balance_after' => $this->balance,

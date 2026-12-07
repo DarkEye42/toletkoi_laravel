@@ -6,15 +6,18 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\ProfileController;
+use App\Http\Controllers\User\RoleSwitchController;
 use App\Http\Controllers\User\ListingManageController;
 use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\SavedSearchController;
 use App\Http\Controllers\User\CreditController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\SubscriptionController;
 use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\VerificationController;
@@ -124,6 +127,17 @@ Route::middleware('guest')->group(function () {
     Route::get('/login/{provider}/callback', [SocialLoginController::class, 'callback'])->name('social.callback');
 });
 
+// Email Verification
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated User Routes
@@ -138,11 +152,17 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
+    Route::post('/role/switch', [RoleSwitchController::class, 'switch'])->name('role.switch');
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Listing Management (owner-protected)
     Route::get('/listings', [ListingManageController::class, 'index'])->name('listings.index');
     Route::get('/listings/create', [ListingManageController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingManageController::class, 'store'])->name('listings.store');
+    Route::get('/listings/{listing}', [ListingManageController::class, 'show'])->name('listings.show')->middleware('listing.owner');
     Route::get('/listings/{listing}/edit', [ListingManageController::class, 'edit'])->name('listings.edit')->middleware('listing.owner');
     Route::put('/listings/{listing}', [ListingManageController::class, 'update'])->name('listings.update')->middleware('listing.owner');
     Route::delete('/listings/{listing}', [ListingManageController::class, 'destroy'])->name('listings.destroy')->middleware('listing.owner');
@@ -170,11 +190,11 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Credit Wallet
     Route::get('/credits', [CreditController::class, 'index'])->name('credits.index');
     Route::get('/credits/history', [CreditController::class, 'history'])->name('credits.history');
-    Route::post('/credits/purchase', [CreditController::class, 'purchase'])->name('credits.purchase');
+    Route::post('/credits/purchase/{package}', [CreditController::class, 'purchase'])->name('credits.purchase');
 
     // Subscription
     Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
-    Route::post('/subscription/subscribe', [SubscriptionController::class, 'subscribe'])->name('subscription.subscribe');
+    Route::post('/subscription/subscribe/{plan}', [SubscriptionController::class, 'subscribe'])->name('subscription.subscribe');
     Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel'])->name('subscription.cancel');
 
     // KoiFind
@@ -337,4 +357,24 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
         // Reports & analytics
         Route::get('/reports', [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])
             ->name('reports.index');
+
+        // Property categories & subtypes
+        Route::get('/categories', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'index'])
+            ->name('categories.index');
+        Route::post('/categories/types', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'storeType'])
+            ->name('categories.types.store');
+        Route::put('/categories/types/{propertyType}', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'updateType'])
+            ->name('categories.types.update');
+        Route::post('/categories/types/{propertyType}/toggle', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'toggleType'])
+            ->name('categories.types.toggle');
+        Route::post('/categories/types/{propertyType}/subtypes', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'storeSubtype'])
+            ->name('categories.subtypes.store');
+        Route::post('/categories/subtypes/{propertySubtype}/toggle', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'toggleSubtype'])
+            ->name('categories.subtypes.toggle');
+
+        // Platform settings
+        Route::get('/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'index'])
+            ->name('settings.index');
+        Route::put('/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'update'])
+            ->name('settings.update');
     });

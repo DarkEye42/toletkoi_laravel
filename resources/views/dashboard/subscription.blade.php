@@ -17,7 +17,6 @@
                         <p class="text-lg font-bold mb-0">{{ $currentSubscription->plan->name ?? 'N/A' }}</p>
                         <p class="text-xs text-white/80 mb-0">
                             Valid: {{ $currentSubscription->starts_at?->format('M j') }} – {{ $currentSubscription->ends_at?->format('M j, Y') }}
-                            @if($currentSubscription->auto_renew) · Auto-renewing @endif
                         </p>
                     </div>
                 </div>
@@ -31,7 +30,7 @@
     {{-- Available Plans --}}
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         @forelse($plans as $plan)
-            @php $isCurrent = $currentSubscription?->plan_id === $plan->id; @endphp
+            @php $isCurrent = $currentSubscription?->subscription_plan_id === $plan->id; @endphp
             <div class="card {{ $isCurrent ? 'border-primary shadow-md shadow-primary/10' : '' }}">
                 <div class="card-body p-6 flex-col h-full">
                     <h3 class="text-base font-bold text-dark">{{ $plan->name }}</h3>

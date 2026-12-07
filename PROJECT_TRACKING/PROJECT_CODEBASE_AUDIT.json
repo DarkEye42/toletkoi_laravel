@@ -1,0 +1,130 @@
+{
+  "audit_date": "2026-12-08",
+  "project": {
+    "name": "ToLetKoi",
+    "domain": "https://toletkoi.com",
+    "repository": "toletkoi_laravel",
+    "timezone": "Asia/Dhaka",
+    "currency": "BDT",
+    "locales": ["en", "bn"]
+  },
+  "environment": {
+    "php_version": "8.2.12",
+    "php_requirement": "^8.2",
+    "laravel_version": "12.69.2",
+    "composer_version": "2.9.7",
+    "composer_lock_valid": false,
+    "node_version": "v26.7.0",
+    "npm_version": "12.0.2",
+    "live_database": {
+      "driver": "mysql",
+      "engine": "10.4.32-MariaDB-log",
+      "tables_count": 69,
+      "migrations_ran": 16
+    },
+    "test_database": {
+      "driver": "sqlite",
+      "database": ":memory:"
+    }
+  },
+  "inventory": {
+    "controllers": 27,
+    "models": 46,
+    "services": 6,
+    "form_requests": 8,
+    "policies": 1,
+    "middlewares": 2,
+    "console_commands": 3,
+    "notifications": 10,
+    "migrations": 16,
+    "seeders": 10,
+    "routes": 113
+  },
+  "tests": {
+    "command": "php artisan test",
+    "passed": 120,
+    "failed": 0,
+    "assertions": 321,
+    "duration_seconds": 70.78,
+    "vite_build": "passed"
+  },
+  "feature_matrix": {
+    "identity_and_profiles": "PARTIAL",
+    "property_types_and_subtypes": "PARTIAL",
+    "property_listings": "PARTIAL",
+    "property_images": "IMPLEMENTED",
+    "property_features": "PARTIAL",
+    "geography": "IMPLEMENTED",
+    "barikoi_integration": "IMPLEMENTED",
+    "favorites": "IMPLEMENTED",
+    "credits_and_wallet": "PARTIAL",
+    "contact_unlock": "PARTIAL",
+    "koifind": "BROKEN",
+    "rental_agreements": "DOCUMENTED_ONLY",
+    "cms_and_blog": "IMPLEMENTED",
+    "admin_dashboard": "IMPLEMENTED",
+    "moderation": "IMPLEMENTED",
+    "verification_and_kyc": "IMPLEMENTED",
+    "organizations": "DOCUMENTED_ONLY",
+    "tenant_management": "DOCUMENTED_ONLY",
+    "notifications": "PARTIAL",
+    "activity_logs": "PARTIAL",
+    "audit_logs": "PARTIAL",
+    "subscriptions": "BROKEN"
+  },
+  "security_findings": [
+    {
+      "id": "SEC-001",
+      "severity": "CRITICAL",
+      "status": "open",
+      "area": "Search API / Contact Paywall",
+      "summary": "GET /api/search and /api/search/ajax return raw Listing and User models exposing contact_phone, contact_email, contact_name, and user.email without unlock."
+    },
+    {
+      "id": "SEC-002",
+      "severity": "HIGH",
+      "status": "open",
+      "area": "Secrets / Barikoi",
+      "summary": "BARIKOI_API_KEY is exposed in window.BARIKOI_CONFIG and GET /api/maps/config even though tile_url is null and proxying happens server-side."
+    },
+    {
+      "id": "SEC-003",
+      "severity": "HIGH",
+      "status": "open",
+      "area": "Frontend XSS",
+      "summary": "Unescaped listing.title and listing.address concatenated into Leaflet bindPopup and map card innerHTML in listings/show.blade.php and search/map.blade.php."
+    },
+    {
+      "id": "SEC-004",
+      "severity": "HIGH",
+      "status": "open",
+      "area": "Auth / Email Verification",
+      "summary": "verified middleware redirects unverified newly registered users to undefined route verification.notice causing HTTP 500."
+    },
+    {
+      "id": "SEC-005",
+      "severity": "HIGH",
+      "status": "open",
+      "area": "Monetization / Payments",
+      "summary": "CreditController::purchase and SubscriptionController::subscribe lack gateway verification and have broken route/model binding."
+    },
+    {
+      "id": "SEC-006",
+      "severity": "MEDIUM",
+      "status": "open",
+      "area": "PII Protection",
+      "summary": "user_profiles.nid_number is stored in plaintext rather than encrypted."
+    },
+    {
+      "id": "SEC-007",
+      "severity": "MEDIUM",
+      "status": "open",
+      "area": "Packaging / Production Config",
+      "summary": "barryvdh/laravel-debugbar is in composer require instead of require-dev; composer.lock is out of sync."
+    }
+  ],
+  "critical_blockers": [
+    "External payment gateway (bKash/Nagad/SSLCommerz) and social OAuth credentials are not configured; mock purchase/subscribe endpoints must be disabled or guarded.",
+    "SiteChai hosting capabilities (PHP 8.2+, MySQL 8.0+, cron, document root, private storage) must be verified before production deployment."
+  ]
+}

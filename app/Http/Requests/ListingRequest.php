@@ -16,6 +16,9 @@ class ListingRequest extends FormRequest
     {
         $listingId = $this->route('listing')?->id;
 
+        $maxImages = max(1, (int) setting('max_images_per_listing', 6));
+        $maxImageKb = max(256, (int) setting('max_image_size_kb', 5120));
+
         return [
             'title' => ['required', 'string', 'max:255'],
             'title_bn' => ['nullable', 'string', 'max:255'],
@@ -55,8 +58,8 @@ class ListingRequest extends FormRequest
             'contact_phone' => ['nullable', 'string', 'max:20'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'available_from' => ['nullable', 'date', 'after_or_equal:today'],
-            'images' => ['nullable', 'array', 'max:6'],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+            'images' => ['nullable', 'array', 'max:'.$maxImages],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:'.$maxImageKb],
             // Feature flags (must match the listing_features table columns)
             'has_parking' => ['nullable', 'boolean'],
             'has_lift' => ['nullable', 'boolean'],
@@ -77,6 +80,9 @@ class ListingRequest extends FormRequest
 
     public function messages(): array
     {
+        $maxImages = max(1, (int) setting('max_images_per_listing', 6));
+        $maxImageKb = max(256, (int) setting('max_image_size_kb', 5120));
+
         return [
             'title.required' => 'Please enter a property title.',
             'property_type_id.required' => 'Please select a property type.',
@@ -88,10 +94,10 @@ class ListingRequest extends FormRequest
             'address.required' => 'Please enter the property address.',
             'division_id.required' => 'Please select a division.',
             'district_id.required' => 'Please select a district.',
-            'images.max' => 'You can upload a maximum of 6 images.',
+            'images.max' => "You can upload a maximum of {$maxImages} images.",
             'images.*.image' => 'Each file must be an image.',
             'images.*.mimes' => 'Images must be JPEG, PNG, JPG, GIF, or WebP.',
-            'images.*.max' => 'Each image must be under 5MB.',
+            'images.*.max' => "Each image must be under {$maxImageKb}KB.",
             'available_from.after_or_equal' => 'Availability date cannot be in the past.',
         ];
     }

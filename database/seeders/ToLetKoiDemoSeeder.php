@@ -26,6 +26,7 @@ use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\UserPreference;
 use App\Models\UserProfile;
+use App\Models\UserRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -123,7 +124,13 @@ class ToLetKoiDemoSeeder extends Seeder
 			$user->forceFill(['email_verified_at' => now()])->save();
 
 			if ($roles->has($definition['role'])) {
-				$user->syncRoles([$roles->get($definition['role'])]);
+				$role = $roles->get($definition['role']);
+				$user->syncRoles([$role]);
+				UserRole::where('user_id', $user->id)->update(['is_primary' => false]);
+				UserRole::updateOrCreate(
+					['user_id' => $user->id, 'role_id' => $role->id],
+					['is_primary' => true, 'is_active' => true]
+				);
 			}
 
 			$area = array_values($areas)[$index % count($areas)];

@@ -53,11 +53,12 @@
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @foreach($recentTransactions as $txn)
+                            @php $isCredit = in_array($txn->type, ['earn', 'purchase', 'refund', 'bonus', 'credit'], true) || ((float) $txn->amount > 0 && $txn->type !== 'spend'); @endphp
                             <tr>
                                 <td class="px-6 py-4 text-sm text-muted">{{ $txn->created_at->format('M j, Y') }}</td>
                                 <td class="px-6 py-4 text-sm text-dark">{{ $txn->description }}</td>
-                                <td class="px-6 py-4 text-sm font-medium {{ $txn->type === 'credit' ? 'text-green-600' : 'text-red-600' }}">
-                                    {{ $txn->type === 'credit' ? '+' : '-' }}{{ number_format($txn->amount) }}
+                                <td class="px-6 py-4 text-sm font-medium {{ $isCredit ? 'text-green-600' : 'text-red-600' }}">
+                                    {{ $isCredit ? '+' : '-' }}{{ number_format(abs((float) $txn->amount)) }}
                                 </td>
                                 <td class="px-6 py-4 text-sm text-muted">{{ number_format($txn->balance_after) }}</td>
                             </tr>

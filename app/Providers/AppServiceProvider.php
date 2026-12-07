@@ -81,7 +81,6 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('barikoiConfig', [
                 'configured' => $barikoi->isConfigured(),
-                'api_key' => $barikoi->getApiKey(),
                 'tile_url' => $barikoi->getTileUrl(),
                 'center' => \App\Services\BarikoiService::defaultCenter(),
             ]);

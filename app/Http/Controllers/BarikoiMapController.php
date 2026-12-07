@@ -29,7 +29,6 @@ class BarikoiMapController extends Controller
     {
         return response()->json([
             'configured' => $this->barikoi->isConfigured(),
-            'api_key' => $this->barikoi->getApiKey(),
             'tile_url' => $this->barikoi->getTileUrl(),
             'center' => BarikoiService::defaultCenter(),
         ]);

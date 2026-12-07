@@ -20,7 +20,17 @@ class ListingSubmittedNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => 'Listing submitted for review',
+            'message' => "\"{$this->listing->title}\" has been submitted and is awaiting moderation.",
+            'listing_id' => $this->listing->id,
+            'action_url' => route('dashboard.listings.show', $this->listing),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

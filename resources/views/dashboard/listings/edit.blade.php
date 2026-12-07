@@ -89,7 +89,7 @@
                     @endforeach
                 </select>
             </div>
-            <div><label class="block text-sm font-medium text-gray-700">Available From</label><input type="date" name="available_from" value="{{ old('available_from', $listing->available_from) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20"></div>
+            <div><label class="block text-sm font-medium text-gray-700">Available From</label><input type="date" name="available_from" value="{{ old('available_from', $listing->available_from?->format('Y-m-d')) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20"></div>
         </div>
     </div>
 
@@ -98,8 +98,8 @@
         <h3 class="text-lg font-semibold text-dark">Location</h3>
         <div class="grid gap-4 sm:grid-cols-3">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Division *</label>
-                <select name="division_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                <label for="division_id" class="block text-sm font-medium text-gray-700">Division *</label>
+                <select id="division_id" name="division_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="">Select</option>
                     @foreach($divisions as $div)
                         <option value="{{ $div->id }}" {{ old('division_id', $listing->division_id) == $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
@@ -107,8 +107,8 @@
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">District *</label>
-                <select name="district_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                <label for="district_id" class="block text-sm font-medium text-gray-700">District *</label>
+                <select id="district_id" name="district_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="">Select</option>
                     @foreach($districts as $dist)
                         <option value="{{ $dist->id }}" {{ old('district_id', $listing->district_id) == $dist->id ? 'selected' : '' }}>{{ $dist->name }}</option>
@@ -116,8 +116,8 @@
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Area *</label>
-                <select name="area_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                <label for="area_id" class="block text-sm font-medium text-gray-700">Area *</label>
+                <select id="area_id" name="area_id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
                     <option value="">Select</option>
                     @foreach($areas as $area)
                         <option value="{{ $area->id }}" {{ old('area_id', $listing->area_id) == $area->id ? 'selected' : '' }}>{{ $area->name }}</option>
@@ -127,7 +127,7 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700">Address *</label>
-            <input type="text" name="address" value="{{ old('address', $listing->address) }}" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+            <input type="text" name="address" value="{{ old('address', $listing->getRawOriginal('address')) }}" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
         </div>
         @include('dashboard.listings.partials.location-picker', ['lat' => $listing->lat, 'lng' => $listing->lng])
     </div>
@@ -138,6 +138,9 @@
         <div><label class="block text-sm font-medium text-gray-700">Description *</label><textarea name="description" rows="5" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">{{ old('description', $listing->description) }}</textarea></div>
         <div><label class="block text-sm font-medium text-gray-700">Description (Bengali)</label><textarea name="description_bn" rows="4" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">{{ old('description_bn', $listing->description_bn) }}</textarea></div>
     </div>
+
+    {{-- Amenities & Facilities --}}
+    @include('dashboard.listings.partials.features', ['features' => $listing->features])
 
     {{-- Existing Images --}}
     @if($listing->images->count())
@@ -181,7 +184,9 @@
 </form>
 
 @if($listing->images->count())
-    @php($imageIds = $listing->images->pluck('id')->all())
+    @php
+        $imageIds = $listing->images->pluck('id')->all();
+    @endphp
     <div class="mt-8 max-w-4xl rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-4">
         <h3 class="text-lg font-semibold text-dark">Manage Photos</h3>
         <div class="grid gap-4 sm:grid-cols-3">
@@ -244,9 +249,12 @@
 (() => {
     const typeSelect = document.querySelector('select[name="property_type_id"]');
     const subtypeSelect = document.querySelector('select[name="subtype_id"]');
-    if (!typeSelect || !subtypeSelect) return;
+    const divisionSelect = document.getElementById('division_id');
+    const districtSelect = document.getElementById('district_id');
+    const areaSelect = document.getElementById('area_id');
 
     const filterSubtypes = () => {
+        if (!typeSelect || !subtypeSelect) return;
         const typeId = typeSelect.value;
         Array.from(subtypeSelect.options).forEach((option) => {
             if (!option.value) return;
@@ -257,7 +265,42 @@
         });
     };
 
-    typeSelect.addEventListener('change', filterSubtypes);
+    const loadDistricts = async (divisionId) => {
+        if (!districtSelect || !areaSelect) return;
+        districtSelect.innerHTML = '<option value="">Select</option>';
+        areaSelect.innerHTML = '<option value="">Select</option>';
+        if (!divisionId) return;
+
+        const res = await fetch(`/api/districts/${divisionId}`);
+        if (!res.ok) return;
+        const districts = await res.json();
+        districts.forEach((district) => {
+            const option = document.createElement('option');
+            option.value = district.id;
+            option.textContent = district.name;
+            districtSelect.appendChild(option);
+        });
+    };
+
+    const loadAreas = async (districtId) => {
+        if (!areaSelect) return;
+        areaSelect.innerHTML = '<option value="">Select</option>';
+        if (!districtId) return;
+
+        const res = await fetch(`/api/areas/${districtId}`);
+        if (!res.ok) return;
+        const areas = await res.json();
+        areas.forEach((area) => {
+            const option = document.createElement('option');
+            option.value = area.id;
+            option.textContent = area.name;
+            areaSelect.appendChild(option);
+        });
+    };
+
+    typeSelect?.addEventListener('change', filterSubtypes);
+    divisionSelect?.addEventListener('change', () => loadDistricts(divisionSelect.value));
+    districtSelect?.addEventListener('change', () => loadAreas(districtSelect.value));
     filterSubtypes();
 })();
 </script>

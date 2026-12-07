@@ -50,9 +50,19 @@ class ProfileController extends Controller
         // Update or create profile
         $profileData = $request->only([
             'phone', 'nid_number', 'bio', 'address',
-            'company_name', 'website', 'facebook', 'twitter', 'linkedin',
+            'company_name', 'website',
             'division_id', 'district_id', 'area_id',
         ]);
+
+        if ($request->has('social_facebook') || $request->has('facebook')) {
+            $profileData['social_facebook'] = $request->input('social_facebook', $request->input('facebook'));
+        }
+        if ($request->has('social_instagram') || $request->has('instagram')) {
+            $profileData['social_instagram'] = $request->input('social_instagram', $request->input('instagram'));
+        }
+        if ($request->has('social_linkedin') || $request->has('linkedin')) {
+            $profileData['social_linkedin'] = $request->input('social_linkedin', $request->input('linkedin'));
+        }
 
         if ($user->profile) {
             $user->profile->update($profileData);

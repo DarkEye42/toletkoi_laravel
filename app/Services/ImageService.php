@@ -40,8 +40,24 @@ class ImageService
     /** Refuse decompression-bomb sources before GD allocates memory. */
     public const MAX_SOURCE_PIXELS = 40_000_000;
 
-    /** Maximum upload size in bytes (5 MB). */
+    /** Maximum upload size in bytes (5 MB default, admin-configurable). */
     public const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+    /**
+     * Configured upload size limit in kilobytes.
+     */
+    public function maxFileKilobytes(): int
+    {
+        return max(256, (int) setting('max_image_size_kb', 5120));
+    }
+
+    /**
+     * Configured upload size limit in bytes.
+     */
+    public function maxFileBytes(): int
+    {
+        return $this->maxFileKilobytes() * 1024;
+    }
 
     /** MIME types we are willing to decode. */
     protected const ALLOWED_MIMES = [
@@ -125,8 +141,10 @@ class ImageService
             throw new RuntimeException("Unsupported image type: {$mime}");
         }
 
-        if ((int) $file->getSize() > self::MAX_FILE_BYTES) {
-            throw new RuntimeException('The uploaded image exceeds the 5MB limit.');
+        if ((int) $file->getSize() > $this->maxFileBytes()) {
+            throw new RuntimeException(
+                'The uploaded image exceeds the ' . $this->maxFileKilobytes() . 'KB limit.'
+            );
         }
 
         // getimagesize() reads the real header, so a renamed .exe cannot pass.

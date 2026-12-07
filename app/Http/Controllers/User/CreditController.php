@@ -39,19 +39,9 @@ class CreditController extends Controller
             return back()->withErrors(['error' => 'This package is no longer available.']);
         }
 
-        // In production: redirect to payment gateway (bKash, Nagad, SSLCommerz)
-        // For now: simulate successful payment
-        DB::beginTransaction();
-        try {
-            $wallet = CreditWallet::firstOrCreate(['user_id' => Auth::id()]);
-            $wallet->credit($package->credits, "Purchased {$package->name} package", null, CreditTransaction::class, $package->id);
-
-            DB::commit();
-
-            return back()->with('success', "{$package->credits} credits added to your wallet!");
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => 'Payment failed. Please try again.']);
-        }
+        // Online payment gateways (bKash/Nagad/SSLCommerz) are not yet active
+        // in Phase 1. Reject unverified credit top-ups instead of issuing
+        // credits without a verified gateway callback.
+        return back()->with('error', 'Online credit purchases are temporarily unavailable while payment gateway integration is being finalized. Please contact support to top up your wallet.');
     }
 }

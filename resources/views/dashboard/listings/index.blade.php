@@ -60,25 +60,36 @@
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-sm">
                             <div class="flex items-center gap-2">
+                                <a href="{{ route('dashboard.listings.show', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-dark transition" title="Preview">
+                                    <i class="material-icons text-[18px]">preview</i>
+                                </a>
                                 @if($listing->status === 'active')
-                                    <a href="{{ $listing->getUrl() }}" target="_blank" class="text-muted hover:text-gray-700" title="View">👁️</a>
+                                    <a href="{{ $listing->getUrl() }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-dark transition" title="Public Page">
+                                        <i class="material-icons text-[18px]">open_in_new</i>
+                                    </a>
                                 @endif
-                                <a href="{{ route('dashboard.listings.edit', $listing) }}" class="text-primary hover:text-primary" title="Edit">✏️</a>
+                                <a href="{{ route('dashboard.listings.edit', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-primary hover:bg-primary/10 transition" title="Edit">
+                                    <i class="material-icons text-[18px]">edit</i>
+                                </a>
                                 @if($listing->canBeReactivated())
                                     <form action="{{ route('dashboard.listings.reactivate', $listing) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" class="text-xs font-semibold text-primary hover:text-primary-dark" title="Reactivate">Reactivate</button>
+                                        <button type="submit" class="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary hover:text-white transition" title="Reactivate">Reactivate</button>
                                     </form>
                                 @endif
                                 <form action="{{ route('dashboard.listings.duplicate', $listing) }}" method="POST" class="inline">
                                     @csrf
-                                    <button type="submit" class="text-blue-600 hover:text-blue-700" title="Duplicate"></button>
+                                    <button type="submit" class="inline-flex items-center justify-center rounded-lg p-1.5 text-blue-600 hover:bg-blue-50 transition" title="Duplicate">
+                                        <i class="material-icons text-[18px]">content_copy</i>
+                                    </button>
                                 </form>
                                 <form action="{{ route('dashboard.listings.destroy', $listing) }}" method="POST" class="inline"
                                       onsubmit="return confirm('Are you sure you want to delete this listing?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-700" title="Delete"></button>
+                                    <button type="submit" class="inline-flex items-center justify-center rounded-lg p-1.5 text-red-600 hover:bg-red-50 transition" title="Delete">
+                                        <i class="material-icons text-[18px]">delete_outline</i>
+                                    </button>
                                 </form>
                             </div>
                         </td>

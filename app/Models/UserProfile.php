@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 class UserProfile extends Model
 {
@@ -62,6 +64,27 @@ class UserProfile extends Model
     }
 
     // Helpers
+    protected function nidNumber(): Attribute
+    {
+        return Attribute::make(
+            get: function (?string $value): ?string {
+                if ($value === null || $value === '') {
+                    return null;
+                }
+
+                try {
+                    return Crypt::decryptString($value);
+                } catch (\Throwable) {
+                    // Preserve legacy plaintext rows created before encryption.
+                    return $value;
+                }
+            },
+            set: fn (?string $value): ?string => ($value !== null && $value !== '')
+                ? Crypt::encryptString($value)
+                : null,
+        );
+    }
+
     public function getAvatarUrl()
     {
         return $this->avatar ? asset('storage/' . $this->avatar) : null;

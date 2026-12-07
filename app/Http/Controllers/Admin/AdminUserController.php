@@ -20,10 +20,10 @@ class AdminUserController extends Controller
     public function index(Request $request)
     {
         $users = User::query()
-            ->with(['profile', 'userRoles.role'])
+            ->with(['profile', 'userRoles.role', 'roles'])
             ->when($request->filled('role'), fn ($q) => $q->whereHas(
-                'userRoles',
-                fn ($ur) => $ur->where('role_id', Role::where('name', $request->input('role'))->value('id'))
+                'roles',
+                fn ($r) => $r->where('name', $request->input('role'))
             ))
             ->when($request->boolean('unverified'), fn ($q) => $q->whereNull('email_verified_at'))
             ->when($request->filled('q'), function ($q) use ($request) {
@@ -43,7 +43,10 @@ class AdminUserController extends Controller
             'unverified' => User::whereNull('email_verified_at')->count(),
         ];
         foreach ($roles as $role) {
-            $counts['role_'.$role->id] = UserRole::where('role_id', $role->id)->count();
+            $counts['role_'.$role->id] = DB::table('model_has_roles')
+                ->where('role_id', $role->id)
+                ->where('model_type', User::class)
+                ->count();
         }
 
         return view('admin.users.index', compact('users', 'roles', 'counts'));
@@ -235,13 +238,12 @@ class AdminUserController extends Controller
         UserRole::where('user_id', $user->id)->update(['is_primary' => false]);
         UserRole::updateOrCreate(
             ['user_id' => $user->id, 'role_id' => $role->id],
-            ['is_primary' => true]
+            ['is_primary' => true, 'is_active' => true]
         );
 
-        // Keep spatie's permission pivot in sync.
-        if (! $user->hasRole($role)) {
-            $user->assignRole($role);
-        }
+        // Keep spatie's permission pivot in sync and revoke previous roles so
+        // demoting a privileged user (e.g. Admin -> Tenant) revokes access.
+        $user->syncRoles([$role]);
 
         RoleChangeLog::create([
             'user_id' => $user->id,

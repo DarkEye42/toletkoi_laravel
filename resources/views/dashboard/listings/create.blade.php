@@ -178,6 +178,9 @@
         </div>
     </div>
 
+    {{-- Amenities & Facilities --}}
+    @include('dashboard.listings.partials.features')
+
     {{-- Images --}}
     <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-6">
         <h3 class="text-lg font-semibold text-dark">Photos (Max 6)</h3>

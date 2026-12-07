@@ -21,7 +21,18 @@ class ContactUnlockedNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => 'Contact unlocked',
+            'message' => "Unlocked contact for \"{$this->listing->title}\" ({$this->creditsUsed} credits).",
+            'listing_id' => $this->listing->id,
+            'credits_used' => $this->creditsUsed,
+            'action_url' => $this->listing->getUrl(),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

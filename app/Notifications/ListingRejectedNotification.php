@@ -20,7 +20,17 @@ class ListingRejectedNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => 'Listing needs attention',
+            'message' => "\"{$this->listing->title}\" was rejected: " . ($this->listing->rejection_reason ?: 'Not specified'),
+            'listing_id' => $this->listing->id,
+            'action_url' => route('dashboard.listings.edit', $this->listing),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

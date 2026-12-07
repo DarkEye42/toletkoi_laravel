@@ -21,7 +21,20 @@ class ListingExpiryReminderNotification extends Notification implements ShouldQu
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        $when = $this->daysLeft === 1 ? 'tomorrow' : "in {$this->daysLeft} days";
+
+        return [
+            'title' => "Listing expires {$when}",
+            'message' => "\"{$this->listing->title}\" will expire {$when}.",
+            'listing_id' => $this->listing->id,
+            'days_left' => $this->daysLeft,
+            'action_url' => route('dashboard.listings.show', $this->listing),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

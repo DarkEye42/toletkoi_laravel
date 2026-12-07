@@ -40,7 +40,7 @@ class AuthenticationTest extends TestCase
             'role' => 'tenant',
         ]);
 
-        $response->assertRedirect('/dashboard/profile');
+        $response->assertRedirect('/email/verify');
 
         $this->assertDatabaseHas('users', [
             'email' => 'test@example.com',

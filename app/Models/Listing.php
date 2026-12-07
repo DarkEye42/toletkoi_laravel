@@ -58,6 +58,15 @@ class Listing extends Model
         'meta_description',
     ];
 
+    protected $hidden = [
+        'contact_name',
+        'contact_phone',
+        'contact_email',
+        'rejection_reason',
+        'approved_by',
+        'deleted_at',
+    ];
+
     protected $casts = [
         'price' => 'decimal:2',
         'bedrooms' => 'integer',

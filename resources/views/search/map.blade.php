@@ -252,39 +252,48 @@ function mapSearch() {
                     shadowAnchor: [0, 0]
                 });
 
+                const esc = (val) => {
+                    const div = document.createElement('div');
+                    div.textContent = val == null ? '' : String(val);
+                    return div.innerHTML;
+                };
+
                 listings.forEach(listing => {
                     if (listing.lat && listing.lng) {
                         const price = Number(listing.price).toLocaleString();
-                        const addr = listing.address || '';
-                        const pType = listing.property_type_name || '';
+                        const addr = esc(listing.address || '');
+                        const pType = esc(listing.property_type_name || '');
+                        const safeTitle = esc(listing.title || '');
+                        const safeUrl = esc(listing.url || '#');
+                        const safeImg = listing.primary_image_url ? esc(listing.primary_image_url) : '';
 
                         const marker = L.marker([listing.lat, listing.lng], { icon: primaryIcon }).addTo(self.markers);
                         marker.bindPopup(
                             '<div style="padding:10px;font-family:system-ui;min-width:150px;">' +
-                                '<div style="font-size:12px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">' + listing.title + '</div>' +
-                                '<div style="font-size:14px;font-weight:800;color:#ff385c;">&#2547;' + price + '</div>' +
+                                '<div style="font-size:12px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">' + safeTitle + '</div>' +
+                                '<div style="font-size:14px;font-weight:800;color:#ff385c;">&#2547;' + esc(price) + '</div>' +
                                 (pType ? '<div style="font-size:10px;color:#666;margin-top:2px;">' + pType + '</div>' : '') +
-                                '<a href="' + listing.url + '" style="display:inline-block;margin-top:6px;padding:3px 10px;background:#ff385c;color:#fff;border-radius:6px;font-size:10px;font-weight:600;text-decoration:none;">View</a>' +
+                                '<a href="' + safeUrl + '" style="display:inline-block;margin-top:6px;padding:3px 10px;background:#ff385c;color:#fff;border-radius:6px;font-size:10px;font-weight:600;text-decoration:none;">View</a>' +
                             '</div>'
                         );
                         marker.on('mouseover', function() { this.openPopup(); });
 
                         if (resultsDiv) {
                             const card = document.createElement('a');
-                            card.href = listing.url;
+                            card.href = listing.url || '#';
                             card.dataset.lat = listing.lat;
                             card.dataset.lng = listing.lng;
                             card.className = 'map-card block bg-white border border-gray-100 rounded-xl p-3 cursor-pointer';
                             card.innerHTML =
                                 '<div class="flex gap-3">' +
                                     '<div class="w-14 h-14 rounded-lg bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden">' +
-                                        (listing.primary_image_url
-                                            ? '<img src="' + listing.primary_image_url + '" alt="" class="w-full h-full object-cover">'
+                                        (safeImg
+                                            ? '<img src="' + safeImg + '" alt="" class="w-full h-full object-cover">'
                                             : '<i class="material-icons text-gray-300 text-lg">home</i>') +
                                     '</div>' +
                                     '<div class="flex-1 min-w-0">' +
-                                        '<h4 class="text-[11px] font-bold text-dark truncate">' + listing.title + '</h4>' +
-                                        '<p class="text-xs font-extrabold text-primary mt-0.5">&#2547;' + price + '</p>' +
+                                        '<h4 class="text-[11px] font-bold text-dark truncate">' + safeTitle + '</h4>' +
+                                        '<p class="text-xs font-extrabold text-primary mt-0.5">&#2547;' + esc(price) + '</p>' +
                                         '<p class="text-[10px] text-gray-400 mt-0.5 truncate">' + addr + '</p>' +
                                     '</div>' +
                                 '</div>';

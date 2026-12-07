@@ -11,10 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Trust dev-tunnel / reverse-proxy headers (X-Forwarded-Host/Proto)
-        // so url()/asset()/@vite generate the public https URL instead of
-        // http://localhost:8000 (which browsers block as mixed-content + CORS).
-        $middleware->trustProxies(at: '*');
+        // Trust reverse-proxy headers only when explicitly configured. Trusting
+        // every proxy ("*") in production lets clients spoof X-Forwarded-For
+        // and bypass IP-based throttling / audit logging. Set TRUSTED_PROXIES
+        // to a comma-separated IP list, or "*" for local tunnels only.
+        $trustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+
+        if ($trustedProxies !== '') {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            );
+        }
 
         // Must run after TrustProxies so X-Forwarded-Host/Proto are trusted.
         // Fixes Storage::disk('public')->url() + asset() emitting

@@ -21,6 +21,13 @@
                 ['route' => 'admin.reports.index', 'label' => 'Reports', 'icon' => 'bar_chart'],
             ],
         ],
+        [
+            'title' => 'Configuration',
+            'items' => [
+                ['route' => 'admin.categories.index', 'label' => 'Categories', 'icon' => 'category'],
+                ['route' => 'admin.settings.index', 'label' => 'Settings', 'icon' => 'settings'],
+            ],
+        ],
     ];
 
     $user = auth()->user();

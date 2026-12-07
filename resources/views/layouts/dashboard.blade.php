@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>@yield('title', 'Dashboard') - ToLetKoi</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="h-full bg-gray-50 antialiased font-sans" x-data="{ sidebarOpen: false }">
@@ -45,6 +46,7 @@
                                 ['route' => 'dashboard.profile.edit', 'label' => 'Profile', 'icon' => 'person'],
                                 ['route' => 'dashboard.credits.index', 'label' => 'My Credits', 'icon' => 'payments'],
                                 ['route' => 'dashboard.subscription.index', 'label' => 'Subscription', 'icon' => 'subscriptions'],
+                                ['route' => 'dashboard.notifications.index', 'label' => 'Notifications', 'icon' => 'notifications'],
                             ],
                         ],
                     ];
@@ -97,7 +99,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-900 truncate">{{ Auth::user()->name }}</p>
-                        <p class="text-xs text-gray-500 truncate">{{ Auth::user()->getPrimaryRole() }}</p>
+                        <p class="text-xs text-gray-500 truncate">{{ Auth::user()->getPrimaryRole()?->name ?? 'Member' }}</p>
                     </div>
                     <i class="material-icons text-gray-400">logout</i>
                 </div>
@@ -154,6 +156,15 @@
         <i class="material-icons">menu</i>
     </button>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    @php
+        $dashboardMapConfig = is_array($barikoiConfig ?? null)
+            ? $barikoiConfig
+            : ['configured' => false, 'tile_url' => null, 'center' => ['lat' => 23.8103, 'lng' => 90.4125]];
+    @endphp
+    <script>
+        window.BARIKOI_CONFIG = @json($dashboardMapConfig);
+    </script>
     @stack('scripts')
 </body>
 </html>

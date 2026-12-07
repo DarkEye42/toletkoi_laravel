@@ -24,24 +24,31 @@ class SubscriptionController extends Controller
             return back()->withErrors(['error' => 'This plan is no longer available.']);
         }
 
-        $user = Auth::user();
-
-        // Cancel existing subscription
-        if ($user->activeSubscription) {
-            $user->activeSubscription->update(['status' => 'cancelled', 'ends_at' => now()]);
+        if ((float) $plan->price_monthly > 0.0) {
+            return back()->with('error', 'Paid subscription checkout requires live payment gateway activation (Phase 2).');
         }
 
-        // Create new subscription
+        $user = Auth::user();
+
+        if ($user->activeSubscription) {
+            $user->activeSubscription->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'ends_at' => now(),
+            ]);
+        }
+
         Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => $plan->id,
+            'subscription_plan_id' => $plan->id,
             'status' => 'active',
+            'billing_cycle' => 'monthly',
+            'amount' => 0,
             'starts_at' => now(),
-            'ends_at' => now()->addDays($plan->duration_days),
-            'auto_renew' => true,
+            'ends_at' => now()->addDays(30),
         ]);
 
-        return back()->with('success', "Successfully subscribed to {$plan->name} plan!");
+        return back()->with('success', "Switched to {$plan->name} plan.");
     }
 
     public function cancel()
@@ -51,7 +58,7 @@ class SubscriptionController extends Controller
         if ($subscription) {
             $subscription->update([
                 'status' => 'cancelled',
-                'auto_renew' => false,
+                'cancelled_at' => now(),
                 'ends_at' => now(),
             ]);
         }

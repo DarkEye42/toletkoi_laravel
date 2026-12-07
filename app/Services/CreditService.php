@@ -29,11 +29,17 @@ class CreditService
             return false;
         }
 
+        $limit = (int) ($subscription->plan->features['contact_unlocks_per_month'] ?? 0);
+
+        if ($limit <= 0) {
+            return false;
+        }
+
         $unlocksUsed = \App\Models\ContactUnlock::where('user_id', $user->id)
             ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->count();
 
-        return $unlocksUsed < $subscription->plan->contact_unlocks_per_month;
+        return $unlocksUsed < $limit;
     }
 
     /**
@@ -115,6 +121,7 @@ class CreditService
             }
 
             $lockedWallet->decrement('balance', $unlockCost);
+            $lockedWallet->increment('total_spent', $unlockCost);
 
             $transaction = CreditTransaction::create([
                 'wallet_id' => $lockedWallet->id,
@@ -149,10 +156,12 @@ class CreditService
             throw new \InvalidArgumentException('Credit amount must be positive.');
         }
 
-        $wallet = $this->getWallet($user);
+        $this->getWallet($user);
 
-        return DB::transaction(function () use ($wallet, $amount, $user, $description, $referenceType, $referenceId) {
+        return DB::transaction(function () use ($amount, $user, $description, $referenceType, $referenceId) {
+            $wallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
             $wallet->increment('balance', $amount);
+            $wallet->increment('total_earned', $amount);
 
             return CreditTransaction::create([
                 'wallet_id' => $wallet->id,

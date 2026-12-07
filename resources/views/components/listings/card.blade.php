@@ -5,7 +5,8 @@
               [$listing->image_url ?? 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=500&q=80'];
     $image = $images[0];
     $location = $listing->area?->name ?? $listing->address ?? 'Dhaka';
-    $location = $listing->area ? $location . ', ' . ($listing->area->district?->name ?? '') : $location;
+    $districtName = $listing->relationLoaded('district') ? $listing->district?->name : $listing->area?->district?->name;
+    $location = $listing->area && $districtName ? $location . ', ' . $districtName : $location;
     $price = number_format($listing->price);
     $url = $listing->getUrl();
 @endphp

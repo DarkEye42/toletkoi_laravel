@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\UserPreference;
+use App\Models\UserRole;
 use App\Models\CreditWallet;
 use Spatie\Permission\Models\Role;
 
@@ -27,6 +28,7 @@ class AdminUserSeeder extends Seeder
         $superAdminRole = Role::where('name', 'Super Admin')->first();
         if ($superAdminRole) {
             $superAdmin->syncRoles($superAdminRole);
+            UserRole::updateOrCreate(['user_id' => $superAdmin->id, 'role_id' => $superAdminRole->id], ['is_primary' => true, 'is_active' => true]);
         }
 
         // Create Super Admin Profile
@@ -75,6 +77,7 @@ class AdminUserSeeder extends Seeder
         $landlordRole = Role::where('name', 'Landlord')->first();
         if ($landlordRole) {
             $landlord->syncRoles($landlordRole);
+            UserRole::updateOrCreate(['user_id' => $landlord->id, 'role_id' => $landlordRole->id], ['is_primary' => true, 'is_active' => true]);
         }
 
         UserProfile::updateOrCreate(
@@ -108,6 +111,7 @@ class AdminUserSeeder extends Seeder
         $tenantRole = Role::where('name', 'Tenant')->first();
         if ($tenantRole) {
             $tenant->syncRoles($tenantRole);
+            UserRole::updateOrCreate(['user_id' => $tenant->id, 'role_id' => $tenantRole->id], ['is_primary' => true, 'is_active' => true]);
         }
 
         UserProfile::updateOrCreate(
@@ -141,6 +145,7 @@ class AdminUserSeeder extends Seeder
         $agentRole = Role::where('name', 'Agent')->first();
         if ($agentRole) {
             $agent->syncRoles($agentRole);
+            UserRole::updateOrCreate(['user_id' => $agent->id, 'role_id' => $agentRole->id], ['is_primary' => true, 'is_active' => true]);
         }
 
         UserProfile::updateOrCreate(

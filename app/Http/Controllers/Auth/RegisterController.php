@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\UserPreference;
+use App\Models\UserRole;
 use App\Models\CreditWallet;
 use App\Notifications\WelcomeNotification;
 use Illuminate\Support\Facades\Auth;
@@ -72,6 +73,11 @@ class RegisterController extends Controller
 
             $user->assignRole($role);
 
+            UserRole::updateOrCreate(
+                ['user_id' => $user->id, 'role_id' => $role->id],
+                ['is_primary' => true, 'is_active' => true]
+            );
+
             return $user;
         });
 
@@ -84,8 +90,8 @@ class RegisterController extends Controller
         // Send welcome notification (queued)
         $user->notify(new WelcomeNotification($user));
 
-        // Redirect to profile completion
-        return redirect()->route('dashboard.profile.edit')
-            ->with('success', 'Registration successful! Please complete your profile. You received 50 welcome credits.');
+        // Redirect to email verification
+        return redirect()->route('verification.notice')
+            ->with('success', 'Registration successful! Please verify your email address. You received 50 welcome credits.');
     }
 }

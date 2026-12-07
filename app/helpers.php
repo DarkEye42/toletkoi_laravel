@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('setting')) {
     /**
@@ -9,12 +10,14 @@ if (!function_exists('setting')) {
      */
     function setting(string $key, mixed $default = null): mixed
     {
-        static $cache = null;
+        $settings = Cache::remember('site_settings_all', 3600, function () {
+            try {
+                return SiteSetting::pluck('value', 'key')->toArray();
+            } catch (\Throwable) {
+                return [];
+            }
+        });
 
-        if ($cache === null) {
-            $cache = SiteSetting::pluck('value', 'key')->toArray();
-        }
-
-        return $cache[$key] ?? $default;
+        return $settings[$key] ?? $default;
     }
 }

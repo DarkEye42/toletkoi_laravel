@@ -6,6 +6,32 @@
 @section('content')
 <div class="max-w-3xl space-y-8">
 
+    {{-- Account Role Switching (Tenant <-> Landlord only) --}}
+    @php
+        $currentRole = $user->getPrimaryRole();
+        $isConsumerSwitchable = !$user->hasAnyRole(['Super Admin', 'Admin', 'Staff', 'Service Provider'])
+            && in_array($currentRole?->slug, ['tenant', 'landlord'], true);
+    @endphp
+    @if($isConsumerSwitchable)
+        <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h3 class="text-base font-semibold text-dark">Account Mode</h3>
+                <p class="text-xs text-muted mt-1 mb-0">
+                    Current mode: <span class="font-bold text-primary">{{ $currentRole?->name }}</span>.
+                    Switch between Tenant (searching for rentals) and Landlord (publishing &amp; managing properties).
+                </p>
+            </div>
+            <form action="{{ route('dashboard.role.switch') }}" method="POST" class="flex items-center gap-2 shrink-0">
+                @csrf
+                @php $targetSlug = $currentRole?->slug === 'tenant' ? 'landlord' : 'tenant'; @endphp
+                <input type="hidden" name="role" value="{{ $targetSlug }}">
+                <button type="submit" class="rounded-lg border border-primary bg-primary/5 px-4 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition">
+                    Switch to {{ ucfirst($targetSlug) }}
+                </button>
+            </form>
+        </div>
+    @endif
+
     {{-- Profile Form --}}
     <form action="{{ route('dashboard.profile.update') }}" method="POST" class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-6">
         @csrf
@@ -92,18 +118,18 @@
                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
             </div>
             <div>
-                <label for="facebook" class="block text-sm font-medium text-gray-700">Facebook</label>
-                <input type="url" id="facebook" name="facebook" value="{{ old('facebook', $user->profile?->facebook) }}" placeholder="https://facebook.com/..."
+                <label for="social_facebook" class="block text-sm font-medium text-gray-700">Facebook</label>
+                <input type="url" id="social_facebook" name="social_facebook" value="{{ old('social_facebook', $user->profile?->social_facebook) }}" placeholder="https://facebook.com/..."
                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
             </div>
             <div>
-                <label for="twitter" class="block text-sm font-medium text-gray-700">Twitter</label>
-                <input type="url" id="twitter" name="twitter" value="{{ old('twitter', $user->profile?->twitter) }}" placeholder="https://twitter.com/..."
+                <label for="social_instagram" class="block text-sm font-medium text-gray-700">Instagram</label>
+                <input type="url" id="social_instagram" name="social_instagram" value="{{ old('social_instagram', $user->profile?->social_instagram) }}" placeholder="https://instagram.com/..."
                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
             </div>
             <div>
-                <label for="linkedin" class="block text-sm font-medium text-gray-700">LinkedIn</label>
-                <input type="url" id="linkedin" name="linkedin" value="{{ old('linkedin', $user->profile?->linkedin) }}" placeholder="https://linkedin.com/..."
+                <label for="social_linkedin" class="block text-sm font-medium text-gray-700">LinkedIn</label>
+                <input type="url" id="social_linkedin" name="social_linkedin" value="{{ old('social_linkedin', $user->profile?->social_linkedin) }}" placeholder="https://linkedin.com/..."
                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
             </div>
         </div>

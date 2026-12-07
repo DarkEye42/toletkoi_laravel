@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\UserPreference;
+use App\Models\UserRole;
 use App\Models\CreditWallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Laravel\Socialite\Facades\Socialite;
+use Spatie\Permission\Models\Role;
 
 class SocialLoginController extends Controller
 {
@@ -20,16 +21,33 @@ class SocialLoginController extends Controller
      */
     protected $providers = ['google', 'facebook'];
 
+    protected function socialiteAvailable(string $provider): bool
+    {
+        if (!class_exists('Laravel\\Socialite\\Facades\\Socialite')) {
+            return false;
+        }
+
+        $clientId = config("services.{$provider}.client_id");
+        $clientSecret = config("services.{$provider}.client_secret");
+
+        return !empty($clientId) && !empty($clientSecret);
+    }
+
     /**
      * Redirect to the provider's auth page.
      */
     public function redirect(string $provider)
     {
-        if (!in_array($provider, $this->providers)) {
+        if (!in_array($provider, $this->providers, true)) {
             abort(404);
         }
 
-        return Socialite::driver($provider)->redirect();
+        if (!$this->socialiteAvailable($provider)) {
+            return redirect()->route('login')
+                ->withErrors(['email' => ucfirst($provider) . ' login is not configured yet. Please sign in with your email and password.']);
+        }
+
+        return \Laravel\Socialite\Facades\Socialite::driver($provider)->redirect();
     }
 
     /**
@@ -37,12 +55,17 @@ class SocialLoginController extends Controller
      */
     public function callback(string $provider)
     {
-        if (!in_array($provider, $this->providers)) {
+        if (!in_array($provider, $this->providers, true)) {
             abort(404);
         }
 
+        if (!$this->socialiteAvailable($provider)) {
+            return redirect()->route('login')
+                ->withErrors(['email' => ucfirst($provider) . ' login is not configured yet.']);
+        }
+
         try {
-            $socialUser = Socialite::driver($provider)->user();
+            $socialUser = \Laravel\Socialite\Facades\Socialite::driver($provider)->user();
 
             // Find or create user
             $user = User::where('email', $socialUser->getEmail())->first();
@@ -53,7 +76,6 @@ class SocialLoginController extends Controller
                     'email' => $socialUser->getEmail(),
                     'password' => Hash::make(Str::random(32)),
                     'email_verified_at' => now(),
-                    'email_verification_token' => null,
                 ]);
 
                 UserProfile::create([
@@ -70,16 +92,24 @@ class SocialLoginController extends Controller
                 CreditWallet::create([
                     'user_id' => $user->id,
                     'balance' => 50,
+                    'total_earned' => 50,
                 ]);
 
-                $user->assignRole('tenant');
+                $role = Role::where('slug', 'tenant')->first();
+                if ($role) {
+                    $user->assignRole($role);
+                    UserRole::updateOrCreate(
+                        ['user_id' => $user->id, 'role_id' => $role->id],
+                        ['is_primary' => true, 'is_active' => true]
+                    );
+                }
             }
 
             Auth::login($user, true);
 
             return redirect()->intended(route('dashboard.index'))
                 ->with('success', 'Welcome!');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return redirect()->route('login')
                 ->withErrors(['email' => 'Unable to authenticate with this provider.']);
         }

@@ -21,6 +21,7 @@ class SearchService
             'area',
             'user',
             'images',
+            'primaryImage',
             'features',
         ])
         ->published();
@@ -44,7 +45,7 @@ class SearchService
         $hasCoordinates = $request->filled('lat') && $request->filled('lng');
         $sort = (string) $request->input('sort', $hasCoordinates ? 'distance' : 'newest');
 
-        if ($sort === 'distance' && !$hasCoordinates) {
+        if ($sort === 'distance' && (!$hasCoordinates || $query->getConnection()->getDriverName() === 'sqlite')) {
             $sort = 'newest';
         }
 
@@ -52,28 +53,65 @@ class SearchService
     }
 
     /**
-     * Free-text search across title, description and address.
+     * Free-text, property ID, and location string search.
      */
     protected function applyTextFilter(Builder $query, Request $request): void
     {
-        if (!$request->filled('q')) {
-            return;
+        if ($request->filled('property_id')) {
+            $rawId = trim((string) $request->input('property_id'));
+            $query->where(function (Builder $q) use ($rawId) {
+                if (ctype_digit($rawId)) {
+                    $q->where('id', (int) $rawId);
+                } else {
+                    $q->where('slug', $rawId)
+                        ->orWhere('title', 'LIKE', "%{$rawId}%");
+                }
+            });
         }
 
-        $keyword = $request->input('q');
+        if ($request->filled('q')) {
+            $keyword = trim((string) $request->input('q'));
 
-        $query->where(function (Builder $q) use ($keyword) {
-            $q->where('title', 'LIKE', "%{$keyword}%")
-              ->orWhere('description', 'LIKE', "%{$keyword}%")
-              ->orWhere('address', 'LIKE', "%{$keyword}%");
-        });
+            $query->where(function (Builder $q) use ($keyword) {
+                $q->where('title', 'LIKE', "%{$keyword}%")
+                  ->orWhere('description', 'LIKE', "%{$keyword}%")
+                  ->orWhere('address', 'LIKE', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('loc')) {
+            $loc = trim((string) $request->input('loc'));
+
+            $query->where(function (Builder $q) use ($loc) {
+                $q->where('address', 'LIKE', "%{$loc}%")
+                  ->orWhereHas('area', fn (Builder $aq) => $aq->where('name', 'LIKE', "%{$loc}%"))
+                  ->orWhereHas('district', fn (Builder $dq) => $dq->where('name', 'LIKE', "%{$loc}%"))
+                  ->orWhereHas('division', fn (Builder $dvq) => $dvq->where('name', 'LIKE', "%{$loc}%"));
+            });
+        }
     }
 
     /**
-     * Listing type, property type, subtype, rooms and furnishing filters.
+     * Listing type, category chip (`type`), property type, subtype, rooms and furnishing filters.
      */
     protected function applyCategoryFilters(Builder $query, Request $request): void
     {
+        if ($request->filled('type')) {
+            $typeSlug = strtolower((string) $request->input('type'));
+            match ($typeSlug) {
+                'family' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->whereIn('slug', ['apartment', 'house'])),
+                'bachelor', 'hostel' => $query->where(function (Builder $q) {
+                    $q->where('listing_type', 'shared')
+                      ->orWhereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'room'));
+                }),
+                'office' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'office-space')),
+                'sublet' => $query->where('listing_type', 'sublet'),
+                'shop' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'shop')),
+                'land' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'land')),
+                default => null,
+            };
+        }
+
         if ($request->filled('listing_type')) {
             $query->where('listing_type', $request->input('listing_type'));
         }
@@ -264,7 +302,7 @@ class SearchService
      */
     public function getFeatured(int $limit = 6): \Illuminate\Database\Eloquent\Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
+        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where('is_featured', true)
             ->orderByDesc('created_at')
@@ -277,7 +315,7 @@ class SearchService
      */
     public function getRecent(int $limit = 8): \Illuminate\Database\Eloquent\Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
+        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->orderByDesc('created_at')
             ->limit($limit)
@@ -289,7 +327,7 @@ class SearchService
      */
     public function getRelated(Listing $listing, int $limit = 4): \Illuminate\Database\Eloquent\Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
+        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where('id', '!=', $listing->id)
             ->where(function (Builder $q) use ($listing) {
@@ -307,7 +345,7 @@ class SearchService
      */
     public function getByRegion(string $column, int $regionId, int $perPage = 12)
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images'])
+        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where($column, $regionId)
             ->orderByDesc('created_at')

@@ -21,10 +21,10 @@
                 'href' => route('division.show', $d->slug),
             ])->prepend(['name' => 'All Properties', 'href' => route('search')])->values()->toArray(),
         ],
-        ['name' => 'Earn Money', 'href' => 'programs/affiliate/earn-money', 'icon' => 'account_balance_wallet'],
+        ['name' => 'Pricing', 'href' => route('pricing'), 'icon' => 'account_balance_wallet'],
         ['name' => 'Article', 'href' => route('blog.index'), 'icon' => 'article'],
-        ['name' => 'Career', 'href' => 'career/feeds', 'icon' => 'work'],
-        ['name' => 'Order Home', 'href' => 'create/order/home', 'icon' => 'home_work'],
+        ['name' => 'About', 'href' => route('about'), 'icon' => 'info'],
+        ['name' => 'Post Property', 'href' => auth()->check() ? route('dashboard.listings.create') : route('login'), 'icon' => 'home_work'],
     ];
 
     $divisionsData = $navDivisions ?? collect();

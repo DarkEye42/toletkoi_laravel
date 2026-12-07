@@ -172,7 +172,38 @@
                     @endif
                 </div>
 
-                {{-- Verified Only --}}
+                {{-- Verified & Amenities --}}
+                <div class="pt-1 border-t border-gray-100 space-y-2">
+                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Amenities</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        @foreach ([
+                            'parking' => 'Parking',
+                            'lift' => 'Lift',
+                            'gas' => 'Gas',
+                            'wifi' => 'Wi-Fi',
+                            'ac' => 'AC',
+                            'generator' => 'Generator',
+                            'security' => 'Security',
+                            'furnished' => 'Furnished',
+                        ] as $param => $label)
+                            <label class="flex items-center gap-1.5 cursor-pointer text-xs text-gray-600">
+                                <input type="checkbox" name="{{ $param }}" value="1" {{ request()->boolean($param) ? 'checked' : '' }} class="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary/20">
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                @if(request()->filled('q'))
+                    <input type="hidden" name="q" value="{{ request('q') }}">
+                @endif
+                @if(request()->filled('loc'))
+                    <input type="hidden" name="loc" value="{{ request('loc') }}">
+                @endif
+                @if(request()->filled('type'))
+                    <input type="hidden" name="type" value="{{ request('type') }}">
+                @endif
+
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="verified_only" value="1" {{ request('verified_only') ? 'checked' : '' }} class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20">
                     <span class="text-xs font-medium text-gray-600">Verified Only</span>
@@ -262,5 +293,42 @@
                 form.submit();
             });
         }
+
+        (() => {
+            const form = document.getElementById('searchFiltersForm');
+            if (!form) return;
+            const divSelect = form.querySelector('select[name="division_id"]');
+            const distSelect = form.querySelector('select[name="district_id"]');
+            const areaSelect = form.querySelector('select[name="area_id"]');
+
+            divSelect?.addEventListener('change', async () => {
+                distSelect.innerHTML = '<option value="">All Districts</option>';
+                areaSelect.innerHTML = '<option value="">All Areas</option>';
+                if (!divSelect.value) return;
+                const res = await fetch(`/api/districts/${divSelect.value}`);
+                if (!res.ok) return;
+                const districts = await res.json();
+                districts.forEach((d) => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = d.name;
+                    distSelect.appendChild(opt);
+                });
+            });
+
+            distSelect?.addEventListener('change', async () => {
+                areaSelect.innerHTML = '<option value="">All Areas</option>';
+                if (!distSelect.value) return;
+                const res = await fetch(`/api/areas/${distSelect.value}`);
+                if (!res.ok) return;
+                const areas = await res.json();
+                areas.forEach((a) => {
+                    const opt = document.createElement('option');
+                    opt.value = a.id;
+                    opt.textContent = a.name;
+                    areaSelect.appendChild(opt);
+                });
+            });
+        })();
     </script>
 @endpush

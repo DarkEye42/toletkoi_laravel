@@ -45,7 +45,9 @@ class ListingService
      */
     public function createListing(User $user, array $data): Listing
     {
-        $listing = DB::transaction(function () use ($user, $data) {
+        $approvalRequired = $this->lifecycleService->approvalRequired();
+
+        $listing = DB::transaction(function () use ($user, $data, $approvalRequired) {
             $listing = Listing::create($this->buildAttributes($data, $user, true));
 
             $this->createFeatureRecord($listing, $data);
@@ -54,24 +56,30 @@ class ListingService
                 $this->uploadImages($listing, $data['images']);
             }
 
-            $this->lifecycleService->recordEvent(
-                $listing,
-                ListingLifecycleService::EVENT_REVIEW_REQUESTED,
-                $user,
-                null,
-                'pending'
-            );
+            if ($approvalRequired) {
+                $this->lifecycleService->recordEvent(
+                    $listing,
+                    ListingLifecycleService::EVENT_REVIEW_REQUESTED,
+                    $user,
+                    null,
+                    'pending'
+                );
+            } else {
+                $this->lifecycleService->publishAutomatically($listing);
+            }
 
             return $listing;
         });
 
-        try {
-            $user->notify(new ListingSubmittedNotification($listing));
-        } catch (\Throwable $e) {
-            Log::warning('Listing submitted notification failed.', [
-                'listing_id' => $listing->id,
-                'error' => $e->getMessage(),
-            ]);
+        if ($approvalRequired) {
+            try {
+                $user->notify(new ListingSubmittedNotification($listing));
+            } catch (\Throwable $e) {
+                Log::warning('Listing submitted notification failed.', [
+                    'listing_id' => $listing->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         return $listing;
