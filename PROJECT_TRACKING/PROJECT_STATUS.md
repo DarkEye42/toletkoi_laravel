@@ -1,5 +1,31 @@
 # ToLetKoi - Project Status
 
+**Last Updated:** 2026-12-08 (Phase 0 hardening + stabilization)
+
+## Latest: Phase 0 Security Hardening + Stabilization (2026-12-08)
+
+### Verified
+- `php artisan test` — **156 passed / 416 assertions**.
+- `npm run build` — Vite production build OK (`app-D8rG8igJ.css` 106.39 kB, `app-DKL-jiOM.js` 54.46 kB).
+- `composer validate` — `composer.json is valid`.
+
+### Fixed / hardened
+- **Email verification loop (SEC-004)** — `App\Models\User` now implements `Illuminate\Contracts\Auth\MustVerifyEmail` (the framework base class only supplies the trait). Registration redirects to `verification.notice`.
+- **Notification center routes** — the dashboard bell/mark-all-read were linked but unrouted; added `dashboard.notifications.index` and `dashboard.notifications.read-all`.
+- **Listing approval setting** — `listing_approval_required` was stored but ignored. `ListingService::createListing` now publishes immediately (lifecycle event + expiry) when approval is disabled, otherwise queues for review.
+- **Search N+1** — `SearchService` eager-loads `primaryImage`; `/api/search` image queries dropped from 4 to ≤2 per request.
+- **Map payload cap** — `MapSearchController` limits the server-rendered listing payload to 500 rows.
+- **Image limits from settings** — `ListingRequest`, `ImageService` and `addImages` read `max_images_per_listing` / `max_image_size_kb`; `SiteSettingSeeder` adds `max_image_size_kb`.
+- **Listing edit 500** — Blade's `@php(.*?)@endphp` storage regex swallowed the image manager because an inline `@php(...)` preceded block directives; converted to block form. Address field now uses `getRawOriginal('address')` instead of the concatenated accessor.
+- **Proxy trust (SEC-007)** — `trustProxies(at: '*')` replaced with env-driven `TRUSTED_PROXIES`; tests pin it empty; `.env.example` documents it.
+- **Debugbar (SEC-007)** — moved to `require-dev`; lock file updated.
+- **SEC-001/002/003/005/006 verified fixed** — whitelisted search API payload, no Barikoi key sent to the client (`getTileUrl()` is null), escaped map popups/cards, payment grants disabled, NID encrypted via `Crypt` (regression tests added).
+
+### New test suites
+`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (4), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3).
+
+---
+
 **Last Updated:** 2026-11-15 (public listings restored)
 
 ## Latest: Public Listing Visibility Restored (2026-11-15)
@@ -168,8 +194,8 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
 | Phase 00 - Foundation | ✅ COMPLETE | 100% |
 | Phase 01 - Database Foundation | ✅ COMPLETE | 100% |
 | Phase 02 - Laravel Web Platform | ✅ COMPLETE | 100% |
-| Phase 03 - Admin Dashboard | ⬜ NOT STARTED | 0% |
-| Phase 04 - User Dashboards & Roles | ⬜ NOT STARTED | 0% |
+| Phase 03 - Admin Dashboard | ✅ COMPLETE | 95% (file manager pending) |
+| Phase 04 - User Dashboards & Roles | 🟡 IN PROGRESS | 60% (role switch, notifications, verification shipped) |
 | Phase 05 - Monetization & Payments | ⬜ NOT STARTED | 0% |
 | Phase 06 - Trust, AI, KoiFind | ⬜ NOT STARTED | 0% |
 | Phase 07 - Property Management SaaS | ⬜ NOT STARTED | 0% |

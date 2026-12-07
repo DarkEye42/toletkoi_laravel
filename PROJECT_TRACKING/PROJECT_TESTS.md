@@ -1,3 +1,27 @@
+## 2026-12-08 (Phase 0 hardening + stabilization) — VERIFIED
+### Commands
+- `php artisan test` — **156 passed, 416 assertions** (baseline 120/321).
+- `npm run build` — Vite build OK: `app-D8rG8igJ.css` (106.39 kB), `app-DKL-jiOM.js` (54.46 kB).
+- `composer validate --no-check-publish` — `composer.json is valid`.
+- `php artisan view:clear` — compiled views cleared after the Blade fix.
+
+### New coverage
+- `NotificationCenterTest` (4): dashboard regression, notifications page, mark-all-read, guest redirect.
+- `EmailVerificationTest` (5): unverified redirect, notice page, verified dashboard, resend, signed link verifies.
+- `ListingApprovalSettingTest` (3): pending when approval required, active immediately when disabled, owner edit keeps active when disabled.
+- `SearchQueryEfficiencyTest` (3): `primaryImage` eager-loaded, `/api/search` ≤2 `property_images` queries, map page caps at 500 listings.
+- `CreditServiceTest` Feature (3): null plan features safe, allowance granted/denied.
+- `ImageLimitsTest` (4): upload count/size follow settings; `ImageService` enforces configured KB limit.
+- `ListingAddressTest` (1): edit form shows raw address without concatenated location suffixes.
+- `TrustedProxiesTest` (1): spoofed `X-Forwarded-For` ignored when no trusted proxies configured.
+- `RoleSwitchTest` (4): tenant→landlord switch, non-switchable rejected, locked role 403, guest redirect.
+- `AdminSettingsTest` (4): settings page, persistence + audit log, min size validation, non-admin 403.
+- `ApiSearchPrivacyTest` (1): `/api/search` omits contact name/phone/email.
+- `UserProfileEncryptionTest` (3): NID encrypted at rest, legacy plaintext fallback, empty→null.
+
+### Not Verified
+- No browser rendering in this session; correctness is based on the test suite, HTTP responses and compiled templates.
+
 ## 2026-11-16 (Airbnb design token migration) — VERIFIED
 ### Commands
 - `php artisan test` — **84 passed, 209 assertions**.

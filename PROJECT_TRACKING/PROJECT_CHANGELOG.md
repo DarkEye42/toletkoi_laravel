@@ -1,3 +1,24 @@
+## 2026-12-08
+### Phase 0 Security Hardening + Stabilization
+#### Fixed
+- **Email verification (SEC-004):** `App\Models\User` now implements `Illuminate\Contracts\Auth\MustVerifyEmail`; the base framework class supplies the trait but not the contract, so `verified` middleware previously looped. Registration redirects to `verification.notice` with an updated flash message.
+- **Notification center:** added the missing `dashboard.notifications.index` / `dashboard.notifications.read-all` routes (dashboard bell and mark-all-read now work).
+- **Listing approval setting:** `ListingLifecycleService` gained `approvalRequired()` + `publishAutomatically()`; `ListingService::createListing` publishes immediately when approval is disabled, otherwise records `EVENT_REVIEW_REQUESTED` and notifies the owner. Owner edits keep active listings active when approval is disabled.
+- **Listing edit HTTP 500:** Blade's `storePhpBlocks()` regex matches `@php(.*?)@endphp` across an inline `@php(...)` and the next block `@endphp`, swallowing the image manager section as raw text. Converted the inline directive to block form. Address input now uses `$listing->getRawOriginal('address')` so it does not show the concatenated area/district/division suffix.
+- **Search N+1:** `SearchService` eager-loads `primaryImage` for search/featured/recent/related/byRegion; `/api/search` runs ≤2 `property_images` queries (was 4).
+- **Map payload:** `MapSearchController` caps the server-rendered listing collection at 500 rows.
+- **Image limits:** `ListingRequest`, `ImageService` (`maxFileKilobytes()`/`maxFileBytes()`) and `ListingManageController::addImages` now read `max_images_per_listing` and `max_image_size_kb`; `SiteSettingSeeder` adds `max_image_size_kb` (5120).
+- **Proxy trust (SEC-007):** `trustProxies(at: '*')` replaced with env-driven `TRUSTED_PROXIES` (comma-separated IPs or `*`); tests pin it empty via `phpunit.xml`; `.env.example` documents it.
+- **Debugbar (SEC-007):** moved `barryvdh/laravel-debugbar` to `require-dev` and refreshed `composer.lock`.
+
+#### Added
+- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (4), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3).
+
+#### Verified
+- `php artisan test` — **156 passed / 416 assertions**.
+- `npm run build` — `app-D8rG8igJ.css` (106.39 kB) + `app-DKL-jiOM.js` (54.46 kB).
+- `composer validate` — valid.
+
 ## 2026-11-16
 ### Airbnb-inspired design token migration (Phase 1 UI pass)
 #### Changed

@@ -1,6 +1,43 @@
 # ToLetKoi - Issues
 
-**Last Updated:** 2026-09-16 (Barikoi complete)
+**Last Updated:** 2026-12-08 (Phase 0 hardening)
+
+## Resolved in 2026-12-08 (Phase 0 hardening)
+### ISSUE-024: Listing Edit Page 500 — Blade `@php` Block Regex Swallowed Content
+- **Severity:** High / **Priority:** High / **Status:** Resolved
+- **Description:** `GET /dashboard/listings/{id}/edit` threw `ParseError: unexpected token "endforeach"` in the compiled view. `BladeCompiler::storePhpBlocks()` uses `@php(.*?)@endphp`; an inline `@php($imageIds = ...)` at line 187 was matched against the first block `@endphp` at line 208, storing the whole image manager as raw text (`<?php($imageIds = ...)`).
+- **Resolution:** Converted the inline directive to a `@php ... @endphp` block. Regression: `ListingAddressTest`.
+
+### ISSUE-025: Notification Center Routes Missing
+- **Severity:** Medium / **Priority:** High / **Status:** Resolved
+- **Description:** Dashboard layout linked `dashboard.notifications.index` and the mark-all-read form, but no routes existed.
+- **Resolution:** Registered `GET /dashboard/notifications` and `POST /dashboard/notifications/read-all`. Regression: `NotificationCenterTest` (4).
+
+### ISSUE-026: Email Verification Contract Not Implemented
+- **Severity:** High / **Priority:** High / **Status:** Resolved
+- **Description:** `App\Models\User` used the `MustVerifyEmail` trait from the framework base class but did not implement the `Illuminate\Contracts\Auth\MustVerifyEmail` contract; `verified` middleware checks the contract, so unverified users looped. `SEC-004` route fixes alone were insufficient.
+- **Resolution:** Implemented the contract; registration redirects to `verification.notice`. Regression: `EmailVerificationTest` (5).
+
+### ISSUE-027: Listing Approval Setting Ignored
+- **Severity:** High / **Priority:** High / **Status:** Resolved
+- **Description:** `listing_approval_required` was editable in admin settings but `ListingService::createListing` always queued for review.
+- **Resolution:** `ListingLifecycleService::approvalRequired()` + `publishAutomatically()`; service branches on the setting. Regression: `ListingApprovalSettingTest` (3).
+
+### ISSUE-028: Image Limits Hardcoded
+- **Severity:** Medium / **Priority:** Medium / **Status:** Resolved
+- **Description:** Validation and `ImageService` enforced fixed limits (6 images / 5 MB) while admin settings exposed `max_images_per_listing` and `max_image_size_kb`.
+- **Resolution:** Limits read from settings in `ListingRequest`, `ImageService::maxFileKilobytes()`/`maxFileBytes()` and `addImages`; `max_image_size_kb` added to `SiteSettingSeeder`. Regression: `ImageLimitsTest` (4).
+
+### ISSUE-029: Search N+1 and Uncapped Map Payload
+- **Severity:** Medium / **Priority:** Medium / **Status:** Resolved
+- **Description:** Search results lazy-loaded `primaryImage` per listing (4 `property_images` queries for 3 results); the map page rendered an unbounded listing collection.
+- **Resolution:** Added `primaryImage` eager loading in `SearchService`; `MapSearchController` limits to 500 rows. Regression: `SearchQueryEfficiencyTest` (3).
+
+### ISSUE-030: SEC-007 — Proxy Trust and Production Debugbar
+- **Severity:** Medium / **Priority:** High / **Status:** Resolved
+- **Description:** `trustProxies(at: '*')` trusted spoofed `X-Forwarded-For` in production; debugbar shipped in `require`.
+- **Resolution:** `TRUSTED_PROXIES` env drives the proxy list (tests pin empty); debugbar moved to `require-dev` with an updated lock. Regression: `TrustedProxiesTest`.
+
 ## Resolved in 2026-09-16 (Barikoi integration)
 ### ISSUE-022: Map Config Passed `null` to Leaflet When Unconfigured
 - **Severity:** Medium / **Priority:** Medium / **Status:** Resolved

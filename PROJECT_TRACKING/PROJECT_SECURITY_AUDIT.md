@@ -9,15 +9,25 @@
 
 | ID | Severity | Area | Status | Summary |
 |---|---|---|---|---|
-| `SEC-001` | **CRITICAL** | Contact Unlock Paywall / API | **Open (Fix in Phase 0)** | `GET /api/search` & `/api/search/ajax` serialize raw `Listing` & `User` models exposing `contact_phone`, `contact_email`, `contact_name`, and `user.email` publicly. |
-| `SEC-002` | **HIGH** | Secrets / Third-Party API | **Open (Fix in Phase 0)** | `BARIKOI_API_KEY` exposed in `window.BARIKOI_CONFIG` and `GET /api/maps/config` despite raster tiles being disabled and proxy routes handling API calls server-side. |
-| `SEC-003` | **HIGH** | XSS (Stored) | **Open (Fix in Phase 0)** | Unescaped `listing.title`, `listing.address`, `property_type_name` interpolated into HTML strings in Leaflet `.bindPopup()` (`listings/show.blade.php`, `search/map.blade.php`) and `card.innerHTML` (`search/map.blade.php`). |
-| `SEC-004` | **HIGH** | Auth / Email Verification | **Open (Fix in Phase 0)** | `verified` middleware active on `/dashboard/*` and contact unlock, but `verification.notice` route does not exist — newly registered users hit HTTP 500 on redirect to `/dashboard/profile`. |
-| `SEC-005` | **HIGH** | Monetization / Payments | **Open (Fix in Phase 0)** | `CreditController::purchase()` and `SubscriptionController::subscribe()` grant credits/subscriptions without payment gateway verification (plus broken route parameters). |
-| `SEC-006` | **MEDIUM** | PII / Data Protection | **Open (Fix in Phase 0)** | `user_profiles.nid_number` is stored in plaintext instead of encrypted at rest. |
-| `SEC-007` | **MEDIUM** | Production Dependencies / Config | **Open** | `barryvdh/laravel-debugbar` is in `require` (not `require-dev`); `composer.lock` is out of sync; `trustProxies(at: '*')` accepts forwarded headers from any client unless scoped behind a trusted proxy. |
-| `SEC-008` | **MEDIUM** | Authorization Consistency | **Open** | `ListingManageController` duplicates inline ownership checks instead of `ListingPolicy`; `AdminUserController` reads `user_roles` while `RegisterController`/seeders only write `model_has_roles`. |
-| `SEC-009` | **LOW** | Password Reset Validation | **Open** | `ResetPasswordController` uses `min:8` rather than `Password::defaults()` and should ensure `Session::flush()` / token invalidation conventions are consistent. |
+| `SEC-001` | **CRITICAL** | Contact Unlock Paywall / API | **Fixed (2026-12-08)** | `/api/search` now returns a whitelisted payload (no `contact_*`, no user email). Regression: `ApiSearchPrivacyTest`. |
+| `SEC-002` | **HIGH** | Secrets / Third-Party API | **Fixed (2026-12-08)** | `getTileUrl()` returns `null` (raster tiles deprecated); the API key is never serialized to the client. |
+| `SEC-003` | **HIGH** | XSS (Stored) | **Fixed (2026-12-08)** | Popups/cards use `textContent`/escaped nodes (`search/map.blade.php`, `listings/show.blade.php`). |
+| `SEC-004` | **HIGH** | Auth / Email Verification | **Fixed (2026-12-08)** | `verification.notice`/`verify`/`send` routes exist and `User` implements the `MustVerifyEmail` contract. Regression: `EmailVerificationTest`. |
+| `SEC-005` | **HIGH** | Monetization / Payments | **Fixed (2026-12-08)** | `purchase()`/`subscribe()` no longer grant credits/subscriptions without a gateway; they return a "temporarily unavailable" error. |
+| `SEC-006` | **MEDIUM** | PII / Data Protection | **Fixed (2026-12-08)** | `user_profiles.nid_number` encrypted via `Crypt` with legacy-plaintext fallback. Regression: `UserProfileEncryptionTest`. |
+| `SEC-007` | **MEDIUM** | Production Dependencies / Config | **Fixed (2026-12-08)** | Debugbar moved to `require-dev`; `trustProxies` is env-driven (`TRUSTED_PROXIES`) and tests pin it empty. Regression: `TrustedProxiesTest`. |
+| `SEC-008` | **MEDIUM** | Authorization Consistency | **Open** | `ListingManageController` duplicates inline ownership checks instead of `ListingPolicy`; `user_roles` vs `model_has_roles` sync now handled in `RoleSwitchController`/admin flows but not unified. |
+| `SEC-009` | **LOW** | Password Reset Validation | **Open** | `ResetPasswordController` uses `min:8` rather than `Password::defaults()`. |
+
+---
+
+## Remediation Verification (2026-12-08)
+- `php artisan test` — **156 passed / 416 assertions**.
+- `ApiSearchPrivacyTest` asserts the public search payload omits `contact_name`, `contact_phone`, `contact_email`.
+- `EmailVerificationTest` covers the full verify/resend/signed-link flow.
+- `UserProfileEncryptionTest` asserts the raw column differs from plaintext and decrypts with `Crypt::decryptString`.
+- `TrustedProxiesTest` asserts a spoofed `X-Forwarded-For` does not change the client IP when `TRUSTED_PROXIES` is unset.
+- `composer validate` — valid; `barryvdh/laravel-debugbar` now under `packages-dev` in `composer.lock`.
 
 ---
 

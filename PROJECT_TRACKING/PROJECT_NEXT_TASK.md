@@ -1,8 +1,25 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-11-16 (Phase 03 admin extension + browser QA)
+**Last Updated:** 2026-12-08 (Phase 0 hardening + stabilization)
 
-## Latest: Phase 03 Admin Extension + Browser QA [COMPLETE]
+## Latest: Phase 0 Security Hardening + Stabilization [COMPLETE]
+
+### Delivered
+- **Security:** SEC-001/002/003/004/005/006 verified fixed; SEC-007 resolved (debugbar → `require-dev`, `trustProxies` env-driven via `TRUSTED_PROXIES`, tests pin it empty).
+- **Rental MVP behavior:** listing approval setting now drives auto-publish vs review; image count/size limits come from settings; search eager-loads `primaryImage`; map payload capped at 500.
+- **UX fixes:** notification routes added; listing edit 500 fixed (Blade `@php` block-form + raw address); email verification contract implemented.
+- **Tests:** 12 new suites; full run **156 passed / 416 assertions**.
+- **Build:** `npm run build` OK; `composer validate` OK.
+
+### Next Tasks
+1. **Browser QA** — notification center, listing edit (photo manager), role switch, admin settings at 375/768/1280px.
+2. **Phase 03 remainder** — admin file manager; bulk moderation actions; expiry handling UI.
+3. **Notifications/email (ISSUE-004)** — password reset + moderation emails; add `database` channel to notification classes.
+4. **Phase 04 remainder** — landlord/tenant/agent dashboard perspectives; verification/KYC feature tests.
+5. **Phase 05** — activate bKash/Nagad/SSLCommerz checkout (purchase/subscribe currently return "unavailable").
+6. **Phase 06–09** — Trust/AI/KoiFind, Property Management SaaS, Flutter, QA & deployment.
+
+## Previous: Phase 03 Admin Extension + Browser QA [COMPLETE]
 
 ### Delivered
 - **Browser-render QA of the Airbnb palette** — verified at 375/768/1280px in a real headless Chromium: zero horizontal overflow, zero console errors, correct rausch/hairline rendering on homepage, search and mobile search.
