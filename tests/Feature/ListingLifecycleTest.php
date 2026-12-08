@@ -13,6 +13,7 @@ use App\Models\ListingLifecycleEvent;
 use App\Models\PropertySubtype;
 use App\Models\PropertyType;
 use App\Models\User;
+use App\Notifications\ContactMessageReceivedNotification;
 use App\Notifications\ListingExpiredNotification;
 use App\Notifications\ListingExpiryReminderNotification;
 use App\Services\ListingLifecycleService;
@@ -26,9 +27,13 @@ class ListingLifecycleTest extends TestCase
     use RefreshDatabase;
 
     protected PropertyType $propertyType;
+
     protected PropertySubtype $subtype;
+
     protected Division $division;
+
     protected District $district;
+
     protected Area $area;
 
     protected function setUp(): void
@@ -36,18 +41,18 @@ class ListingLifecycleTest extends TestCase
         parent::setUp();
 
         $this->propertyType = PropertyType::create([
-            'name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-' . uniqid(), 'icon' => 'apartment',
+            'name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-'.uniqid(), 'icon' => 'apartment',
         ]);
         $this->subtype = PropertySubtype::create([
             'property_type_id' => $this->propertyType->id,
-            'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-' . uniqid(),
+            'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-'.uniqid(),
         ]);
-        $this->division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-' . uniqid()]);
+        $this->division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-'.uniqid()]);
         $this->district = District::create([
-            'name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-' . uniqid(), 'division_id' => $this->division->id,
+            'name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-'.uniqid(), 'division_id' => $this->division->id,
         ]);
         $this->area = Area::create([
-            'name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-' . uniqid(), 'district_id' => $this->district->id,
+            'name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-'.uniqid(), 'district_id' => $this->district->id,
         ]);
     }
 
@@ -76,7 +81,7 @@ class ListingLifecycleTest extends TestCase
             'district_id' => $this->district->id,
             'area_id' => $this->area->id,
             'title' => 'Lifecycle Test Listing',
-            'slug' => 'lifecycle-test-' . uniqid(),
+            'slug' => 'lifecycle-test-'.uniqid(),
             'description' => 'A listing used by the lifecycle test suite.',
             'listing_type' => 'rent',
             'price' => 25000,
@@ -93,7 +98,7 @@ class ListingLifecycleTest extends TestCase
     protected function updatePayload(Listing $listing): array
     {
         return [
-            'title' => $listing->title . ' Updated',
+            'title' => $listing->title.' Updated',
             'property_type_id' => $this->propertyType->id,
             'subtype_id' => $this->subtype->id,
             'listing_type' => 'rent',
@@ -120,7 +125,7 @@ class ListingLifecycleTest extends TestCase
         $listing = $this->makeListing($this->makeOwner());
 
         $this->actingAs($admin)
-            ->post('/admin/listings/' . $listing->id . '/approve')
+            ->post('/admin/listings/'.$listing->id.'/approve')
             ->assertRedirect();
 
         $listing->refresh();
@@ -150,7 +155,7 @@ class ListingLifecycleTest extends TestCase
         $this->assertSame('expired', $listing->fresh()->status);
 
         $this->actingAs($admin)
-            ->post('/admin/listings/' . $listing->id . '/approve')
+            ->post('/admin/listings/'.$listing->id.'/approve')
             ->assertRedirect();
 
         $this->assertSame(2, $listing->fresh()->publication_cycle);
@@ -232,7 +237,7 @@ class ListingLifecycleTest extends TestCase
         ]);
 
         $this->actingAs($owner)
-            ->post('/dashboard/listings/' . $listing->id . '/reactivate')
+            ->post('/dashboard/listings/'.$listing->id.'/reactivate')
             ->assertRedirect();
 
         $listing->refresh();
@@ -256,7 +261,7 @@ class ListingLifecycleTest extends TestCase
         ]);
 
         $this->actingAs($owner)
-            ->put('/dashboard/listings/' . $listing->id, $this->updatePayload($listing))
+            ->put('/dashboard/listings/'.$listing->id, $this->updatePayload($listing))
             ->assertRedirect();
 
         $listing->refresh();
@@ -275,7 +280,7 @@ class ListingLifecycleTest extends TestCase
         $listing = $this->makeListing($owner, ['status' => 'archived']);
 
         $this->actingAs($owner)
-            ->put('/dashboard/listings/' . $listing->id, $this->updatePayload($listing))
+            ->put('/dashboard/listings/'.$listing->id, $this->updatePayload($listing))
             ->assertForbidden();
     }
 
@@ -294,7 +299,7 @@ class ListingLifecycleTest extends TestCase
         ]);
 
         $first = $this->actingAs($tenant)
-            ->postJson('/api/listings/' . $listing->id . '/unlock-contact');
+            ->postJson('/api/listings/'.$listing->id.'/unlock-contact');
 
         $first->assertOk()
             ->assertJsonPath('success', true)
@@ -302,7 +307,7 @@ class ListingLifecycleTest extends TestCase
             ->assertJsonPath('contact.phone', '01712345678');
 
         $second = $this->actingAs($tenant)
-            ->postJson('/api/listings/' . $listing->id . '/unlock-contact');
+            ->postJson('/api/listings/'.$listing->id.'/unlock-contact');
 
         $second->assertOk()
             ->assertJsonPath('success', true)
@@ -323,7 +328,7 @@ class ListingLifecycleTest extends TestCase
         $listing = $this->makeListing($owner, ['status' => 'expired']);
 
         $this->actingAs($tenant)
-            ->postJson('/api/listings/' . $listing->id . '/unlock-contact')
+            ->postJson('/api/listings/'.$listing->id.'/unlock-contact')
             ->assertStatus(404)
             ->assertJsonPath('success', false);
 
@@ -348,7 +353,44 @@ class ListingLifecycleTest extends TestCase
         ]);
 
         $message = ContactMessage::where('email', 'visitor@example.com')->firstOrFail();
-        Notification::assertSentOnDemand(\App\Notifications\ContactMessageReceivedNotification::class);
+        Notification::assertSentOnDemand(ContactMessageReceivedNotification::class);
         $this->assertNotNull($message->ip_address);
+    }
+
+    public function test_owner_listing_index_shows_expiry_countdown_and_reactivate(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+
+        $owner = $this->makeOwner();
+        $this->makeListing($owner, [
+            'status' => 'active',
+            'expires_at' => now()->addDays(5),
+        ]);
+        $this->makeListing($owner, [
+            'status' => 'expired',
+            'expires_at' => now()->subDays(2),
+        ]);
+
+        $this->actingAs($owner)
+            ->get('/dashboard/listings')
+            ->assertOk()
+            ->assertSee('Expires in 5 days')
+            ->assertSee('Reactivate');
+    }
+
+    public function test_owner_listing_detail_shows_expiry_countdown(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+
+        $owner = $this->makeOwner();
+        $listing = $this->makeListing($owner, [
+            'status' => 'active',
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get('/dashboard/listings/'.$listing->id)
+            ->assertOk()
+            ->assertSee('Expires tomorrow');
     }
 }

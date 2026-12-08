@@ -51,9 +51,7 @@
                                 {{ in_array($listing->status, ['inactive', 'archived'], true) ? 'bg-gray-50 text-gray-700' : '' }}">
                                 {{ $listing->statusLabel() }}
                             </span>
-                            @if($listing->status === 'active' && $listing->expires_at)
-                                <p class="mt-1 text-[11px] text-muted">Expires {{ $listing->expires_at->format('d M Y') }}</p>
-                            @endif
+                            @include('dashboard.listings.partials.expiry', ['listing' => $listing, 'class' => 'mt-1 text-[11px]'])
                             @if($listing->status === 'rejected' && $listing->rejection_reason)
                                 <p class="mt-1 max-w-[220px] text-[11px] text-red-600">{{ $listing->rejection_reason }}</p>
                             @endif

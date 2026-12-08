@@ -55,6 +55,7 @@
             </div>
             <h2 class="mt-2 text-xl font-bold text-dark">{{ $listing->title }}</h2>
             <p class="text-xs text-muted mt-1 mb-0">{{ $listing->address }}</p>
+            @include('dashboard.listings.partials.expiry', ['listing' => $listing, 'class' => 'text-xs mt-1'])
             @if($listing->status === 'rejected' && $listing->rejection_reason)
                 <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 mb-0">
                     <strong>Rejection Reason:</strong> {{ $listing->rejection_reason }}
