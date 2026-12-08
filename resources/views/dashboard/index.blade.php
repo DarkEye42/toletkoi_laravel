@@ -18,20 +18,24 @@
             ['label' => 'Favorite Homes', 'value' => $stats['favorites_count'], 'icon' => 'favorite', 'color' => 'bg-[#fbf2ef] text-[#fa896b]'],
             ['label' => 'Contacts Unlocked', 'value' => $stats['contact_unlocks'], 'icon' => 'lock_open', 'color' => 'bg-[#e6fffa] text-[#13deb9]'],
             ['label' => 'Saved Searches', 'value' => $stats['saved_searches_count'], 'icon' => 'saved_search', 'color' => 'bg-[#ecf2ff] text-[#5d87ff]'],
-            ['label' => 'Credit Balance', 'value' => '৳' . number_format($stats['credits_balance']), 'icon' => 'account_balance_wallet', 'color' => 'bg-[#fef5e5] text-[#ffae1f]'],
+            ['label' => 'Credit Balance', 'value' => number_format($stats['credits_balance']), 'icon' => 'account_balance_wallet', 'color' => 'bg-[#fef5e5] text-[#ffae1f]'],
         ];
 
     $quickActions = $isHost
         ? [
             ['route' => 'dashboard.listings.create', 'icon' => 'add_home', 'title' => 'New Listing', 'desc' => 'Post a new property'],
+            ['route' => 'dashboard.inquiries.index', 'icon' => 'support_agent', 'title' => 'My Inquiries', 'desc' => 'Review contact requests'],
             ['route' => 'dashboard.credits.index', 'icon' => 'account_balance_wallet', 'title' => 'Buy Credits', 'desc' => 'Top up your wallet'],
-            ['route' => 'dashboard.koifind.index', 'icon' => 'travel_explore', 'title' => 'KoiFind', 'desc' => 'Let agents find properties for you'],
         ]
         : [
             ['route' => 'listings.index', 'icon' => 'search', 'title' => 'Browse Listings', 'desc' => 'Find your next home'],
             ['route' => 'dashboard.favorites.index', 'icon' => 'favorite', 'title' => 'Saved Properties', 'desc' => 'Review your shortlist'],
             ['route' => 'dashboard.koifind.index', 'icon' => 'travel_explore', 'title' => 'KoiFind', 'desc' => 'Let agents find properties for you'],
         ];
+
+    if (!$isHost && $stats['owned_listings_count'] > 0) {
+        $quickActions[] = ['route' => 'dashboard.listings.index', 'icon' => 'list_alt', 'title' => 'My Listings', 'desc' => 'Manage properties you own'];
+    }
 @endphp
 <div class="space-y-6">
 
@@ -167,23 +171,25 @@
                 <div class="divide-y divide-gray-100">
                     @foreach($recentFavorites as $favorite)
                         @php $listing = $favorite->listing; @endphp
-                        <div class="flex items-center gap-3 px-4 py-3">
-                            @if($listing->primaryImage)
-                                <img src="{{ Storage::disk('public')->url($listing->primaryImage->thumbnail_path ?: $listing->primaryImage->path) }}" alt="{{ $listing->title }}" class="h-12 w-12 rounded-lg object-cover">
-                            @else
-                                <div class="h-12 w-12 rounded-lg bg-primary/5 flex items-center justify-center">
-                                    <i class="material-icons text-primary/40 text-[18px]">apartment</i>
+                        @if($listing)
+                            <div class="flex items-center gap-3 px-4 py-3">
+                                @if($listing->primaryImage)
+                                    <img src="{{ Storage::disk('public')->url($listing->primaryImage->thumbnail_path ?: $listing->primaryImage->path) }}" alt="{{ $listing->title }}" class="h-12 w-12 rounded-lg object-cover">
+                                @else
+                                    <div class="h-12 w-12 rounded-lg bg-primary/5 flex items-center justify-center">
+                                        <i class="material-icons text-primary/40 text-[18px]">apartment</i>
+                                    </div>
+                                @endif
+                                <div class="min-w-0 flex-1">
+                                    <a href="{{ $listing->getUrl() }}" class="block truncate text-sm font-semibold text-dark hover:text-primary transition-colors">{{ $listing->title }}</a>
+                                    <p class="text-[11px] text-muted mb-0">{{ $listing->address }}</p>
                                 </div>
-                            @endif
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ $listing->getUrl() }}" class="block truncate text-sm font-semibold text-dark hover:text-primary transition-colors">{{ $listing->title }}</a>
-                                <p class="text-[11px] text-muted mb-0">{{ $listing->address }}</p>
+                                <div class="text-right shrink-0">
+                                    <p class="text-sm font-bold text-dark mb-0">৳{{ number_format($listing->price) }}</p>
+                                    <span class="badge {{ $listing->isPublished() ? 'badge-success' : 'badge-warning' }}">{{ $listing->statusLabel() }}</span>
+                                </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <p class="text-sm font-bold text-dark mb-0">৳{{ number_format($listing->price) }}</p>
-                                <span class="badge {{ $listing->status === 'active' ? 'badge-success' : 'badge-warning' }}">{{ $listing->statusLabel() }}</span>
-                            </div>
-                        </div>
+                        @endif
                     @endforeach
                 </div>
             @else

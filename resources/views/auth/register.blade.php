@@ -55,9 +55,10 @@
 
         <div class="input-group">
             <label class="label">I am a...</label>
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 @foreach([
                     ['value' => 'landlord', 'label' => 'Landlord', 'icon' => 'home'],
+                    ['value' => 'renter', 'label' => 'Renter', 'icon' => 'search'],
                     ['value' => 'tenant', 'label' => 'Tenant', 'icon' => 'person'],
                     ['value' => 'agent', 'label' => 'Agent', 'icon' => 'volunteer_activism'],
                 ] as $roleOpt)

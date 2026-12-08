@@ -11,6 +11,7 @@ use App\Models\Listing;
 use App\Models\PropertyType;
 use App\Models\SavedSearch;
 use App\Models\User;
+use App\Models\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -27,6 +28,13 @@ class DashboardPerspectiveTest extends TestCase
             $role = Role::where('slug', $slug)->first()
                 ?? Role::create(['name' => ucfirst($slug), 'slug' => $slug, 'guard_name' => 'web']);
             $user->assignRole($role);
+
+            UserRole::create([
+                'user_id' => $user->id,
+                'role_id' => $role->id,
+                'is_primary' => true,
+                'is_active' => true,
+            ]);
         }
 
         return $user;
@@ -127,5 +135,50 @@ class DashboardPerspectiveTest extends TestCase
             ->assertViewHas('perspective', 'seeker')
             ->assertSee('Favorite Homes')
             ->assertDontSee('New Listing');
+    }
+
+    public function test_premium_landlord_dashboard_uses_host_perspective(): void
+    {
+        $premium = $this->makeUserWithRole('premium_landlord');
+
+        $this->actingAs($premium)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('perspective', 'host')
+            ->assertSee('New Listing')
+            ->assertDontSee('Favorite Homes');
+    }
+
+    public function test_seeker_favorites_only_count_published_listings(): void
+    {
+        $tenant = $this->makeUserWithRole('tenant');
+        $owner = $this->makeUserWithRole('landlord');
+        $active = $this->makeListing($owner);
+        $pending = $this->makeListing($owner, ['status' => 'pending']);
+        $deleted = $this->makeListing($owner);
+
+        Favorite::create(['user_id' => $tenant->id, 'listing_id' => $active->id]);
+        Favorite::create(['user_id' => $tenant->id, 'listing_id' => $pending->id]);
+        Favorite::create(['user_id' => $tenant->id, 'listing_id' => $deleted->id]);
+        $deleted->delete();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('stats', fn (array $stats) => $stats['favorites_count'] === 1)
+            ->assertSee('Perspective Listing');
+    }
+
+    public function test_seeker_with_owned_listings_gets_a_my_listings_shortcut(): void
+    {
+        $tenant = $this->makeUserWithRole('tenant');
+        $this->makeListing($tenant);
+
+        $this->actingAs($tenant)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('perspective', 'seeker')
+            ->assertSee('My Listings')
+            ->assertDontSee('Active Listings');
     }
 }

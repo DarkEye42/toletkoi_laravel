@@ -7,6 +7,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\RoleChangeLog;
 use App\Models\UserRole;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,42 +17,58 @@ use Spatie\Permission\Models\Role;
 class RoleSwitchController extends Controller
 {
     /**
-     * Consumer roles eligible for self-service switching in Phase 1.
+     * Consumer roles eligible for self-service switching.
      */
-    protected const SWITCHABLE_SLUGS = ['tenant', 'landlord'];
+    public const SWITCHABLE_SLUGS = ['landlord', 'renter', 'tenant'];
 
     /**
-     * Fixed/privileged roles that must never be self-assigned or switched out of
-     * via the consumer role switcher.
+     * Switch the authenticated user's primary role.
+     *
+     * Accepts both the spec's `target_role` field and the legacy `role` field.
+     * Fixed roles can neither switch out of their role nor be switched into.
      */
-    protected const LOCKED_ROLES = ['Super Admin', 'Admin', 'Staff', 'Service Provider'];
-
-    public function switch(Request $request): RedirectResponse
+    public function switch(Request $request): RedirectResponse|JsonResponse
     {
+        $target = $request->input('target_role', $request->input('role'));
+        $request->merge(['target_role' => $target]);
+
         $validated = $request->validate([
-            'role' => ['required', 'string', Rule::in(self::SWITCHABLE_SLUGS)],
+            'target_role' => ['required', 'string', Rule::in(self::SWITCHABLE_SLUGS)],
         ]);
 
         $user = $request->user();
+        $currentRole = $user->getPrimaryRole();
 
-        if ($user->hasAnyRole(self::LOCKED_ROLES)) {
+        if (!$currentRole || !$currentRole->is_switchable || !$currentRole->is_active) {
             abort(403, 'Your account role cannot be switched from the user dashboard.');
         }
 
-        $targetRole = Role::where('slug', $validated['role'])->first();
+        $targetRole = Role::where('slug', $validated['target_role'])->first();
 
         if (!$targetRole || !$targetRole->is_switchable || !$targetRole->is_active) {
-            return back()->withErrors(['role' => 'The selected role is not available for switching.']);
+            $message = 'The selected role is not available for switching.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return back()->withErrors(['target_role' => $message]);
         }
 
-        $currentRole = $user->getPrimaryRole();
+        if ($currentRole->id === $targetRole->id) {
+            $message = "You are already acting as {$targetRole->name}.";
 
-        if ($currentRole && $currentRole->id === $targetRole->id) {
-            return back()->with('success', "You are already acting as {$targetRole->name}.");
+            return $request->expectsJson()
+                ? response()->json($this->roleContext($targetRole, $message))
+                : back()->with('success', $message);
         }
 
         DB::transaction(function () use ($user, $currentRole, $targetRole, $request) {
-            UserRole::where('user_id', $user->id)->update(['is_primary' => false]);
+            UserRole::where('user_id', $user->id)->update([
+                'is_primary' => false,
+                'is_active' => false,
+            ]);
+
             UserRole::updateOrCreate(
                 ['user_id' => $user->id, 'role_id' => $targetRole->id],
                 ['is_primary' => true, 'is_active' => true]
@@ -61,7 +78,7 @@ class RoleSwitchController extends Controller
 
             RoleChangeLog::create([
                 'user_id' => $user->id,
-                'old_role_id' => $currentRole?->id,
+                'old_role_id' => $currentRole->id,
                 'new_role_id' => $targetRole->id,
                 'action' => 'switch',
                 'reason' => 'Self-service role transition in user dashboard.',
@@ -70,6 +87,27 @@ class RoleSwitchController extends Controller
             ]);
         });
 
-        return back()->with('success', "Account mode switched to {$targetRole->name}.");
+        $message = "Account mode switched to {$targetRole->name}.";
+
+        return $request->expectsJson()
+            ? response()->json($this->roleContext($targetRole, $message))
+            : back()->with('success', $message);
+    }
+
+    /**
+     * @return array{message: string, role: array{slug: string, name: string}, perspective: string}
+     */
+    protected function roleContext(Role $role, string $message): array
+    {
+        $hostSlugs = ['landlord', 'premium_landlord', 'agent'];
+
+        return [
+            'message' => $message,
+            'role' => [
+                'slug' => $role->slug,
+                'name' => $role->name,
+            ],
+            'perspective' => in_array($role->slug, $hostSlugs, true) ? 'host' : 'seeker',
+        ];
     }
 }

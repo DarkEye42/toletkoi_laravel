@@ -132,10 +132,20 @@ class RoleSeeder extends Seeder
                 ],
             ],
             [
+                'name' => 'Renter',
+                'slug' => 'renter',
+                'description' => 'Person searching for a home to rent',
+                'is_switchable' => true,
+                'is_active' => true,
+                'permissions' => [
+                    'view all listings',
+                ],
+            ],
+            [
                 'name' => 'Agent',
                 'slug' => 'agent',
                 'description' => 'Real estate agent or broker',
-                'is_switchable' => true,
+                'is_switchable' => false,
                 'is_active' => true,
                 'permissions' => [
                     'manage own listings',
@@ -149,7 +159,7 @@ class RoleSeeder extends Seeder
                 'name' => 'Service Provider',
                 'slug' => 'service_provider',
                 'description' => 'Provider of rental-related services',
-                'is_switchable' => true,
+                'is_switchable' => false,
                 'is_active' => true,
                 'permissions' => [
                     'view all listings',
@@ -160,7 +170,7 @@ class RoleSeeder extends Seeder
                 'name' => 'Premium Landlord',
                 'slug' => 'premium_landlord',
                 'description' => 'Landlord with premium subscription benefits',
-                'is_switchable' => true,
+                'is_switchable' => false,
                 'is_active' => true,
                 'permissions' => [
                     'manage own listings',
@@ -177,10 +187,54 @@ class RoleSeeder extends Seeder
                     'view dashboard',
                 ],
             ],
+            [
+                'name' => 'Property Manager',
+                'slug' => 'property_manager',
+                'description' => 'Fixed-role manager for buildings, units and tenants',
+                'is_switchable' => false,
+                'is_active' => true,
+                'permissions' => [
+                    'view all listings',
+                    'manage buildings',
+                    'manage units',
+                    'manage tenants',
+                    'manage maintenance',
+                    'manage expenses',
+                    'view reports',
+                    'view dashboard',
+                ],
+            ],
+            [
+                'name' => 'Corporate',
+                'slug' => 'corporate',
+                'description' => 'Fixed-role corporate or organization account',
+                'is_switchable' => false,
+                'is_active' => true,
+                'permissions' => [
+                    'view all listings',
+                    'manage organizations',
+                    'manage buildings',
+                    'manage units',
+                    'view reports',
+                    'view dashboard',
+                ],
+            ],
+            [
+                'name' => 'Staff',
+                'slug' => 'staff',
+                'description' => 'Fixed-role platform staff member',
+                'is_switchable' => false,
+                'is_active' => true,
+                'permissions' => [
+                    'view all listings',
+                    'view users',
+                    'view dashboard',
+                ],
+            ],
         ];
 
         foreach ($roles as $roleData) {
-            $role = Role::firstOrCreate(
+            $role = Role::updateOrCreate(
                 ['name' => $roleData['name'], 'guard_name' => 'web'],
                 [
                     'slug' => $roleData['slug'],

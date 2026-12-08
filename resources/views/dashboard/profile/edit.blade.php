@@ -6,29 +6,27 @@
 @section('content')
 <div class="max-w-3xl space-y-8">
 
-    {{-- Account Role Switching (Tenant <-> Landlord only) --}}
-    @php
-        $currentRole = $user->getPrimaryRole();
-        $isConsumerSwitchable = !$user->hasAnyRole(['Super Admin', 'Admin', 'Staff', 'Service Provider'])
-            && in_array($currentRole?->slug, ['tenant', 'landlord'], true);
-    @endphp
-    @if($isConsumerSwitchable)
+    {{-- Account Role Switching (Landlord / Renter / Tenant only) --}}
+    @if($switchableRoles->isNotEmpty())
         <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h3 class="text-base font-semibold text-dark">Account Mode</h3>
                 <p class="text-xs text-muted mt-1 mb-0">
                     Current mode: <span class="font-bold text-primary">{{ $currentRole?->name }}</span>.
-                    Switch between Tenant (searching for rentals) and Landlord (publishing &amp; managing properties).
+                    Switch between Landlord, Renter and Tenant modes.
                 </p>
             </div>
-            <form action="{{ route('dashboard.role.switch') }}" method="POST" class="flex items-center gap-2 shrink-0">
-                @csrf
-                @php $targetSlug = $currentRole?->slug === 'tenant' ? 'landlord' : 'tenant'; @endphp
-                <input type="hidden" name="role" value="{{ $targetSlug }}">
-                <button type="submit" class="rounded-lg border border-primary bg-primary/5 px-4 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition">
-                    Switch to {{ ucfirst($targetSlug) }}
-                </button>
-            </form>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                @foreach($switchableRoles as $role)
+                    <form action="{{ route('dashboard.role.switch') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="target_role" value="{{ $role->slug }}">
+                        <button type="submit" class="rounded-lg border border-primary bg-primary/5 px-4 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition">
+                            Switch to {{ $role->name }}
+                        </button>
+                    </form>
+                @endforeach
+            </div>
         </div>
     @endif
 
@@ -172,6 +170,62 @@
         <div class="flex justify-end pt-4">
             <button type="submit" class="rounded-lg bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-gray-800 transition">
                 Update Password
+            </button>
+        </div>
+    </form>
+
+    {{-- Preferences --}}
+    <form action="{{ route('dashboard.profile.preferences') }}" method="POST" class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-6">
+        @csrf
+        @method('PUT')
+
+        <h3 class="text-lg font-semibold text-dark">Preferences</h3>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+                <label for="language" class="block text-sm font-medium text-gray-700">Language</label>
+                <select id="language" name="language" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    <option value="bn" {{ old('language', $user->preferences?->language ?? 'bn') === 'bn' ? 'selected' : '' }}>বাংলা</option>
+                    <option value="en" {{ old('language', $user->preferences?->language ?? 'bn') === 'en' ? 'selected' : '' }}>English</option>
+                </select>
+            </div>
+            <div>
+                <label for="currency" class="block text-sm font-medium text-gray-700">Currency</label>
+                <select id="currency" name="currency" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    <option value="BDT" {{ old('currency', $user->preferences?->currency ?? 'BDT') === 'BDT' ? 'selected' : '' }}>BDT (৳)</option>
+                    <option value="USD" {{ old('currency', $user->preferences?->currency ?? 'BDT') === 'USD' ? 'selected' : '' }}>USD ($)</option>
+                </select>
+            </div>
+            <div>
+                <label for="theme" class="block text-sm font-medium text-gray-700">Theme</label>
+                <select id="theme" name="theme" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    @foreach(['light' => 'Light', 'dark' => 'Dark', 'system' => 'System'] as $value => $label)
+                        <option value="{{ $value }}" {{ old('theme', $user->preferences?->theme ?? 'light') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            <h4 class="font-medium text-dark">Notifications</h4>
+            @foreach([
+                'email_notifications' => 'Email notifications',
+                'sms_notifications' => 'SMS notifications',
+                'push_notifications' => 'Push notifications',
+            ] as $field => $label)
+                <label class="flex items-center gap-3 text-sm text-gray-700">
+                    <input type="hidden" name="{{ $field }}" value="0">
+                    <input type="checkbox" name="{{ $field }}" value="1"
+                           {{ old($field, $user->preferences?->{$field} ?? false) ? 'checked' : '' }}
+                           class="rounded border-gray-300 text-primary focus:ring-primary/20">
+                    {{ $label }}
+                </label>
+            @endforeach
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <button type="submit" class="rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary-dark transition">
+                Save Preferences
             </button>
         </div>
     </form>

@@ -11,6 +11,7 @@ use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class ProfileController extends Controller
 {
@@ -26,7 +27,26 @@ class ProfileController extends Controller
         $districts = District::orderBy('name')->get();
         $areas = Area::orderBy('name')->get();
 
-        return view('dashboard.profile.edit', compact('user', 'divisions', 'districts', 'areas'));
+        $currentRole = $user->getPrimaryRole();
+        $switchableRoles = collect();
+
+        if ($currentRole && $currentRole->is_switchable && $currentRole->is_active) {
+            $switchableRoles = Role::where('is_switchable', true)
+                ->where('is_active', true)
+                ->whereIn('slug', RoleSwitchController::SWITCHABLE_SLUGS)
+                ->where('id', '!=', $currentRole->id)
+                ->orderBy('name')
+                ->get();
+        }
+
+        return view('dashboard.profile.edit', compact(
+            'user',
+            'divisions',
+            'districts',
+            'areas',
+            'currentRole',
+            'switchableRoles'
+        ));
     }
 
     /**

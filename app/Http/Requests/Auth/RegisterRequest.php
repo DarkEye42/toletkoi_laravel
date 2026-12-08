@@ -17,9 +17,9 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', PasswordRule::defaults(), 'confirmed'],
-            'role' => ['required', 'in:landlord,tenant,agent'],
+            'role' => ['required', 'in:landlord,renter,tenant,agent'],
         ];
     }
 

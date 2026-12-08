@@ -8,6 +8,7 @@ use App\Models\UserPreference;
 use App\Models\CreditWallet;
 use Spatie\Permission\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -88,5 +89,73 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/dashboard');
         $response->assertRedirect('/login');
+    }
+
+    public function test_renter_can_register(): void
+    {
+        $renter = Role::create(['name' => 'Renter', 'slug' => 'renter', 'guard_name' => 'web']);
+
+        $this->post('/register', [
+            'name' => 'Renter User',
+            'email' => 'renter@example.com',
+            'phone' => '01712345678',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'renter',
+        ])->assertRedirect('/email/verify');
+
+        $user = User::where('email', 'renter@example.com')->firstOrFail();
+        $this->assertTrue($user->hasRole($renter));
+    }
+
+    public function test_phone_is_required_for_registration(): void
+    {
+        Role::create(['name' => 'Tenant', 'slug' => 'tenant', 'guard_name' => 'web']);
+
+        $this->post('/register', [
+            'name' => 'No Phone',
+            'email' => 'nophone@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'tenant',
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertDatabaseMissing('users', ['email' => 'nophone@example.com']);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function privilegedRegistrationRoles(): array
+    {
+        return [
+            'admin' => ['admin'],
+            'super admin' => ['super_admin'],
+            'staff' => ['staff'],
+        ];
+    }
+
+    #[DataProvider('privilegedRegistrationRoles')]
+    public function test_privileged_roles_cannot_self_register(string $role): void
+    {
+        $this->post('/register', [
+            'name' => 'Privileged User',
+            'email' => 'privileged@example.com',
+            'phone' => '01712345678',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => $role,
+        ])->assertSessionHasErrors('role');
+
+        $this->assertDatabaseMissing('users', ['email' => 'privileged@example.com']);
+    }
+
+    public function test_register_page_offers_renter_but_not_privileged_roles(): void
+    {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Renter')
+            ->assertDontSee('Super Admin')
+            ->assertDontSee('Staff');
     }
 }

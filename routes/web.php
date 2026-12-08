@@ -27,13 +27,17 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\FavoriteController;
+use App\Http\Controllers\User\InquiryController;
 use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\ListingManageController;
 use App\Http\Controllers\User\NotificationController;
+use App\Http\Controllers\User\PaymentHistoryController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoleSwitchController;
 use App\Http\Controllers\User\SavedSearchController;
+use App\Http\Controllers\User\SearchHistoryController;
 use App\Http\Controllers\User\SubscriptionController;
+use App\Http\Controllers\User\SupportController;
 use App\Http\Controllers\User\VerificationController;
 use App\Models\Area;
 use App\Models\District;
@@ -202,6 +206,18 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::post('/saved-searches', [SavedSearchController::class, 'store'])->name('saved-searches.store');
     Route::delete('/saved-searches/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('saved-searches.destroy');
 
+    // Inquiries & Contacts
+    Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
+
+    // Search History
+    Route::get('/search-history', [SearchHistoryController::class, 'index'])->name('search-history.index');
+
+    // Payment History
+    Route::get('/payments', [PaymentHistoryController::class, 'index'])->name('payments.index');
+
+    // Support
+    Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+
     // Credit Wallet
     Route::get('/credits', [CreditController::class, 'index'])->name('credits.index');
     Route::get('/credits/history', [CreditController::class, 'history'])->name('credits.history');
@@ -232,6 +248,11 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 Route::post('/api/listings/{listing}/unlock-contact', [ListingController::class, 'unlockContact'])
     ->middleware(['auth', 'verified', 'throttle:10,1'])
     ->name('listings.unlock-contact');
+
+// Role Switch API (session-authenticated; returns JSON role context)
+Route::post('/api/v1/me/switch-role', [RoleSwitchController::class, 'switch'])
+    ->middleware(['auth', 'verified', 'throttle:10,1'])
+    ->name('api.me.switch-role');
 
 // Favorite Toggle (AJAX)
 Route::post('/api/favorites/{listing}', [FavoriteController::class, 'toggle'])
