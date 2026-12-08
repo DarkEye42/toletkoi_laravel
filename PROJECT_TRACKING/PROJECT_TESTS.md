@@ -1,6 +1,6 @@
 ## 2026-12-08 (Phase 0 hardening + stabilization) — VERIFIED
 ### Commands
-- `php artisan test` — **163 passed, 435 assertions** (baseline 120/321).
+- `php artisan test` — **184 passed, 490 assertions** (baseline 120/321).
 - `npm run build` — Vite build OK: `app-D8rG8igJ.css` (106.39 kB), `app-DKL-jiOM.js` (54.46 kB).
 - `composer validate --no-check-publish` — `composer.json is valid`.
 - `php artisan view:clear` — compiled views cleared after the Blade fix.
@@ -14,12 +14,14 @@
 - `ImageLimitsTest` (4): upload count/size follow settings; `ImageService` enforces configured KB limit.
 - `ListingAddressTest` (1): edit form shows raw address without concatenated location suffixes.
 - `TrustedProxiesTest` (1): spoofed `X-Forwarded-For` ignored when no trusted proxies configured.
-- `RoleSwitchTest` (6): tenant→landlord switch, non-switchable rejected, locked role 403, guest redirect, profile shows account-mode switcher for consumers, hides it for privileged roles.
+- `RoleSwitchTest` (7): tenant→landlord switch, non-switchable rejected, locked role 403, guest redirect, role-log serialization, profile shows account-mode switcher for consumers, hides it for privileged roles.
 - `AdminSettingsTest` (4): settings page, persistence + audit log, min size validation, non-admin 403.
 - `ApiSearchPrivacyTest` (1): `/api/search` omits contact name/phone/email.
 - `UserProfileEncryptionTest` (3): NID encrypted at rest, legacy plaintext fallback, empty→null.
 - `NotificationDeliveryTest` (3): registration writes a welcome database notification, listing approval notifies the owner, verification review writes a database notification.
 - `PasswordPolicyTest` (2): reset rejects passwords below `Password::defaults()` (min 12 override), accepts compliant passwords.
+- `FavoriteTest` (7): favorites page, add/remove toggle, unpublished listing rejected (404), index hides unpublished, destroy, guest 401.
+- `VerificationKycTest` (13): verification page, private document submit, duplicate + MIME rejection, admin queue/approve/reject, reason required, pending-only guard, download authorization, review notifications.
 
 ### Not Verified
 - Browser QA (headless Chromium, 2026-12-08): dashboard, notifications page, listing edit (photo manager renders), admin settings; non-admin `/admin/settings` returns 403. Map tiles grey (no external network) and debugbar visible (dev-only). Role-switch profile page verified by rendered-page assertions rather than browser screenshots.

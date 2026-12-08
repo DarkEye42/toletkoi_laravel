@@ -12,12 +12,12 @@
 - **Rental MVP behavior:** listing approval setting drives auto-publish vs review; image count/size limits come from settings; search eager-loads `primaryImage`; map payload capped at 500.
 - **UX fixes:** notification routes added; listing edit 500 fixed (Blade `@php` block-form + raw address); email verification contract implemented.
 - **Browser QA:** headless Chromium checked dashboard, notifications, listing edit (photo manager renders), admin settings; non-admin `/admin/settings` returns 403. Map tiles grey (no external network) and debugbar visible (dev-only).
-- **Tests:** full run **163 passed / 435 assertions**.
+- **Tests:** full run **184 passed / 490 assertions**; added characterization coverage for favorites (7) and KYC/verification (13).
 - **Build:** `npm run build` OK; `composer validate` OK.
 
 ### Next Tasks
 1. **Phase 03 remainder** — admin file manager; bulk moderation actions; expiry handling UI.
-2. **Phase 04 remainder** — landlord/tenant/agent dashboard perspectives; verification/KYC feature tests; role-switch browser QA at 375/768/1280px.
+2. **Phase 04 remainder** — landlord/tenant/agent dashboard perspectives; role-switch browser QA at 375/768/1280px.
 3. **Phase 05** — activate bKash/Nagad/SSLCommerz checkout (purchase/subscribe currently return "unavailable").
 4. **Phase 06–09** — Trust/AI/KoiFind, Property Management SaaS, Flutter, QA & deployment.
 

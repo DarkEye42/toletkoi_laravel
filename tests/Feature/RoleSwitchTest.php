@@ -98,6 +98,23 @@ class RoleSwitchTest extends TestCase
             ->assertRedirect('/login');
     }
 
+    public function test_role_change_log_serializes_previous_and_new_role_names(): void
+    {
+        $tenant = $this->makeRole('Tenant', 'tenant');
+        $this->makeRole('Landlord', 'landlord');
+        $user = $this->makeUserWithRole($tenant);
+
+        $this->actingAs($user)
+            ->post('/dashboard/role/switch', ['role' => 'landlord'])
+            ->assertRedirect();
+
+        $log = RoleChangeLog::where('user_id', $user->id)->firstOrFail();
+        $data = $log->toArray();
+
+        $this->assertSame('Tenant', $data['previous_role']);
+        $this->assertSame('Landlord', $data['new_role']);
+    }
+
     public function test_consumer_profile_page_shows_the_role_switch_form(): void
     {
         $tenant = $this->makeRole('Tenant', 'tenant');

@@ -5,7 +5,7 @@
 ## Latest: Phase 0 Security Hardening + Follow-up (2026-12-08)
 
 ### Verified
-- `php artisan test` — **163 passed / 435 assertions**.
+- `php artisan test` — **184 passed / 490 assertions**.
 - `npm run build` — Vite production build OK (`app-D8rG8igJ.css` 106.39 kB, `app-DKL-jiOM.js` 54.46 kB).
 - `composer validate` — `composer.json is valid`.
 - Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager) and admin settings render; non-admin `/admin/settings` returns 403; console clean apart from that intentional 403.
@@ -27,7 +27,7 @@
 - **VerificationType** — added `slug` to `$fillable` so model-level creation satisfies the NOT NULL column.
 
 ### New test suites
-`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (6), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2).
+`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13).
 
 ---
 
