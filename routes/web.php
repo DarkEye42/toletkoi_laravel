@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCmsPageController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminListingController;
+use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -304,6 +305,14 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('listings.feature');
         Route::delete('/listings/{listing}', [AdminListingController::class, 'destroy'])
             ->name('listings.destroy');
+
+        // Media library
+        Route::get('/media', [AdminMediaController::class, 'index'])
+            ->name('media.index');
+        Route::post('/media/orphans/clean', [AdminMediaController::class, 'cleanOrphans'])
+            ->name('media.clean-orphans');
+        Route::delete('/media/{image}', [AdminMediaController::class, 'destroy'])
+            ->name('media.destroy');
 
         // Verification (KYC) review
         Route::get('/verifications', [AdminVerificationController::class, 'index'])

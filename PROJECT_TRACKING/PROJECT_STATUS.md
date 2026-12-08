@@ -5,10 +5,10 @@
 ## Latest: Phase 0 Security Hardening + Follow-up (2026-12-08)
 
 ### Verified
-- `php artisan test` — **192 passed / 523 assertions**.
+- `php artisan test` — **200 passed / 554 assertions**.
 - `npm run build` — Vite production build OK (`app-D8rG8igJ.css` 106.39 kB, `app-DKL-jiOM.js` 54.46 kB).
 - `composer validate` — `composer.json is valid`.
-- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings and the admin bulk toolbar render; non-admin `/admin/settings` returns 403; console clean apart from that intentional 403.
+- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings, admin bulk toolbar, admin media library, and the tenant role-switch profile page at 375/768/1280px (zero overflow) render; non-admin `/admin/settings` returns 403; console clean apart from that intentional 403.
 
 ### Fixed / hardened
 - **Email verification loop (SEC-004)** — `App\Models\User` now implements `Illuminate\Contracts\Auth\MustVerifyEmail` (the framework base class only supplies the trait). Registration redirects to `verification.notice`.
@@ -25,10 +25,11 @@
 - **Password policy (SEC-009)** — `Password::defaults()` centralized in `AppServiceProvider` and used by reset, registration and profile validation (`PasswordPolicyTest`).
 - **Role switching (SEC-008)** — `ListingManageController` authorizes via `ListingPolicy`; the profile page account-mode switch is verified for tenant↔landlord (`RoleSwitchTest`, 7 tests).
 - **Bulk moderation** — `AdminListingController::bulk()` + `POST /admin/listings/bulk` approve/reject/feature/unfeature/delete selections with eligibility guards (active listings skipped on approve, reject pending-only with reason) and a select-all toolbar in the admin queue.
+- **Media library** — `/admin/media` browses every listing image with filename/listing search, owner filter, thumbnails, primary badge, delete (record + files), storage stats and orphan-file cleanup for unreferenced files under `listings/`.
 - **VerificationType** — added `slug` to `$fillable` so model-level creation satisfies the NOT NULL column.
 
 ### New test suites
-`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8).
+`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8).
 
 ---
 
@@ -200,8 +201,8 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
 | Phase 00 - Foundation | ✅ COMPLETE | 100% |
 | Phase 01 - Database Foundation | ✅ COMPLETE | 100% |
 | Phase 02 - Laravel Web Platform | ✅ COMPLETE | 100% |
-| Phase 03 - Admin Dashboard | ✅ COMPLETE | 95% (file manager pending) |
-| Phase 04 - User Dashboards & Roles | 🟡 IN PROGRESS | 60% (role switch, notifications, verification shipped) |
+| Phase 03 - Admin Dashboard | ✅ COMPLETE | 98% (expiry handling UI pending) |
+| Phase 04 - User Dashboards & Roles | 🟡 IN PROGRESS | 65% (role switch + browser QA, notifications, verification shipped) |
 | Phase 05 - Monetization & Payments | ⬜ NOT STARTED | 0% |
 | Phase 06 - Trust, AI, KoiFind | ⬜ NOT STARTED | 0% |
 | Phase 07 - Property Management SaaS | ⬜ NOT STARTED | 0% |

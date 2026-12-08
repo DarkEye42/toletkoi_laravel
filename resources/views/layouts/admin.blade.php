@@ -8,6 +8,7 @@
             'title' => 'Moderation',
             'items' => [
                 ['route' => 'admin.listings.index', 'label' => 'Listings', 'icon' => 'apartment'],
+                ['route' => 'admin.media.index', 'label' => 'Media', 'icon' => 'perm_media'],
                 ['route' => 'admin.verifications.index', 'label' => 'Verifications', 'icon' => 'verified_user'],
                 ['route' => 'admin.users.index', 'label' => 'Users', 'icon' => 'group'],
             ],

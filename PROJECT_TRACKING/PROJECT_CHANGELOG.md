@@ -15,16 +15,17 @@
 - **VerificationType:** added `slug` to `$fillable` (NOT NULL unique column) so model-level creation works.
 - **Role switching (SEC-008):** `ListingManageController` authorizes via `ListingPolicy`; profile page account-mode switcher verified by `RoleSwitchTest` (consumers see it, privileged roles do not).
 - **Bulk moderation:** `AdminListingController::bulk()` + `POST /admin/listings/bulk` apply approve/reject/feature/unfeature/delete to a selection; approve skips active listings, reject is pending-only and requires a reason, feature sets a 30-day window, delete uses `ListingService::deleteListing` (archive + soft delete). Admin queue gained select-all checkboxes and a bulk toolbar (Alpine reject-reason toggle, delete confirm).
+- **Media library:** `AdminMediaController` + `/admin/media` browse every listing image (24/page) with filename/listing search, owner filter, thumbnail preview, primary badge, delete (record + full-size + thumbnail), storage stats (recorded bytes, disk usage, orphan count/bytes) and one-click orphan cleanup for files under `listings/` with no `property_images` row.
 
 #### Added
-- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8).
+- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8).
 - Characterization coverage for the favorites toggle/index and the full KYC flow (submit → private storage → admin approve/reject → download authorization → review notification).
 
 #### Verified
-- `php artisan test` — **192 passed / 523 assertions**.
+- `php artisan test` — **200 passed / 554 assertions**.
 - `npm run build` — `app-D8rG8igJ.css` (106.39 kB) + `app-DKL-jiOM.js` (54.46 kB).
 - `composer validate` — valid.
-- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings and the admin bulk toolbar render; non-admin `/admin/settings` 403; only console error is that intentional 403.
+- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings, admin bulk toolbar, admin media library (61 images, stats, owner filter), and the tenant profile role-switch page at 375/768/1280px (zero overflow) render; non-admin `/admin/settings` 403; only console error is that intentional 403.
 
 ## 2026-11-16
 ### Airbnb-inspired design token migration (Phase 1 UI pass)
