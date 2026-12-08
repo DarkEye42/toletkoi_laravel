@@ -1,14 +1,20 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-08 (Phase 0 hardening + follow-up)
+**Last Updated:** 2026-12-08 (Phase 04 dashboard perspectives complete)
 
-## Latest: Phase 0 Security Hardening + Follow-up (2026-12-08)
+## Latest: Phase 04 Dashboard Perspectives (2026-12-08)
 
 ### Verified
-- `php artisan test` — **202 passed / 559 assertions**.
+- `php artisan test` — **206 passed / 588 assertions**.
 - `npm run build` — Vite production build OK (`app-D8rG8igJ.css` 106.39 kB, `app-DKL-jiOM.js` 54.46 kB).
 - `composer validate` — `composer.json is valid`.
-- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings, admin bulk toolbar, admin media library, owner listings expiry countdown, and the tenant role-switch profile page at 375/768/1280px (zero overflow) render; non-admin `/admin/settings` returns 403; console clean apart from that intentional 403.
+- Browser QA (headless Chromium): landlord dashboard renders host tiles + "New Listing" with no seeker tiles; tenant dashboard renders seeker tiles + "Browse Listings" with no host tiles; zero horizontal overflow and zero console errors on both. Earlier checks (dashboard, notifications, listing edit photo manager, admin settings, admin bulk toolbar, admin media library, owner listings expiry countdown, tenant role-switch profile at 375/768/1280px) remain green; non-admin `/admin/settings` returns 403.
+
+### Added
+- **Role-aware dashboard perspectives** — `DashboardController` derives `perspective` from the primary role (`landlord`/`agent` → `host`, everything else → `seeker`) and only queries that perspective's data. Host: Active Listings, Pending Review, Total Views, Enquiries Received, "New Listing"/"Buy Credits"/"KoiFind" quick actions, Recent Listings table. Seeker: Favorite Homes, Contacts Unlocked, Saved Searches, Credit Balance (৳), "Browse Listings"/"Saved Properties"/"KoiFind" quick actions, Recently Saved list with thumbnails and empty state.
+- `DashboardPerspectiveTest` (4): landlord→host, agent→host, tenant→seeker (stats counts + credit balance), roleless user→seeker, with cross-perspective tile assertions.
+
+## Previous: Phase 0 Security Hardening + Follow-up (2026-12-08)
 
 ### Fixed / hardened
 - **Email verification loop (SEC-004)** — `App\Models\User` now implements `Illuminate\Contracts\Auth\MustVerifyEmail` (the framework base class only supplies the trait). Registration redirects to `verification.notice`.
@@ -30,7 +36,7 @@
 - **VerificationType** — added `slug` to `$fillable` so model-level creation satisfies the NOT NULL column.
 
 ### New test suites
-`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8).
+`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8), `DashboardPerspectiveTest` (4).
 
 ---
 
@@ -195,7 +201,7 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
   - `Role::create` missing `slug` field for Spatie v6 → added `'slug' => 'tenant'`
   - `RegisterController` redirect route `profile.edit` → `dashboard.profile.edit` (actual route name)
 
-## Overall Completion: ~30% (UI frontend complete, backend phases 03-09 pending)
+## Overall Completion: ~40% (web platform + dashboards complete; phases 05-09 pending)
 
 | Phase | Status | Completion |
 |-------|--------|------------|
@@ -203,7 +209,7 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
 | Phase 01 - Database Foundation | ✅ COMPLETE | 100% |
 | Phase 02 - Laravel Web Platform | ✅ COMPLETE | 100% |
 | Phase 03 - Admin Dashboard | ✅ COMPLETE | 100% (file manager + expiry UI shipped) |
-| Phase 04 - User Dashboards & Roles | 🟡 IN PROGRESS | 65% (role switch + browser QA, notifications, verification shipped) |
+| Phase 04 - User Dashboards & Roles | ✅ COMPLETE | 100% (role-aware host/seeker perspectives + role switch, notifications, verification) |
 | Phase 05 - Monetization & Payments | ⬜ NOT STARTED | 0% |
 | Phase 06 - Trust, AI, KoiFind | ⬜ NOT STARTED | 0% |
 | Phase 07 - Property Management SaaS | ⬜ NOT STARTED | 0% |

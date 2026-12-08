@@ -17,16 +17,17 @@
 - **Bulk moderation:** `AdminListingController::bulk()` + `POST /admin/listings/bulk` apply approve/reject/feature/unfeature/delete to a selection; approve skips active listings, reject is pending-only and requires a reason, feature sets a 30-day window, delete uses `ListingService::deleteListing` (archive + soft delete). Admin queue gained select-all checkboxes and a bulk toolbar (Alpine reject-reason toggle, delete confirm).
 - **Media library:** `AdminMediaController` + `/admin/media` browse every listing image (24/page) with filename/listing search, owner filter, thumbnail preview, primary badge, delete (record + full-size + thumbnail), storage stats (recorded bytes, disk usage, orphan count/bytes) and one-click orphan cleanup for files under `listings/` with no `property_images` row.
 - **Expiry countdown UI:** owner listings index and preview render "Expires in N days" / "Expires tomorrow" / "Expires today" from `Listing::daysRemaining()` (urgent styling within 5 days), alongside the existing Reactivate action for expired/inactive/rejected listings.
+- **Role-aware dashboard perspectives:** `DashboardController` derives `perspective` from the primary role (`landlord`/`agent` → `host`, otherwise `seeker`) and queries only that view's data. Host dashboard: Active Listings / Pending Review / Total Views / Enquiries Received, New Listing / Buy Credits / KoiFind quick actions, Recent Listings table. Seeker dashboard: Favorite Homes / Contacts Unlocked / Saved Searches / Credit Balance (৳), Browse Listings / Saved Properties / KoiFind quick actions, Recently Saved list with thumbnails and empty state.
 
 #### Added
-- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8).
+- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (7), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2), `FavoriteTest` (7), `VerificationKycTest` (13), `AdminBulkModerationTest` (8), `AdminMediaLibraryTest` (8), `DashboardPerspectiveTest` (4).
 - Characterization coverage for the favorites toggle/index and the full KYC flow (submit → private storage → admin approve/reject → download authorization → review notification).
 
 #### Verified
-- `php artisan test` — **202 passed / 559 assertions**.
+- `php artisan test` — **206 passed / 588 assertions**.
 - `npm run build` — `app-D8rG8igJ.css` (106.39 kB) + `app-DKL-jiOM.js` (54.46 kB).
 - `composer validate` — valid.
-- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings, admin bulk toolbar, admin media library (61 images, stats, owner filter), owner listings expiry countdown, and the tenant profile role-switch page at 375/768/1280px (zero overflow) render; non-admin `/admin/settings` 403; only console error is that intentional 403.
+- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager), admin settings, admin bulk toolbar, admin media library (61 images, stats, owner filter), owner listings expiry countdown, both dashboard perspectives (landlord host tiles/quick action vs tenant seeker tiles/quick action, no cross-perspective tiles, zero overflow), and the tenant profile role-switch page at 375/768/1280px (zero overflow) render; non-admin `/admin/settings` 403; only console error is that intentional 403.
 
 ## 2026-11-16
 ### Airbnb-inspired design token migration (Phase 1 UI pass)

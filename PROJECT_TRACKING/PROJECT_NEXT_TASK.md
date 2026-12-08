@@ -1,8 +1,21 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-12-08 (Phase 0 hardening + follow-up)
+**Last Updated:** 2026-12-08 (Phase 04 dashboard perspectives complete)
 
-## Latest: Phase 0 Hardening Follow-up [COMPLETE]
+## Latest: Phase 04 Dashboard Perspectives [COMPLETE]
+
+### Delivered
+- **Role-aware dashboards** — `DashboardController` derives `perspective` from the primary role (`landlord`/`agent` → `host`, otherwise `seeker`) and loads only that view's data. Host sees Active Listings / Pending Review / Total Views / Enquiries Received, New Listing / Buy Credits / KoiFind quick actions and a Recent Listings table. Seeker sees Favorite Homes / Contacts Unlocked / Saved Searches / Credit Balance (৳), Browse Listings / Saved Properties / KoiFind quick actions and a Recently Saved list with thumbnails + empty state.
+- **Tests:** `DashboardPerspectiveTest` (4) covers landlord/agent host perspectives, tenant seeker stats (favorites, saved searches, credit balance) and roleless-user fallback, including cross-perspective tile assertions. Full suite **206 passed / 588 assertions**; Pint clean.
+- **Browser QA:** landlord dashboard renders host tiles + "New Listing" with no seeker tiles; tenant dashboard renders seeker tiles + "Browse Listings" with no host tiles; zero horizontal overflow and zero console errors on both.
+- Phase 04 (User Dashboards & Roles) is now **100% complete**.
+
+### Next Tasks
+1. **Phase 05 — Monetization & Payments:** activate bKash/Nagad/SSLCommerz checkout (purchase/subscribe currently return "unavailable"), credit package purchasing, subscription billing and payment verification/webhooks.
+2. **Phase 06 — Trust, AI, KoiFind:** verification polish, AI matching, KoiFind stabilization (current model/schema mismatch), rental agreements.
+3. **Phase 07–09** — Property Management SaaS, Flutter/Dart app, QA/security/deployment.
+
+## Previous: Phase 0 Hardening Follow-up [COMPLETE]
 
 ### Delivered
 - **Security:** SEC-001–007 verified fixed; SEC-008 verified (policy-based listing authorization + `user_roles`/spatie role sync); SEC-009 resolved (central `Password::defaults()` used by reset, registration and profile validation).
