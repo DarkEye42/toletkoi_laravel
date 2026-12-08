@@ -12,11 +12,11 @@
     /* Airbnb-inspired palette (design_ref/AIRBNB_DESIGN.md).
        Single brand voltage (Rausch) carries every primary CTA; most of the
        page stays white canvas + ink. */
-    --color-primary: #ff385c;
-    --color-primary-dark: #e00b41;
+    --color-primary: #00a1ff;
+    --color-primary-dark: #008be0;
     --color-primary-light: #ffe9ed;
-    --color-primary-action: #ff385c;
-    --color-primary-action-dark: #e00b41;
+    --color-primary-action: #00a1ff;
+    --color-primary-action-dark: #008be0;
     --color-secondary: #49beff;
     --color-secondary-dark: #23afdb;
     --color-secondary-light: #e8f7ff;
