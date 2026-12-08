@@ -78,10 +78,37 @@
             </div>
 
             @if ($listings->count())
+                <div class="px-4 py-3 border-t border-gray-100 bg-gray-50/60" x-data="{ action: 'approve' }">
+                    <form id="bulk-form" method="POST" action="{{ route('admin.listings.bulk') }}"
+                        class="flex flex-wrap items-center gap-2"
+                        @submit="if (action === 'delete' && !confirm('Delete the selected listings?')) $event.preventDefault()">
+                        @csrf
+                        <span class="text-xs font-semibold text-muted mr-1">Bulk actions</span>
+                        <select name="action" x-model="action"
+                            class="px-3 py-2 bg-white border-gray-200 rounded-xl text-xs font-medium text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer">
+                            <option value="approve">Approve</option>
+                            <option value="reject">Reject</option>
+                            <option value="feature">Feature for 30 days</option>
+                            <option value="unfeature">Remove from featured</option>
+                            <option value="delete">Delete</option>
+                        </select>
+                        <input type="text" name="rejection_reason" x-show="action === 'reject'" x-cloak
+                            :required="action === 'reject'" maxlength="500"
+                            placeholder="Rejection reason (visible to the owner)"
+                            class="flex-1 min-w-[220px] px-3 py-2 bg-white border-gray-200 rounded-xl text-xs font-medium text-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-gray-400">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply to selected</button>
+                    </form>
+                </div>
+
                 <div class="overflow-x-auto">
                     <table class="table">
                         <thead>
                             <tr>
+                                <th class="w-10">
+                                    <input type="checkbox" title="Select all on this page"
+                                        class="rounded border-gray-300"
+                                        onchange="document.querySelectorAll('.bulk-listing-checkbox').forEach(cb => cb.checked = this.checked)">
+                                </th>
                                 <th>Listing</th>
                                 <th>Owner</th>
                                 <th>Location</th>
@@ -93,6 +120,10 @@
                         <tbody>
                             @foreach ($listings as $listing)
                                 <tr>
+                                    <td>
+                                        <input type="checkbox" name="ids[]" value="{{ $listing->id }}"
+                                            form="bulk-form" class="bulk-listing-checkbox rounded border-gray-300">
+                                    </td>
                                     <td>
                                         <div class="flex items-center gap-3">
                                             @if ($listing->images->count())

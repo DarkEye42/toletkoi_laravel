@@ -1,6 +1,6 @@
 ## 2026-12-08 (Phase 0 hardening + stabilization) — VERIFIED
 ### Commands
-- `php artisan test` — **184 passed, 490 assertions** (baseline 120/321).
+- `php artisan test` — **192 passed, 523 assertions** (baseline 120/321).
 - `npm run build` — Vite build OK: `app-D8rG8igJ.css` (106.39 kB), `app-DKL-jiOM.js` (54.46 kB).
 - `composer validate --no-check-publish` — `composer.json is valid`.
 - `php artisan view:clear` — compiled views cleared after the Blade fix.
@@ -22,9 +22,10 @@
 - `PasswordPolicyTest` (2): reset rejects passwords below `Password::defaults()` (min 12 override), accepts compliant passwords.
 - `FavoriteTest` (7): favorites page, add/remove toggle, unpublished listing rejected (404), index hides unpublished, destroy, guest 401.
 - `VerificationKycTest` (13): verification page, private document submit, duplicate + MIME rejection, admin queue/approve/reject, reason required, pending-only guard, download authorization, review notifications.
+- `AdminBulkModerationTest` (8): bulk approve skips active listings, reject requires reason, bulk reject records lifecycle events, feature/unfeature (30-day window), bulk soft delete, empty selection rejected, unknown action rejected, non-admin 403.
 
 ### Not Verified
-- Browser QA (headless Chromium, 2026-12-08): dashboard, notifications page, listing edit (photo manager renders), admin settings; non-admin `/admin/settings` returns 403. Map tiles grey (no external network) and debugbar visible (dev-only). Role-switch profile page verified by rendered-page assertions rather than browser screenshots.
+- Browser QA (headless Chromium, 2026-12-08): dashboard, notifications page, listing edit (photo manager renders), admin settings, and the admin listings bulk toolbar (20 row checkboxes, select-all, reject-reason toggle) render with zero console errors; non-admin `/admin/settings` returns 403. Map tiles grey (no external network) and debugbar visible (dev-only). Role-switch profile page verified by rendered-page assertions rather than browser screenshots.
 
 ## 2026-11-16 (Airbnb design token migration) — VERIFIED
 ### Commands

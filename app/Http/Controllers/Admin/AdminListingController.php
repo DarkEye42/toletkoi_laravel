@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\PropertyType;
 use App\Notifications\ListingApprovedNotification;
 use App\Services\ListingLifecycleService;
+use App\Services\ListingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -23,15 +24,15 @@ class AdminListingController extends Controller
     {
         $listings = Listing::query()
             ->with(['user', 'propertyType', 'division', 'district', 'area', 'images'])
-            ->when($request->filled('status'), fn($q) => $q->where('status', $request->input('status')))
-            ->when($request->filled('property_type_id'), fn($q) => $q->where('property_type_id', $request->input('property_type_id')))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('property_type_id'), fn ($q) => $q->where('property_type_id', $request->input('property_type_id')))
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = $request->input('q');
-                $q->where(fn($sub) => $sub
+                $q->where(fn ($sub) => $sub
                     ->where('title', 'like', "%{$term}%")
                     ->orWhere('address', 'like', "%{$term}%"));
             })
-            ->when($request->input('sort') === 'oldest', fn($q) => $q->oldest(), fn($q) => $q->latest())
+            ->when($request->input('sort') === 'oldest', fn ($q) => $q->oldest(), fn ($q) => $q->latest())
             ->paginate(20)
             ->withQueryString();
 
@@ -96,11 +97,98 @@ class AdminListingController extends Controller
     }
 
     /**
+     * Apply a moderation action to several listings at once.
+     */
+    public function bulk(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:listings,id'],
+            'action' => ['required', 'in:approve,reject,feature,unfeature,delete'],
+            'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:500'],
+        ]);
+
+        $action = $validated['action'];
+        $listings = Listing::whereIn('id', $validated['ids'])->get();
+        $affected = 0;
+        $skipped = 0;
+
+        foreach ($listings as $listing) {
+            if ($action === 'approve' && ! in_array($listing->status, ['pending', 'rejected', 'expired'], true)) {
+                $skipped++;
+
+                continue;
+            }
+
+            if ($action === 'reject' && $listing->status !== 'pending') {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                switch ($action) {
+                    case 'approve':
+                        $this->lifecycleService->approve($listing, $request->user());
+
+                        try {
+                            $listing->user?->notify(new ListingApprovedNotification($listing));
+                        } catch (\Throwable $e) {
+                            Log::warning('Listing approval notification failed.', [
+                                'listing_id' => $listing->id,
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
+                        break;
+
+                    case 'reject':
+                        $this->lifecycleService->reject($listing, $request->user(), $validated['rejection_reason']);
+                        break;
+
+                    case 'feature':
+                        $listing->update([
+                            'is_featured' => true,
+                            'featured_until' => now()->addDays(30),
+                        ]);
+                        break;
+
+                    case 'unfeature':
+                        $listing->update([
+                            'is_featured' => false,
+                            'featured_until' => null,
+                        ]);
+                        break;
+
+                    case 'delete':
+                        app(ListingService::class)->deleteListing($listing);
+                        break;
+                }
+
+                $affected++;
+            } catch (\Throwable $e) {
+                Log::warning('Bulk listing action failed.', [
+                    'listing_id' => $listing->id,
+                    'action' => $action,
+                    'error' => $e->getMessage(),
+                ]);
+                $skipped++;
+            }
+        }
+
+        $message = "{$affected} listing(s) updated.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} skipped (not eligible).";
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
      * Toggle the featured flag used for homepage promotion.
      */
     public function toggleFeatured(Listing $listing)
     {
-        $featured = !$listing->is_featured;
+        $featured = ! $listing->is_featured;
 
         $listing->update([
             'is_featured' => $featured,
@@ -122,7 +210,7 @@ class AdminListingController extends Controller
     {
         $title = $listing->title;
 
-        app(\App\Services\ListingService::class)->deleteListing($listing);
+        app(ListingService::class)->deleteListing($listing);
 
         return redirect()->route('admin.listings.index')
             ->with('success', "Listing \"{$title}\" deleted.");

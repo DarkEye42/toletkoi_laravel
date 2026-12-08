@@ -1,30 +1,44 @@
 <?php
 
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ListingController;
-use App\Http\Controllers\SearchController;
-use App\Http\Controllers\MapSearchController;
-use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Admin\AdminBlogController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminCmsPageController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminListingController;
+use App\Http\Controllers\Admin\AdminReportController;
+use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminVerificationController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
+use App\Http\Controllers\BarikoiMapController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ListingController;
+use App\Http\Controllers\MapSearchController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
+use App\Http\Controllers\User\FavoriteController;
+use App\Http\Controllers\User\KoiFindController;
+use App\Http\Controllers\User\ListingManageController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoleSwitchController;
-use App\Http\Controllers\User\ListingManageController;
-use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\SavedSearchController;
-use App\Http\Controllers\User\CreditController;
-use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\SubscriptionController;
-use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\VerificationController;
-use App\Http\Controllers\BarikoiMapController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\BlogController;
+use App\Models\Area;
+use App\Models\District;
+use App\Models\Division;
+use App\Models\Listing;
+use App\Models\PropertyType;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -77,23 +91,23 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 // SEO: Sitemap
 Route::get('/sitemap.xml', function () {
-    $listings = \App\Models\Listing::published()->latest()->get();
-    $propertyTypes = \App\Models\PropertyType::all();
+    $listings = Listing::published()->latest()->get();
+    $propertyTypes = PropertyType::all();
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>';
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    $xml .= '<url><loc>' . url('/') . '</loc><changefreq>daily</changefreq><priority>1.0</priority></url>';
-    $xml .= '<url><loc>' . url('/pricing') . '</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>';
-    $xml .= '<url><loc>' . url('/about') . '</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
-    $xml .= '<url><loc>' . url('/contact') . '</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
-    $xml .= '<url><loc>' . url('/faq') . '</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
+    $xml .= '<url><loc>'.url('/').'</loc><changefreq>daily</changefreq><priority>1.0</priority></url>';
+    $xml .= '<url><loc>'.url('/pricing').'</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>';
+    $xml .= '<url><loc>'.url('/about').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
+    $xml .= '<url><loc>'.url('/contact').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
+    $xml .= '<url><loc>'.url('/faq').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
 
     foreach ($listings as $listing) {
-        $xml .= '<url><loc>' . $listing->getUrl() . '</loc><lastmod>' . $listing->updated_at->format('Y-m-d') . '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>';
+        $xml .= '<url><loc>'.$listing->getUrl().'</loc><lastmod>'.$listing->updated_at->format('Y-m-d').'</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>';
     }
 
     foreach ($propertyTypes as $type) {
-        $xml .= '<url><loc>' . url('/property-type/' . $type->slug) . '</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>';
+        $xml .= '<url><loc>'.url('/property-type/'.$type->slug).'</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>';
     }
 
     $xml .= '</urlset>';
@@ -233,18 +247,20 @@ Route::middleware('throttle:60,1')->group(function () {
 Route::middleware('throttle:120,1')->group(function () {
     Route::get('/api/divisions', function () {
         return response()->json(
-            \App\Models\Division::orderBy('name')
+            Division::orderBy('name')
                 ->get(['id', 'name', 'name_bn', 'slug', 'listings_count', 'property_count'])
         );
     });
 
     Route::get('/api/districts/{divisionId}', function ($divisionId) {
-        $districts = \App\Models\District::where('division_id', $divisionId)->orderBy('name')->get(['id', 'name', 'slug']);
+        $districts = District::where('division_id', $divisionId)->orderBy('name')->get(['id', 'name', 'slug']);
+
         return response()->json($districts);
     });
 
     Route::get('/api/areas/{districtId}', function ($districtId) {
-        $areas = \App\Models\Area::where('district_id', $districtId)->orderBy('name')->get(['id', 'name', 'slug']);
+        $areas = Area::where('district_id', $districtId)->orderBy('name')->get(['id', 'name', 'slug']);
+
         return response()->json($areas);
     });
 });
@@ -270,111 +286,113 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
     ->name('admin.')
     ->group(function () {
         // Overview
-        Route::get('/', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])
+        Route::get('/', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
         // Listing moderation
-        Route::get('/listings', [\App\Http\Controllers\Admin\AdminListingController::class, 'index'])
+        Route::get('/listings', [AdminListingController::class, 'index'])
             ->name('listings.index');
-        Route::get('/listings/{listing}', [\App\Http\Controllers\Admin\AdminListingController::class, 'show'])
+        Route::post('/listings/bulk', [AdminListingController::class, 'bulk'])
+            ->name('listings.bulk');
+        Route::get('/listings/{listing}', [AdminListingController::class, 'show'])
             ->name('listings.show');
-        Route::post('/listings/{listing}/approve', [\App\Http\Controllers\Admin\AdminListingController::class, 'approve'])
+        Route::post('/listings/{listing}/approve', [AdminListingController::class, 'approve'])
             ->name('listings.approve');
-        Route::post('/listings/{listing}/reject', [\App\Http\Controllers\Admin\AdminListingController::class, 'reject'])
+        Route::post('/listings/{listing}/reject', [AdminListingController::class, 'reject'])
             ->name('listings.reject');
-        Route::post('/listings/{listing}/feature', [\App\Http\Controllers\Admin\AdminListingController::class, 'toggleFeatured'])
+        Route::post('/listings/{listing}/feature', [AdminListingController::class, 'toggleFeatured'])
             ->name('listings.feature');
-        Route::delete('/listings/{listing}', [\App\Http\Controllers\Admin\AdminListingController::class, 'destroy'])
+        Route::delete('/listings/{listing}', [AdminListingController::class, 'destroy'])
             ->name('listings.destroy');
 
         // Verification (KYC) review
-        Route::get('/verifications', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'index'])
+        Route::get('/verifications', [AdminVerificationController::class, 'index'])
             ->name('verifications.index');
-        Route::get('/verifications/{verification}/documents/{document}', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'download'])
+        Route::get('/verifications/{verification}/documents/{document}', [AdminVerificationController::class, 'download'])
             ->name('verifications.download');
-        Route::post('/verifications/{verification}/approve', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'approve'])
+        Route::post('/verifications/{verification}/approve', [AdminVerificationController::class, 'approve'])
             ->name('verifications.approve');
-        Route::post('/verifications/{verification}/reject', [\App\Http\Controllers\Admin\AdminVerificationController::class, 'reject'])
+        Route::post('/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])
             ->name('verifications.reject');
 
         // User management
-        Route::get('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'index'])
+        Route::get('/users', [AdminUserController::class, 'index'])
             ->name('users.index');
-        Route::get('/users/create', [\App\Http\Controllers\Admin\AdminUserController::class, 'create'])
+        Route::get('/users/create', [AdminUserController::class, 'create'])
             ->name('users.create');
-        Route::post('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'store'])
+        Route::post('/users', [AdminUserController::class, 'store'])
             ->name('users.store');
-        Route::get('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'show'])
+        Route::get('/users/{user}', [AdminUserController::class, 'show'])
             ->name('users.show');
-        Route::get('/users/{user}/edit', [\App\Http\Controllers\Admin\AdminUserController::class, 'edit'])
+        Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])
             ->name('users.edit');
-        Route::put('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'update'])
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])
             ->name('users.update');
-        Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\AdminUserController::class, 'changeRole'])
+        Route::post('/users/{user}/role', [AdminUserController::class, 'changeRole'])
             ->name('users.change-role');
-        Route::post('/users/{user}/toggle-verified', [\App\Http\Controllers\Admin\AdminUserController::class, 'toggleVerified'])
+        Route::post('/users/{user}/toggle-verified', [AdminUserController::class, 'toggleVerified'])
             ->name('users.toggle-verified');
-        Route::delete('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'destroy'])
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
             ->name('users.destroy');
 
         // Blog / CMS management
-        Route::get('/blog/comments', [\App\Http\Controllers\Admin\AdminBlogController::class, 'comments'])
+        Route::get('/blog/comments', [AdminBlogController::class, 'comments'])
             ->name('blog.comments');
-        Route::post('/blog/comments/{comment}/approve', [\App\Http\Controllers\Admin\AdminBlogController::class, 'approveComment'])
+        Route::post('/blog/comments/{comment}/approve', [AdminBlogController::class, 'approveComment'])
             ->name('blog.comments.approve');
-        Route::delete('/blog/comments/{comment}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'destroyComment'])
+        Route::delete('/blog/comments/{comment}', [AdminBlogController::class, 'destroyComment'])
             ->name('blog.comments.destroy');
-        Route::get('/blog', [\App\Http\Controllers\Admin\AdminBlogController::class, 'index'])
+        Route::get('/blog', [AdminBlogController::class, 'index'])
             ->name('blog.index');
-        Route::get('/blog/create', [\App\Http\Controllers\Admin\AdminBlogController::class, 'create'])
+        Route::get('/blog/create', [AdminBlogController::class, 'create'])
             ->name('blog.create');
-        Route::post('/blog', [\App\Http\Controllers\Admin\AdminBlogController::class, 'store'])
+        Route::post('/blog', [AdminBlogController::class, 'store'])
             ->name('blog.store');
-        Route::get('/blog/{post}/edit', [\App\Http\Controllers\Admin\AdminBlogController::class, 'edit'])
+        Route::get('/blog/{post}/edit', [AdminBlogController::class, 'edit'])
             ->name('blog.edit');
-        Route::put('/blog/{post}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'update'])
+        Route::put('/blog/{post}', [AdminBlogController::class, 'update'])
             ->name('blog.update');
-        Route::post('/blog/{post}/toggle-publish', [\App\Http\Controllers\Admin\AdminBlogController::class, 'togglePublish'])
+        Route::post('/blog/{post}/toggle-publish', [AdminBlogController::class, 'togglePublish'])
             ->name('blog.toggle-publish');
-        Route::delete('/blog/{post}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'destroy'])
+        Route::delete('/blog/{post}', [AdminBlogController::class, 'destroy'])
             ->name('blog.destroy');
 
-        Route::get('/cms', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'index'])
+        Route::get('/cms', [AdminCmsPageController::class, 'index'])
             ->name('cms.index');
-        Route::get('/cms/create', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'create'])
+        Route::get('/cms/create', [AdminCmsPageController::class, 'create'])
             ->name('cms.create');
-        Route::post('/cms', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'store'])
+        Route::post('/cms', [AdminCmsPageController::class, 'store'])
             ->name('cms.store');
-        Route::get('/cms/{page}/edit', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'edit'])
+        Route::get('/cms/{page}/edit', [AdminCmsPageController::class, 'edit'])
             ->name('cms.edit');
-        Route::put('/cms/{page}', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'update'])
+        Route::put('/cms/{page}', [AdminCmsPageController::class, 'update'])
             ->name('cms.update');
-        Route::post('/cms/{page}/toggle-active', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'toggleActive'])
+        Route::post('/cms/{page}/toggle-active', [AdminCmsPageController::class, 'toggleActive'])
             ->name('cms.toggle-active');
-        Route::delete('/cms/{page}', [\App\Http\Controllers\Admin\AdminCmsPageController::class, 'destroy'])
+        Route::delete('/cms/{page}', [AdminCmsPageController::class, 'destroy'])
             ->name('cms.destroy');
 
         // Reports & analytics
-        Route::get('/reports', [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])
+        Route::get('/reports', [AdminReportController::class, 'index'])
             ->name('reports.index');
 
         // Property categories & subtypes
-        Route::get('/categories', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'index'])
+        Route::get('/categories', [AdminCategoryController::class, 'index'])
             ->name('categories.index');
-        Route::post('/categories/types', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'storeType'])
+        Route::post('/categories/types', [AdminCategoryController::class, 'storeType'])
             ->name('categories.types.store');
-        Route::put('/categories/types/{propertyType}', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'updateType'])
+        Route::put('/categories/types/{propertyType}', [AdminCategoryController::class, 'updateType'])
             ->name('categories.types.update');
-        Route::post('/categories/types/{propertyType}/toggle', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'toggleType'])
+        Route::post('/categories/types/{propertyType}/toggle', [AdminCategoryController::class, 'toggleType'])
             ->name('categories.types.toggle');
-        Route::post('/categories/types/{propertyType}/subtypes', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'storeSubtype'])
+        Route::post('/categories/types/{propertyType}/subtypes', [AdminCategoryController::class, 'storeSubtype'])
             ->name('categories.subtypes.store');
-        Route::post('/categories/subtypes/{propertySubtype}/toggle', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'toggleSubtype'])
+        Route::post('/categories/subtypes/{propertySubtype}/toggle', [AdminCategoryController::class, 'toggleSubtype'])
             ->name('categories.subtypes.toggle');
 
         // Platform settings
-        Route::get('/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'index'])
+        Route::get('/settings', [AdminSettingController::class, 'index'])
             ->name('settings.index');
-        Route::put('/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'update'])
+        Route::put('/settings', [AdminSettingController::class, 'update'])
             ->name('settings.update');
     });
