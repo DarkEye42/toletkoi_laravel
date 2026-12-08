@@ -97,4 +97,28 @@ class RoleSwitchTest extends TestCase
         $this->post('/dashboard/role/switch', ['role' => 'landlord'])
             ->assertRedirect('/login');
     }
+
+    public function test_consumer_profile_page_shows_the_role_switch_form(): void
+    {
+        $tenant = $this->makeRole('Tenant', 'tenant');
+        $this->makeRole('Landlord', 'landlord');
+        $user = $this->makeUserWithRole($tenant);
+
+        $this->actingAs($user)
+            ->get('/dashboard/profile')
+            ->assertOk()
+            ->assertSee('Account Mode')
+            ->assertSee('Switch to Landlord');
+    }
+
+    public function test_privileged_profile_page_hides_the_role_switch_form(): void
+    {
+        $admin = $this->makeRole('Admin', 'admin', false);
+        $user = $this->makeUserWithRole($admin);
+
+        $this->actingAs($user)
+            ->get('/dashboard/profile')
+            ->assertOk()
+            ->assertDontSee('Account Mode');
+    }
 }

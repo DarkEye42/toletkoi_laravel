@@ -16,7 +16,16 @@ class WelcomeNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => 'Welcome to ToLetKoi',
+            'message' => 'Your account is ready and 50 welcome credits have been added to your wallet.',
+            'action_url' => url('/dashboard'),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

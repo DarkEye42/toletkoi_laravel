@@ -21,7 +21,22 @@ class VerificationReviewedNotification extends Notification implements ShouldQue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        $type = $this->verification->verificationType?->name ?? 'Verification';
+
+        return [
+            'title' => $this->approved
+                ? "{$type} verification approved"
+                : "{$type} verification needs attention",
+            'message' => $this->approved
+                ? 'Your verified badge is now active on your profile and listings.'
+                : 'Please review the feedback and resubmit your documents.',
+            'action_url' => url('/dashboard/verification'),
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

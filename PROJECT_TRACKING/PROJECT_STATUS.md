@@ -1,13 +1,14 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-08 (Phase 0 hardening + stabilization)
+**Last Updated:** 2026-12-08 (Phase 0 hardening + follow-up)
 
-## Latest: Phase 0 Security Hardening + Stabilization (2026-12-08)
+## Latest: Phase 0 Security Hardening + Follow-up (2026-12-08)
 
 ### Verified
-- `php artisan test` — **156 passed / 416 assertions**.
+- `php artisan test` — **163 passed / 435 assertions**.
 - `npm run build` — Vite production build OK (`app-D8rG8igJ.css` 106.39 kB, `app-DKL-jiOM.js` 54.46 kB).
 - `composer validate` — `composer.json is valid`.
+- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager) and admin settings render; non-admin `/admin/settings` returns 403; console clean apart from that intentional 403.
 
 ### Fixed / hardened
 - **Email verification loop (SEC-004)** — `App\Models\User` now implements `Illuminate\Contracts\Auth\MustVerifyEmail` (the framework base class only supplies the trait). Registration redirects to `verification.notice`.
@@ -20,9 +21,13 @@
 - **Proxy trust (SEC-007)** — `trustProxies(at: '*')` replaced with env-driven `TRUSTED_PROXIES`; tests pin it empty; `.env.example` documents it.
 - **Debugbar (SEC-007)** — moved to `require-dev`; lock file updated.
 - **SEC-001/002/003/005/006 verified fixed** — whitelisted search API payload, no Barikoi key sent to the client (`getTileUrl()` is null), escaped map popups/cards, payment grants disabled, NID encrypted via `Crypt` (regression tests added).
+- **Database notifications (ISSUE-004)** — `WelcomeNotification` and `VerificationReviewedNotification` now use `['database', 'mail']` with `title`/`message`/`action_url` payloads; every event notification writes to the dashboard notification center.
+- **Password policy (SEC-009)** — `Password::defaults()` centralized in `AppServiceProvider` and used by reset, registration and profile validation (`PasswordPolicyTest`).
+- **Role switching (SEC-008)** — `ListingManageController` authorizes via `ListingPolicy`; the profile page account-mode switch is verified for tenant↔landlord (`RoleSwitchTest`, 6 tests).
+- **VerificationType** — added `slug` to `$fillable` so model-level creation satisfies the NOT NULL column.
 
 ### New test suites
-`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (4), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3).
+`NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), `CreditServiceTest` Feature (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (6), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2).
 
 ---
 

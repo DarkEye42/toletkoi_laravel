@@ -16,22 +16,26 @@
 | `SEC-005` | **HIGH** | Monetization / Payments | **Fixed (2026-12-08)** | `purchase()`/`subscribe()` no longer grant credits/subscriptions without a gateway; they return a "temporarily unavailable" error. |
 | `SEC-006` | **MEDIUM** | PII / Data Protection | **Fixed (2026-12-08)** | `user_profiles.nid_number` encrypted via `Crypt` with legacy-plaintext fallback. Regression: `UserProfileEncryptionTest`. |
 | `SEC-007` | **MEDIUM** | Production Dependencies / Config | **Fixed (2026-12-08)** | Debugbar moved to `require-dev`; `trustProxies` is env-driven (`TRUSTED_PROXIES`) and tests pin it empty. Regression: `TrustedProxiesTest`. |
-| `SEC-008` | **MEDIUM** | Authorization Consistency | **Open** | `ListingManageController` duplicates inline ownership checks instead of `ListingPolicy`; `user_roles` vs `model_has_roles` sync now handled in `RoleSwitchController`/admin flows but not unified. |
-| `SEC-009` | **LOW** | Password Reset Validation | **Open** | `ResetPasswordController` uses `min:8` rather than `Password::defaults()`. |
+| `SEC-008` | **MEDIUM** | Authorization Consistency | **Fixed (2026-12-08)** | `ListingManageController` now authorizes through `ListingPolicy` (`view`/`update`/`delete`/`manageImages`); `AdminUserController` and `RoleSwitchController` keep `user_roles` and spatie `model_has_roles` in sync. |
+| `SEC-009` | **LOW** | Password Reset Validation | **Fixed (2026-12-08)** | Password policy centralized via `Password::defaults()` in `AppServiceProvider`; used by reset, registration and profile validation. Regression: `PasswordPolicyTest`. |
 
 ---
 
 ## Remediation Verification (2026-12-08)
-- `php artisan test` — **156 passed / 416 assertions**.
+- `php artisan test` — **163 passed / 435 assertions**.
 - `ApiSearchPrivacyTest` asserts the public search payload omits `contact_name`, `contact_phone`, `contact_email`.
 - `EmailVerificationTest` covers the full verify/resend/signed-link flow.
 - `UserProfileEncryptionTest` asserts the raw column differs from plaintext and decrypts with `Crypt::decryptString`.
 - `TrustedProxiesTest` asserts a spoofed `X-Forwarded-For` does not change the client IP when `TRUSTED_PROXIES` is unset.
+- `PasswordPolicyTest` asserts the reset flow honours `Password::defaults()` (rejects below, accepts compliant).
+- `NotificationDeliveryTest` asserts registration, listing approval and verification review write database notifications.
+- `RoleSwitchTest` asserts the profile page shows the account-mode switch for consumers and hides it for privileged roles.
 - `composer validate` — valid; `barryvdh/laravel-debugbar` now under `packages-dev` in `composer.lock`.
 
 ---
 
 ## Detailed Controls Verification
+> Original audit snapshot — the status table and remediation verification above are authoritative for current state.
 
 ### 1. Authentication & Session Security
 - `LoginController` calls `$request->session()->regenerate()` on login and `$request->session()->invalidate(); $request->session()->regenerateToken();` on logout.

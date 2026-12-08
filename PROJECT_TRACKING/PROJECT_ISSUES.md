@@ -180,12 +180,12 @@
 ### ISSUE-004: No Email/Notification System
 - **Severity:** Medium
 - **Priority:** Medium
-- **Status:** Open
+- **Status:** Resolved
 - **Discovered:** 2026-09-15
 - **Description:** No email templates, event listeners, or notification classes exist. Password reset emails cannot be sent.
 - **Affected:** Password reset, contact unlock notifications, subscription confirmations
-- **Resolution:** Create notification classes, email templates, configure mail driver
-- **Resolution Date:** N/A
+- **Resolution:** 10 notification classes now exist with mail + database channels for all event notifications (welcome, listing approved/rejected/expired/reminder/submitted, contact unlocked, verification reviewed). Password reset mail uses Laravel's built-in notification. `NotificationDeliveryTest` covers database delivery. The contact-form admin notice remains mail-only because it targets an anonymous on-demand notifiable.
+- **Resolution Date:** 2026-12-08
 
 ### ISSUE-005: No Form Request Validation
 - **Severity:** Medium

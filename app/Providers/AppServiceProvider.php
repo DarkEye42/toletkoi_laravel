@@ -13,6 +13,7 @@ use App\Services\SearchService;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Password::defaults(fn () => Password::min(8));
+
         // When served behind a dev tunnel / reverse proxy (devtunnels.ms,
         // ngrok, Cloudflare, ...), the browser loads the page over https on
         // the public host while the app itself runs on http://localhost:8000.

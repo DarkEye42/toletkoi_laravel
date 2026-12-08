@@ -10,14 +10,19 @@
 - **Image limits:** `ListingRequest`, `ImageService` (`maxFileKilobytes()`/`maxFileBytes()`) and `ListingManageController::addImages` now read `max_images_per_listing` and `max_image_size_kb`; `SiteSettingSeeder` adds `max_image_size_kb` (5120).
 - **Proxy trust (SEC-007):** `trustProxies(at: '*')` replaced with env-driven `TRUSTED_PROXIES` (comma-separated IPs or `*`); tests pin it empty via `phpunit.xml`; `.env.example` documents it.
 - **Debugbar (SEC-007):** moved `barryvdh/laravel-debugbar` to `require-dev` and refreshed `composer.lock`.
+- **Notifications (ISSUE-004):** `WelcomeNotification` and `VerificationReviewedNotification` now use `['database', 'mail']` and implement `toArray()` (`title`/`message`/`action_url`); the dashboard notification center receives all event notifications.
+- **Password policy (SEC-009):** `Password::defaults()` configured in `AppServiceProvider`; `ResetPasswordController`, `RegisterRequest` and `ProfileRequest` validate against it. `PasswordPolicyTest` proves a custom default (min 12) is honoured by the reset flow.
+- **VerificationType:** added `slug` to `$fillable` (NOT NULL unique column) so model-level creation works.
+- **Role switching (SEC-008):** `ListingManageController` authorizes via `ListingPolicy`; profile page account-mode switcher verified by `RoleSwitchTest` (consumers see it, privileged roles do not).
 
 #### Added
-- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (4), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3).
+- Tests: `NotificationCenterTest` (4), `EmailVerificationTest` (5), `ListingApprovalSettingTest` (3), `SearchQueryEfficiencyTest` (3), Feature `CreditServiceTest` (3), `ImageLimitsTest` (4), `ListingAddressTest` (1), `TrustedProxiesTest` (1), `RoleSwitchTest` (6), `AdminSettingsTest` (4), `ApiSearchPrivacyTest` (1), `UserProfileEncryptionTest` (3), `NotificationDeliveryTest` (3), `PasswordPolicyTest` (2).
 
 #### Verified
-- `php artisan test` — **156 passed / 416 assertions**.
+- `php artisan test` — **163 passed / 435 assertions**.
 - `npm run build` — `app-D8rG8igJ.css` (106.39 kB) + `app-DKL-jiOM.js` (54.46 kB).
 - `composer validate` — valid.
+- Browser QA (headless Chromium): dashboard, notifications, listing edit (photo manager) and admin settings render; non-admin `/admin/settings` 403; only console error is that intentional 403.
 
 ## 2026-11-16
 ### Airbnb-inspired design token migration (Phase 1 UI pass)

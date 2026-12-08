@@ -11,6 +11,7 @@ class VerificationType extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'name_bn',
         'description',
         'required_documents',
