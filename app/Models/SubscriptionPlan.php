@@ -13,11 +13,13 @@ class SubscriptionPlan extends Model
         'name',
         'name_bn',
         'slug',
+        'audience',
         'description',
         'price_monthly',
         'price_yearly',
         'max_listings',
         'max_images_per_listing',
+        'contact_unlocks_per_month',
         'is_featured_included',
         'is_promoted_included',
         'is_analytics_included',
@@ -33,6 +35,7 @@ class SubscriptionPlan extends Model
         'price_yearly' => 'decimal:2',
         'max_listings' => 'integer',
         'max_images_per_listing' => 'integer',
+        'contact_unlocks_per_month' => 'integer',
         'is_featured_included' => 'boolean',
         'is_promoted_included' => 'boolean',
         'is_analytics_included' => 'boolean',
@@ -58,6 +61,11 @@ class SubscriptionPlan extends Model
     public function scopeOrdered($query)
     {
         return $query->orderBy('sort_order')->orderBy('price_monthly');
+    }
+
+    public function scopeAudience($query, string $audience)
+    {
+        return $query->where('audience', $audience);
     }
 
     public function scopeDefault($query)

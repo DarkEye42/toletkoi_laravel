@@ -9,6 +9,28 @@ class PaymentTransaction extends Model
 {
     use HasFactory;
 
+    public const CREATED = 'CREATED';
+
+    public const PENDING = 'PENDING';
+
+    public const PROCESSING = 'PROCESSING';
+
+    public const SUCCESS = 'SUCCESS';
+
+    public const FAILED = 'FAILED';
+
+    public const CANCELLED = 'CANCELLED';
+
+    public const REFUNDED = 'REFUNDED';
+
+    public const PARTIALLY_REFUNDED = 'PARTIALLY_REFUNDED';
+
+    public const TYPE_CREDIT = 'credit_purchase';
+
+    public const TYPE_SUBSCRIPTION = 'subscription';
+
+    public const TYPE_PROMOTION = 'promotion';
+
     protected $fillable = [
         'order_id',
         'user_id',
@@ -21,11 +43,25 @@ class PaymentTransaction extends Model
         'gateway_response',
         'ip_address',
         'description',
+        'payable_type',
+        'payable_id',
+        'payment_method',
+        'gateway_fee',
+        'net_amount',
+        'refunded_amount',
+        'paid_at',
+        'metadata',
+        'failure_reason',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'gateway_response' => 'array',
+        'gateway_fee' => 'decimal:2',
+        'net_amount' => 'decimal:2',
+        'refunded_amount' => 'decimal:2',
+        'paid_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     // Relationships
@@ -34,31 +70,46 @@ class PaymentTransaction extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function payable()
+    {
+        return $this->morphTo();
+    }
+
+    public function revenueEntry()
+    {
+        return $this->hasOne(RevenueEntry::class);
+    }
+
+    public function promotion()
+    {
+        return $this->hasOne(ListingPromotion::class);
+    }
+
     // Scopes
     public function scopeCompleted($query)
     {
-        return $query->where('status', 'completed');
+        return $query->whereIn('status', [self::SUCCESS, 'completed']);
     }
 
     public function scopePending($query)
     {
-        return $query->where('status', 'pending');
+        return $query->whereIn('status', [self::PENDING, 'pending']);
     }
 
     public function scopeFailed($query)
     {
-        return $query->where('status', 'failed');
+        return $query->whereIn('status', [self::FAILED, 'failed']);
     }
 
     // Helpers
     public function isCompleted()
     {
-        return $this->status === 'completed';
+        return in_array($this->status, [self::SUCCESS, 'completed'], true);
     }
 
     public function isPending()
     {
-        return $this->status === 'pending';
+        return in_array($this->status, [self::PENDING, 'pending'], true);
     }
 
     public function generateOrderId()
