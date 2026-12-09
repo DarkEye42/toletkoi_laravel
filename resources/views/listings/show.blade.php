@@ -26,6 +26,32 @@
      x-data="{
          activeImage: 0,
          showContact: false,
+         favorited: @js($isFavorited),
+         favoriteBusy: false,
+         favoriteToast: '',
+         toggleFavorite() {
+             if (this.favoriteBusy) return;
+             this.favoriteBusy = true;
+             fetch('/api/favorites/{{ $listing->id }}', {
+                 method: 'POST',
+                 headers: {
+                     'Content-Type': 'application/json',
+                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content,
+                     'X-Requested-With': 'XMLHttpRequest',
+                     'Accept': 'application/json',
+                 },
+             })
+             .then(response => response.json())
+             .then(data => {
+                 if (typeof data.favorited === 'boolean') {
+                     this.favorited = data.favorited;
+                     this.favoriteToast = data.message || '';
+                     setTimeout(() => this.favoriteToast = '', 3000);
+                 }
+             })
+             .catch(() => {})
+             .finally(() => this.favoriteBusy = false);
+         },
          unlockContact() {
              fetch(`/api/listings/{{ $listing->id }}/unlock-contact`, {
                  method: 'POST',
@@ -363,12 +389,13 @@
                 {{-- Quick Actions --}}
                 <div class="mt-4 space-y-2">
                     @auth
-                        <form action="{{ route('dashboard.favorites.toggle', $listing) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
-                                <i class="material-icons text-[16px]">favorite_border</i> Save to Favorites
-                            </button>
-                        </form>
+                        <button type="button" @click="toggleFavorite()"
+                            id="favorite-btn"
+                            class="w-full border transition-all px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+                            :class="favorited ? 'border-primary/30 bg-primary/5 text-primary' : 'border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600'">
+                            <i class="material-icons text-[16px]" x-text="favorited ? 'favorite' : 'favorite_border'" :class="favorited ? 'text-primary' : ''">{{ $isFavorited ? 'favorite' : 'favorite_border' }}</i>
+                            <span x-text="favorited ? 'Saved to Favorites' : 'Save to Favorites'">{{ $isFavorited ? 'Saved to Favorites' : 'Save to Favorites' }}</span>
+                        </button>
                     @endauth
                     <button
                         @click="shareListing()"
@@ -376,6 +403,13 @@
                     >
                         <i class="material-icons text-[16px]">share</i> Share Listing
                     </button>
+
+                    {{-- Favorite inline toast (below the buttons, inside the card) --}}
+                    <div x-show="favoriteToast" x-transition x-cloak
+                         class="rounded-lg bg-green-50 p-3 text-xs font-medium text-green-700 ring-1 ring-green-200 flex items-center gap-2">
+                        <i class="material-icons text-[14px] text-green-500">check_circle</i>
+                        <span x-text="favoriteToast"></span>
+                    </div>
                 </div>
 
                 {{-- Trust Info --}}

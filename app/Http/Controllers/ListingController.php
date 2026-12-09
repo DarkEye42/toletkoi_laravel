@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\InsufficientCreditException;
 use App\Models\ContactUnlock;
 use App\Models\District;
+use App\Models\Favorite;
 use App\Models\Listing;
 use App\Models\ListingView;
 use App\Notifications\ContactUnlockedNotification;
@@ -84,11 +85,20 @@ class ListingController extends Controller
                 ->exists();
         }
 
+        // Current favorite state so the "Save to Favorites" button renders
+        // its actual saved/unsaved state instead of a static label.
+        $isFavorited = false;
+        if (Auth::check()) {
+            $isFavorited = Favorite::where('user_id', Auth::id())
+                ->where('listing_id', $listing->id)
+                ->exists();
+        }
+
         $relatedListings = $this->searchService->getRelated($listing);
         $unlockCost = $this->creditService->getUnlockCost();
         $walletBalance = Auth::check() ? $this->creditService->getBalance(Auth::user()) : null;
 
-        return view('listings.show', compact('listing', 'contactUnlocked', 'relatedListings', 'unlockCost', 'walletBalance'));
+        return view('listings.show', compact('listing', 'contactUnlocked', 'isFavorited', 'relatedListings', 'unlockCost', 'walletBalance'));
     }
 
     /**
