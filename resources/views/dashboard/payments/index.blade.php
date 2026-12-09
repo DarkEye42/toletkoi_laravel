@@ -28,13 +28,17 @@
                 <tbody>
                     @forelse($transactions as $transaction)
                         <tr>
-                            <td class="font-semibold text-dark text-sm">{{ $transaction->order_id }}</td>
+                            <td class="font-semibold text-dark text-sm">
+                                <a href="{{ route('dashboard.payments.show', $transaction) }}" class="hover:text-primary">
+                                    {{ $transaction->order_id }}
+                                </a>
+                            </td>
                             <td class="text-muted">{{ ucfirst(str_replace('_', ' ', $transaction->type)) }}</td>
                             <td class="text-muted">{{ ucfirst(str_replace('_', ' ', $transaction->gateway)) }}</td>
                             <td class="font-bold text-dark">৳{{ number_format($transaction->amount) }}</td>
                             <td>
-                                <span class="badge {{ $transaction->status === 'completed' ? 'badge-success' : ($transaction->status === 'failed' ? 'badge-danger' : 'badge-warning') }}">
-                                    {{ ucfirst($transaction->status) }}
+                                <span class="badge {{ $transaction->statusBadgeClass() }}">
+                                    {{ $transaction->statusLabel() }}
                                 </span>
                             </td>
                             <td class="text-muted">{{ $transaction->created_at->format('M j, Y') }}</td>

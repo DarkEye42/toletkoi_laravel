@@ -15,6 +15,7 @@ class PaymentHistoryController extends Controller
     public function index()
     {
         $transactions = PaymentTransaction::where('user_id', Auth::id())
+            ->with('payable')
             ->latest()
             ->paginate(20);
 

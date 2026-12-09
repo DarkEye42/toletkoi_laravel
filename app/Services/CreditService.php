@@ -158,7 +158,7 @@ class CreditService
     /**
      * Add credits to a user's wallet (e.g., after purchase).
      */
-    public function addCredits(User $user, int $amount, string $description, $referenceType = null, $referenceId = null): CreditTransaction
+    public function addCredits(User $user, int $amount, string $description, $referenceType = null, $referenceId = null, string $type = 'earn'): CreditTransaction
     {
         if ($amount <= 0) {
             throw new \InvalidArgumentException('Credit amount must be positive.');
@@ -166,7 +166,7 @@ class CreditService
 
         $this->getWallet($user);
 
-        return DB::transaction(function () use ($amount, $user, $description, $referenceType, $referenceId) {
+        return DB::transaction(function () use ($amount, $user, $description, $referenceType, $referenceId, $type) {
             $wallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
             $wallet->increment('balance', $amount);
             $wallet->increment('total_earned', $amount);
@@ -174,7 +174,7 @@ class CreditService
             return CreditTransaction::create([
                 'wallet_id' => $wallet->id,
                 'user_id' => $user->id,
-                'type' => 'earn',
+                'type' => $type,
                 'amount' => $amount,
                 'balance_after' => $wallet->fresh()->balance,
                 'description' => $description,

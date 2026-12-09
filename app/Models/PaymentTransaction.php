@@ -112,6 +112,31 @@ class PaymentTransaction extends Model
         return in_array($this->status, [self::PENDING, 'pending'], true);
     }
 
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::SUCCESS, 'completed' => 'Success',
+            self::CREATED, self::PENDING, 'pending' => 'Pending',
+            self::PROCESSING => 'Processing',
+            self::FAILED, 'failed' => 'Failed',
+            self::CANCELLED => 'Cancelled',
+            self::REFUNDED => 'Refunded',
+            self::PARTIALLY_REFUNDED => 'Partially Refunded',
+            default => ucfirst(strtolower((string) $this->status)),
+        };
+    }
+
+    public function statusBadgeClass(): string
+    {
+        return match ($this->status) {
+            self::SUCCESS, 'completed' => 'badge-success',
+            self::CREATED, self::PENDING, self::PROCESSING, 'pending' => 'badge-warning',
+            self::FAILED, self::CANCELLED, 'failed' => 'badge-danger',
+            self::REFUNDED, self::PARTIALLY_REFUNDED => 'badge-info',
+            default => 'badge-secondary',
+        };
+    }
+
     public function generateOrderId()
     {
         return 'TLK-'.strtoupper(uniqid());

@@ -57,7 +57,7 @@ class DashboardPagesTest extends TestCase
             'gateway' => 'bkash',
             'amount' => 500,
             'currency' => 'BDT',
-            'status' => 'completed',
+            'status' => PaymentTransaction::SUCCESS,
             'description' => 'Credit purchase',
         ]);
     }

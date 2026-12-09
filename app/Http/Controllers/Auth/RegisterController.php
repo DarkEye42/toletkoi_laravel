@@ -10,6 +10,7 @@ use App\Models\UserPreference;
 use App\Models\UserProfile;
 use App\Models\UserRole;
 use App\Notifications\WelcomeNotification;
+use App\Services\CreditService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -54,8 +55,17 @@ class RegisterController extends Controller
 
             CreditWallet::create([
                 'user_id' => $user->id,
-                'balance' => 50, // Welcome bonus
+                'balance' => 0,
             ]);
+
+            app(CreditService::class)->addCredits(
+                $user,
+                50,
+                'Registration bonus',
+                'user',
+                $user->id,
+                'bonus'
+            );
 
             // Roles are seeded with a slug; matching on the display name
             // ('landlord' vs 'Landlord') previously created a duplicate role
