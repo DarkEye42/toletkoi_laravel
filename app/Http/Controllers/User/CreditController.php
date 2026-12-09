@@ -2,25 +2,39 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Http\Controllers\Concerns\HandlesPaymentInitiation;
 use App\Http\Controllers\Controller;
 use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
-use App\Models\CreditWallet;
+use App\Payments\GatewayManager;
+use App\Services\CreditService;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CreditController extends Controller
 {
-    public function index()
+    use HandlesPaymentInitiation;
+
+    public function index(CreditService $credits, GatewayManager $gateways)
     {
-        $wallet = CreditWallet::where('user_id', Auth::id())->firstOrCreate(['user_id' => Auth::id()]);
-        $packages = CreditPackage::where('is_active', true)->orderBy('price', 'asc')->get();
+        $wallet = $credits->getWallet(Auth::user());
+        $packages = CreditPackage::active()->ordered()->get();
         $recentTransactions = CreditTransaction::where('user_id', Auth::id())
             ->latest()
             ->limit(10)
             ->get();
+        $availableGateways = $gateways->available();
+        $defaultGateway = $gateways->defaultKey();
 
-        return view('dashboard.credits', compact('wallet', 'packages', 'recentTransactions'));
+        return view('dashboard.credits', compact(
+            'wallet',
+            'packages',
+            'recentTransactions',
+            'availableGateways',
+            'defaultGateway',
+        ));
     }
 
     public function history()
@@ -32,15 +46,19 @@ class CreditController extends Controller
         return view('dashboard.credits-history', compact('transactions'));
     }
 
-    public function purchase(Request $request, CreditPackage $package)
+    public function checkout(Request $request, CreditPackage $package, PaymentService $payments, GatewayManager $gateways)
     {
-        if (! $package->is_active) {
-            return back()->withErrors(['error' => 'This package is no longer available.']);
-        }
+        $data = $request->validate([
+            'gateway' => ['required', 'string', Rule::in(array_keys($gateways->available()))],
+        ]);
 
-        // Online payment gateways (bKash/Nagad/SSLCommerz) are not yet active
-        // in Phase 1. Reject unverified credit top-ups instead of issuing
-        // credits without a verified gateway callback.
-        return back()->with('error', 'Online credit purchases are temporarily unavailable while payment gateway integration is being finalized. Please contact support to top up your wallet.');
+        ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutCreditPackage(
+            $request->user(),
+            $package,
+            $data['gateway'],
+            $request->ip(),
+        );
+
+        return $this->paymentInitiationResponse($payment, $initiation);
     }
 }

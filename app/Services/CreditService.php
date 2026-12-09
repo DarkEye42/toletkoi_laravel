@@ -7,6 +7,7 @@ use App\Models\ContactUnlock;
 use App\Models\CreditTransaction;
 use App\Models\CreditWallet;
 use App\Models\Listing;
+use App\Models\PaymentTransaction;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -175,6 +176,35 @@ class CreditService
                 'description' => $description,
                 'reference_type' => $referenceType,
                 'reference_id' => $referenceId,
+            ]);
+        });
+    }
+
+    /**
+     * Add purchased credits and record the purchase in the credit ledger.
+     */
+    public function addPurchasedCredits(User $user, int $amount, PaymentTransaction $payment, string $description): CreditTransaction
+    {
+        if ($amount <= 0) {
+            throw new \InvalidArgumentException('Credit amount must be positive.');
+        }
+
+        $this->getWallet($user);
+
+        return DB::transaction(function () use ($amount, $user, $payment, $description) {
+            $wallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+            $wallet->increment('balance', $amount);
+            $wallet->increment('total_purchased', $amount);
+
+            return CreditTransaction::create([
+                'wallet_id' => $wallet->id,
+                'user_id' => $user->id,
+                'type' => 'purchase',
+                'amount' => $amount,
+                'balance_after' => $wallet->fresh()->balance,
+                'description' => $description,
+                'reference_type' => PaymentTransaction::class,
+                'reference_id' => $payment->id,
             ]);
         });
     }

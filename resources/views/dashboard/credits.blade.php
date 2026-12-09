@@ -8,29 +8,49 @@
     <div class="rounded-xl bg-gradient-to-r from-primary to-secondary p-8 text-white">
         <p class="text-emerald-100">Available Balance</p>
         <p class="mt-2 text-4xl font-bold">{{ number_format($wallet->balance) }} credits</p>
-        <p class="mt-1 text-sm text-emerald-200">1 credit ≈ ৳1</p>
+        <p class="mt-1 text-sm text-emerald-200">Credits are added after your payment is confirmed.</p>
     </div>
+
+    @if(session('status'))
+        <div class="rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 text-sm text-blue-800">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+            {{ session('error') }}
+        </div>
+    @endif
 
     {{-- Purchase Credits --}}
     <div>
         <h3 class="text-lg font-semibold text-dark mb-4">Purchase Credits</h3>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach($packages as $package)
+            @forelse($packages as $package)
                 <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 hover:border-primary/30 transition">
                     <h4 class="font-semibold text-dark">{{ $package->name }}</h4>
-                    <p class="mt-2 text-2xl font-bold text-primary">{{ number_format($package->credits) }} credits</p>
+                    <p class="mt-2 text-2xl font-bold text-primary">{{ number_format($package->getTotalCredits()) }} credits</p>
                     @if($package->bonus_credits > 0)
-                        <p class="text-xs text-success">+{{ $package->bonus_credits }} bonus credits!</p>
+                        <p class="text-xs text-success">+{{ number_format($package->bonus_credits) }} bonus credits!</p>
                     @endif
                     <p class="mt-2 text-lg font-semibold text-dark">৳{{ number_format($package->price) }}</p>
-                    <form action="{{ route('dashboard.credits.purchase', $package) }}" method="POST" class="mt-4">
+                    <p class="mt-1 text-xs text-muted">{{ $package->description }}</p>
+                    <form action="{{ route('dashboard.credits.checkout', $package) }}" method="POST" class="mt-4 space-y-3">
                         @csrf
-                        <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary-dark transition">
+                        <select name="gateway" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" @disabled(empty($availableGateways))>
+                            @foreach($availableGateways as $key => $label)
+                                <option value="{{ $key }}" @selected($key === $defaultGateway)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary-dark transition" @disabled(empty($availableGateways))>
                             Buy Now
                         </button>
                     </form>
                 </div>
-            @endforeach
+            @empty
+                <p class="text-sm text-muted">No credit packages are available right now.</p>
+            @endforelse
         </div>
     </div>
 

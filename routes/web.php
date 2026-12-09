@@ -215,6 +215,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 
     // Payment History
     Route::get('/payments', [PaymentHistoryController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{paymentTransaction}', [PaymentHistoryController::class, 'show'])->name('payments.show');
 
     // Support
     Route::get('/support', [SupportController::class, 'index'])->name('support.index');
@@ -222,7 +223,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Credit Wallet
     Route::get('/credits', [CreditController::class, 'index'])->name('credits.index');
     Route::get('/credits/history', [CreditController::class, 'history'])->name('credits.history');
-    Route::post('/credits/purchase/{package}', [CreditController::class, 'purchase'])->name('credits.purchase');
+    Route::post('/credits/{package}/checkout', [CreditController::class, 'checkout'])->name('credits.checkout');
 
     // Subscription
     Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
