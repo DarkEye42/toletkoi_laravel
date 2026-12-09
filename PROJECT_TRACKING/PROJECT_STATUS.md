@@ -1,8 +1,31 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-08 (Phase 04 dashboard perspectives complete)
+**Last Updated:** 2026-12-10 (Phase 04 complete — role model, dashboards, dashboard pages)
 
-## Latest: Phase 04 Dashboard Perspectives (2026-12-08)
+## Latest: Phase 04 Complete (2026-12-10)
+
+### Verified
+- `php artisan test` — **236 passed / 713 assertions**.
+- Targeted Phase 04 run — **47 passed / 193 assertions**.
+- Browser QA (headless Chromium): inquiries, payments, search history and support pages render 200 with zero console errors and zero failed requests.
+
+### Role model (spec-compliant)
+- **Switchable:** Landlord, Renter, Tenant — all 6 transitions covered and server-enforced.
+- **Fixed:** Property Manager, Service Provider, Agent, Corporate/Organization, Staff, Admin, Super Admin, Premium Landlord — switch attempts return 403.
+- `RoleSeeder` creates all roles and updates flags on reseed; registration exposes only Landlord/Renter/Tenant/Agent and requires phone.
+
+### Dashboards
+- Host perspective for Landlord, Premium Landlord and Agent; seeker perspective otherwise.
+- Seeker favorites count published listings only; owned-listing seekers get a My Listings shortcut.
+- New dashboard pages: My Inquiries (host received unlocks / seeker unlocked contacts), Payment History, Search History, Support, and profile Preferences.
+- Profile role switcher is database-driven and hidden for fixed roles.
+
+### Deferred to later phases
+- Messages, gateway checkout/subscription billing (Phase 05).
+- AI/KoiFind, rental agreements, rent/maintenance/move-in (Phases 06–07).
+- Activity history UI (ActivityLog schema drift) remains open.
+
+## Previous: Phase 04 Dashboard Perspectives (2026-12-08)
 
 ### Verified
 - `php artisan test` — **206 passed / 588 assertions**.

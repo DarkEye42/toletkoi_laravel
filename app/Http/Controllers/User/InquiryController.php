@@ -17,13 +17,23 @@ class InquiryController extends Controller
     {
         $user = Auth::user();
         $role = $user->getPrimaryRole();
-        $isHost = in_array($role?->slug, ['landlord', 'premium_landlord', 'agent'], true);
+        $isHost = in_array($role?->slug, ['landlord', 'premium_landlord', 'agent'], true)
+            || Listing::where('user_id', $user->id)->exists();
 
         if ($isHost) {
             $listingIds = Listing::where('user_id', $user->id)->pluck('id');
 
             $unlocks = ContactUnlock::whereIn('lead_id', $listingIds)
-                ->with(['user', 'lead.primaryImage'])
+                ->with([
+                    'user',
+                    'lead.primaryImage',
+                    'lead.user',
+                    'lead.propertyType',
+                    'lead.propertySubtype',
+                    'lead.area',
+                    'lead.district',
+                    'lead.division',
+                ])
                 ->latest()
                 ->paginate(15);
 
@@ -33,7 +43,15 @@ class InquiryController extends Controller
                 ->paginate(15);
         } else {
             $unlocks = ContactUnlock::where('user_id', $user->id)
-                ->with(['lead.primaryImage'])
+                ->with([
+                    'lead.primaryImage',
+                    'lead.user',
+                    'lead.propertyType',
+                    'lead.propertySubtype',
+                    'lead.area',
+                    'lead.district',
+                    'lead.division',
+                ])
                 ->latest()
                 ->paginate(15);
 

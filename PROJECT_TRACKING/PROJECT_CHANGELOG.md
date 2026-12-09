@@ -1,3 +1,23 @@
+## 2026-12-10
+### Phase 04 Completion — Role Model, Registration & Dashboard Pages
+#### Fixed
+- **Role switch enforcement:** `RoleSwitchController` now allows only Landlord/Renter/Tenant (`SWITCHABLE_SLUGS`), accepts `target_role` (falls back to `role`), requires the source role to be switchable + active, validates the target role against the switchable allow-list, and returns 403 for fixed roles. Role changes run in a transaction that resets `user_roles` primary/active flags, updates/creates the target row, syncs Spatie roles and writes a `switch` entry to `role_change_logs`.
+- **Role seeder drift:** added Renter (switchable); Agent, Service Provider and Premium Landlord are now fixed (`is_switchable = false`); added Property Manager, Corporate/Organization and Staff fixed roles; seeding now uses `updateOrCreate` so existing rows receive flag corrections on reseed.
+- **Registration:** added the Renter option, made phone required, and limited public self-registration to Landlord/Renter/Tenant/Agent (Admin/Super Admin/Staff rejected server-side).
+- **Dashboard role mismatches:** Premium Landlord now receives the host perspective; seeker favorite counts are published-only and no longer include unpublished/soft-deleted rows; `recentListings` eager-loads images and property type; the credits tile no longer hardcodes ৳; seekers who own listings see a My Listings quick action.
+- **Inquiries:** hosts are identified by host role or listing ownership, and received contact unlocks are queried via `contact_unlocks.lead_id` (listing ids), with owner/geography relations eager-loaded.
+
+#### Added
+- Dashboard pages + routes: `/dashboard/inquiries` (host received inquiries / seeker unlocked contacts), `/dashboard/payments` (user payment history), `/dashboard/search-history` (published listings viewed by the user), `/dashboard/support` (FAQ/contact links).
+- `POST /api/v1/me/switch-role` (`auth`, `verified`, `throttle:10,1`) returning `{message, role:{slug,name}, perspective}` for JSON clients.
+- Profile role-switch buttons driven by the database (`is_switchable` + active + allow-list) instead of hardcoded buttons; preferences form (language, currency, theme, email/SMS/push notifications).
+- Dashboard sidebar links: My Inquiries, Search History, Payment History, Help; My Listings remains visible for hosts and listing owners.
+
+#### Verified
+- `php artisan test` — **236 passed / 713 assertions**.
+- `vendor\bin\pint` — style normalisation applied.
+- Browser QA: inquiries, payments, search history and support pages render with zero console errors and zero failed requests.
+
 ## 2026-12-08
 ### Phase 0 Security Hardening + Stabilization
 #### Fixed

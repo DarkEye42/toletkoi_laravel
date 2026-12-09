@@ -37,14 +37,21 @@
             {{-- Navigation --}}
             <nav class="overflow-y-auto py-4 h-[calc(100%-9rem)] customized-scrollbar">
                 @php
-                    $isOwner = auth()->user()?->hasRole('Landlord') || auth()->user()?->hasRole('Agent');
+                    $navUser = auth()->user();
+                    $isOwner = $navUser?->hasAnyRole(['Landlord', 'Agent', 'Premium Landlord'])
+                        || $navUser?->listings()->exists();
                     $navSections = [
                         [
                             'title' => 'My Account',
                             'items' => [
                                 ['route' => 'dashboard.index', 'label' => 'Dashboard', 'icon' => 'dashboard'],
                                 ['route' => 'dashboard.profile.edit', 'label' => 'Profile', 'icon' => 'person'],
+                                ['route' => 'dashboard.favorites.index', 'label' => 'Saved Properties', 'icon' => 'favorite'],
+                                ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'],
+                                ['route' => 'dashboard.inquiries.index', 'label' => 'My Inquiries', 'icon' => 'support_agent'],
+                                ['route' => 'dashboard.search-history.index', 'label' => 'Search History', 'icon' => 'history'],
                                 ['route' => 'dashboard.credits.index', 'label' => 'My Credits', 'icon' => 'payments'],
+                                ['route' => 'dashboard.payments.index', 'label' => 'Payment History', 'icon' => 'receipt_long'],
                                 ['route' => 'dashboard.subscription.index', 'label' => 'Subscription', 'icon' => 'subscriptions'],
                                 ['route' => 'dashboard.notifications.index', 'label' => 'Notifications', 'icon' => 'notifications'],
                             ],
@@ -52,18 +59,13 @@
                     ];
 
                     if ($isOwner) {
-                        $navSections[0]['items'][] = ['route' => 'dashboard.favorites.index', 'label' => 'Saved Properties', 'icon' => 'favorite'];
                         $navSections[0]['items'][] = ['route' => 'dashboard.listings.index', 'label' => 'My Listings', 'icon' => 'list_alt'];
-                        $navSections[0]['items'][] = ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'];
-                    } else {
-                        $navSections[0]['items'][] = ['route' => 'dashboard.favorites.index', 'label' => 'Saved Properties', 'icon' => 'favorite'];
-                        $navSections[0]['items'][] = ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'];
                     }
 
                     $navSections[] = [
                         'title' => 'Support',
                         'items' => [
-                            ['route' => '#', 'label' => 'Help', 'icon' => 'help'],
+                            ['route' => 'dashboard.support.index', 'label' => 'Help', 'icon' => 'help'],
                         ],
                     ];
                 @endphp

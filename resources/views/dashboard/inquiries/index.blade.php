@@ -4,76 +4,101 @@
 @section('header', 'My Inquiries')
 
 @section('content')
-    <div class="space-y-8">
-
-        {{-- Leads I sent (as seeker) or received (as host) --}}
-        <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
-            <div class="border-b border-gray-100 px-6 py-4">
-                <h3 class="text-sm font-semibold uppercase tracking-wider text-muted">
-                    {{ $isHost ? 'Leads Received' : 'My Leads' }}
-                </h3>
-            </div>
-
-            @if($leads->count())
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">
-                                {{ $isHost ? 'From' : 'Listing' }}</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Message</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Date</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        @foreach($leads as $lead)
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4 text-sm">
-                                    {{ $isHost ? ($lead->user->name ?? '—') : ($lead->listing->title ?? '—') }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-muted">{{ Str::limit($lead->message, 80) }}</td>
-                                <td class="px-6 py-4 text-sm text-muted">{{ $lead->created_at->format('M j, Y') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                <div class="px-6 py-4">{{ $leads->links() }}</div>
-            @else
-                <div class="px-6 py-12 text-center text-sm text-muted">
-                    {{ $isHost ? 'No leads received yet.' : 'You have not sent any inquiries yet.' }}
-                </div>
-            @endif
+<div class="space-y-6">
+    <div class="card">
+        <div class="card-body">
+            <h4 class="text-xl font-bold text-dark">{{ $isHost ? 'Inquiries Received' : 'Unlocked Contacts' }}</h4>
+            <p class="text-sm text-muted mt-1 mb-0">
+                {{ $isHost
+                    ? 'People who unlocked your contact details or sent you an inquiry.'
+                    : 'Properties whose contact details you have unlocked.' }}
+            </p>
         </div>
-
-        {{-- Contact unlocks --}}
-        <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
-            <div class="border-b border-gray-100 px-6 py-4">
-                <h3 class="text-sm font-semibold uppercase tracking-wider text-muted">Contact Unlocks</h3>
-            </div>
-
-            @if($unlocks->count())
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">User</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Listing</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Date</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        @foreach($unlocks as $unlock)
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4 text-sm">{{ $unlock->user->name ?? '—' }}</td>
-                                <td class="px-6 py-4 text-sm">{{ $unlock->lead?->listing?->title ?? '—' }}</td>
-                                <td class="px-6 py-4 text-sm text-muted">{{ $unlock->created_at->format('M j, Y') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                <div class="px-6 py-4">{{ $unlocks->links() }}</div>
-            @else
-                <div class="px-6 py-12 text-center text-sm text-muted">No contact unlocks yet.</div>
-            @endif
-        </div>
-
     </div>
+
+    <div class="card">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>{{ $isHost ? 'From' : 'Owner' }}</th>
+                        <th>Credits</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($unlocks as $unlock)
+                        @php $listing = $unlock->lead; @endphp
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    @if($listing?->primaryImage)
+                                        <img src="{{ Storage::disk('public')->url($listing->primaryImage->thumbnail_path ?: $listing->primaryImage->path) }}" alt="{{ $listing->title }}" class="h-10 w-10 rounded-lg object-cover">
+                                    @else
+                                        <div class="h-10 w-10 rounded-lg bg-primary/5 flex items-center justify-center">
+                                            <i class="material-icons text-primary/40 text-[18px]">apartment</i>
+                                        </div>
+                                    @endif
+                                    <div>
+                                        @if($listing)
+                                            <a href="{{ $listing->getUrl() }}" class="font-semibold text-dark text-sm hover:text-primary transition-colors">{{ Str::limit($listing->title, 36) }}</a>
+                                        @else
+                                            <span class="font-semibold text-dark text-sm">Listing removed</span>
+                                        @endif
+                                        <p class="text-[11px] text-muted mb-0">{{ $listing?->address }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted">
+                                {{ $isHost ? ($unlock->user?->name ?? 'Guest') : ($listing?->user?->name ?? '—') }}
+                            </td>
+                            <td class="font-bold text-dark">{{ number_format($unlock->credits_used) }}</td>
+                            <td class="text-muted">{{ $unlock->created_at->format('M j, Y') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-10">
+                                {{ $isHost ? 'No contact requests yet.' : 'You have not unlocked any contacts yet.' }}
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($unlocks->hasPages())
+            <div class="p-4">{{ $unlocks->links() }}</div>
+        @endif
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="text-base font-bold text-dark">{{ $isHost ? 'Inquiry Messages' : 'My Inquiry Messages' }}</h5>
+        </div>
+        <div class="divide-y divide-gray-100">
+            @forelse($leads as $lead)
+                <div class="px-4 py-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-dark mb-0">
+                            {{ $lead->listing?->title ?? 'Listing removed' }}
+                        </p>
+                        <span class="badge badge-info">{{ ucfirst($lead->status) }}</span>
+                    </div>
+                    <p class="text-xs text-muted mt-1 mb-0">
+                        {{ $isHost ? 'From ' . ($lead->user?->name ?? 'Guest') : 'To ' . ($lead->owner?->name ?? 'Owner') }}
+                        · {{ $lead->created_at->diffForHumans() }}
+                    </p>
+                    @if($lead->message)
+                        <p class="text-sm text-gray-700 mt-2 mb-0">{{ $lead->message }}</p>
+                    @endif
+                </div>
+            @empty
+                <div class="p-10 text-center text-muted text-sm">No inquiry messages yet.</div>
+            @endforelse
+        </div>
+        @if($leads->hasPages())
+            <div class="p-4">{{ $leads->links() }}</div>
+        @endif
+    </div>
+</div>
 @endsection

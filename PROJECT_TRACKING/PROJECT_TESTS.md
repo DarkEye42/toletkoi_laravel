@@ -1,3 +1,21 @@
+## 2026-12-10 (Phase 04 completion verification) — VERIFIED
+### Commands
+- `php artisan test --filter="RoleSwitchTest|AuthenticationTest|DashboardPerspectiveTest|DashboardPagesTest"` — **47 passed, 193 assertions**.
+- `php artisan test` — **236 passed, 713 assertions**.
+- `vendor\bin\pint` — completed (style normalisation applied).
+- Browser QA (headless Chromium): landlord `/dashboard/inquiries` (Inquiries Received), `/dashboard/payments`, `/dashboard/search-history` (5 viewed listings), `/dashboard/support` all render 200, zero console errors, zero failed requests.
+
+### Phase 04 coverage
+- `RoleSwitchTest` expanded to **20 tests**: all 6 Landlord/Renter/Tenant transitions, 403 denial for fixed roles (Admin, Property Manager, Service Provider, Agent, Premium Landlord, Staff), denial when targeting a fixed or inactive role, JSON `POST /api/v1/me/switch-role` context (`role.slug`/`role.name`/`perspective`), API 403, guest redirect, `RoleChangeLog` serialization, profile switcher visibility for switchable roles and absence for privileged/agent roles.
+- `AuthenticationTest` +6: Renter registration, phone required, Admin/Super Admin/Staff cannot self-register, register page offers Renter without privileged options.
+- `DashboardPerspectiveTest` expanded to **7**: premium landlord → host, published-only favorite counts, seeker listing owners get a My Listings shortcut.
+- `DashboardPagesTest` (7): payment-history isolation, host inquiries received from contact unlocks, seeker unlocked contacts, search-history isolation, support page, profile preferences show/update, dashboard nav links to the new pages.
+
+### Verified role model
+- Switchable: Landlord, Renter, Tenant (server-side enforced; fixed roles receive 403).
+- Fixed: Property Manager, Service Provider, Agent, Corporate/Organization, Staff, Admin, Super Admin, Premium Landlord.
+- `RoleSeeder` now creates Renter/Property Manager/Corporate/Staff and updates flags on reseed; registration accepts `landlord,renter,tenant,agent` only.
+
 ## 2026-12-08 (Phase 0 hardening + stabilization) — VERIFIED
 ### Commands
 - `php artisan test` — **206 passed, 588 assertions** (baseline 120/321).
