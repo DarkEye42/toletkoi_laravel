@@ -92,6 +92,12 @@ class Listing extends Model
     ];
 
     // Relationships
+
+    public function promotions()
+    {
+        return $this->hasMany(ListingPromotion::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

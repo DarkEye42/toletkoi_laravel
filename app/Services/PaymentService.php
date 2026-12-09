@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Exceptions\InvalidPaymentCallbackException;
 use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
+use App\Models\Listing;
+use App\Models\ListingPromotion;
 use App\Models\PaymentTransaction;
 use App\Models\RevenueEntry;
 use App\Models\Subscription;
@@ -96,6 +98,50 @@ class PaymentService
         ];
     }
 
+    public function checkoutPromotion(User $user, Listing $listing, string $type, int $days, string $gatewayKey, ?string $ip = null): array
+    {
+        $typeConfig = config("promotions.types.{$type}");
+
+        if (! is_array($typeConfig) || ! isset($typeConfig['durations'])) {
+            throw ValidationException::withMessages(['type' => 'Choose a valid promotion type.']);
+        }
+
+        if (! array_key_exists($days, $typeConfig['durations'])) {
+            throw ValidationException::withMessages(['days' => 'Invalid duration for this promotion type.']);
+        }
+
+        if ($listing->promotions()->active()->exists()) {
+            throw ValidationException::withMessages(['promotion' => 'This listing already has an active promotion.']);
+        }
+
+        $gateway = $this->availableGateway($gatewayKey);
+        $price = $typeConfig['durations'][$days];
+
+        $payment = PaymentTransaction::create([
+            'order_id' => (new PaymentTransaction)->generateOrderId(),
+            'user_id' => $user->id,
+            'type' => PaymentTransaction::TYPE_PROMOTION,
+            'gateway' => $gatewayKey,
+            'amount' => $price,
+            'currency' => config('payments.currency', 'BDT'),
+            'status' => PaymentTransaction::PENDING,
+            'description' => $listing->title.' '.$days.'-day '.$typeConfig['label'].' promotion',
+            'payable_type' => Listing::class,
+            'payable_id' => $listing->id,
+            'payment_method' => $gatewayKey,
+            'ip_address' => $ip,
+            'metadata' => [
+                'promotion_type' => $type,
+                'days' => $days,
+            ],
+        ]);
+
+        return [
+            'transaction' => $payment,
+            'initiation' => $gateway->initiate($payment),
+        ];
+    }
+
     public function handleCallback(string $gatewayKey, Request $request): PaymentTransaction
     {
         $gateway = $this->gateways->driver($gatewayKey);
@@ -178,6 +224,7 @@ class PaymentService
         match ($payment->type) {
             PaymentTransaction::TYPE_CREDIT => $this->fulfillCredit($payment),
             PaymentTransaction::TYPE_SUBSCRIPTION => $this->fulfillSubscription($payment),
+            PaymentTransaction::TYPE_PROMOTION => $this->fulfillPromotion($payment),
             default => throw new RuntimeException("Unsupported payment product [{$payment->type}]."),
         };
     }
@@ -267,6 +314,59 @@ class PaymentService
                 'payment_id' => $payment->id,
                 'gateway_transaction_id' => $payment->gateway_transaction_id,
                 'billing_cycle' => $billingCycle,
+            ],
+        ]);
+    }
+
+    protected function fulfillPromotion(PaymentTransaction $payment): void
+    {
+        if (ListingPromotion::where('payment_transaction_id', $payment->id)->exists()) {
+            return;
+        }
+
+        $listing = $payment->payable;
+
+        if (! $listing instanceof Listing) {
+            throw new RuntimeException('This promotion payment has no valid listing.');
+        }
+
+        $type = $payment->metadata['promotion_type'] ?? null;
+        $days = (int) ($payment->metadata['days'] ?? 0);
+        $typeConfig = config("promotions.types.{$type}");
+
+        if (! is_array($typeConfig) || $days <= 0) {
+            throw new RuntimeException('This promotion payment has invalid metadata.');
+        }
+
+        $endsAt = now()->addDays($days);
+        $update = [];
+
+        if (! empty($typeConfig['flag_boost'])) {
+            $update['is_promoted'] = true;
+            $update['promoted_until'] = $endsAt;
+        }
+
+        if (! empty($typeConfig['flag_featured'])) {
+            $update['is_featured'] = true;
+            $update['featured_until'] = $endsAt;
+        }
+
+        if ($update !== []) {
+            $listing->update($update);
+        }
+
+        ListingPromotion::create([
+            'listing_id' => $listing->id,
+            'user_id' => $payment->user_id,
+            'payment_transaction_id' => $payment->id,
+            'type' => $type,
+            'price' => $payment->amount,
+            'starts_at' => now(),
+            'ends_at' => $endsAt,
+            'status' => ListingPromotion::STATUS_ACTIVE,
+            'metadata' => [
+                'days' => $days,
+                'payment_order_id' => $payment->order_id,
             ],
         ]);
     }

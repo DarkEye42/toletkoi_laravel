@@ -31,6 +31,7 @@ use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\InquiryController;
 use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\ListingManageController;
+use App\Http\Controllers\User\ListingPromotionController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\PaymentHistoryController;
 use App\Http\Controllers\User\ProfileController;
@@ -188,6 +189,10 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::delete('/listings/{listing}', [ListingManageController::class, 'destroy'])->name('listings.destroy')->middleware('listing.owner');
     Route::post('/listings/{listing}/duplicate', [ListingManageController::class, 'duplicate'])->name('listings.duplicate')->middleware('listing.owner');
     Route::post('/listings/{listing}/reactivate', [ListingManageController::class, 'reactivate'])->name('listings.reactivate')->middleware('listing.owner');
+
+    // Listing promotions (owner-only)
+    Route::get('/listings/{listing}/promote', [ListingPromotionController::class, 'show'])->name('listings.promote');
+    Route::post('/listings/{listing}/promote', [ListingPromotionController::class, 'checkout'])->name('listings.promote.checkout');
 
     // Listing image management (owner-only)
     Route::middleware(['listing.owner', 'throttle:30,1'])->group(function () {

@@ -61,4 +61,33 @@ class ListingPromotion extends Model
     {
         return $this->status === self::STATUS_ACTIVE && $this->ends_at->isFuture();
     }
+
+    /**
+     * Expire ended promotions and clear listing flags whose dates have passed.
+     *
+     * @return array{promotions: int, listings: int}
+     */
+    public static function expireDue(): array
+    {
+        $now = now();
+
+        $promotions = static::where('status', self::STATUS_ACTIVE)
+            ->where('ends_at', '<=', $now)
+            ->update(['status' => self::STATUS_EXPIRED]);
+
+        $featuredListings = Listing::where('is_featured', true)
+            ->whereNotNull('featured_until')
+            ->where('featured_until', '<=', $now)
+            ->update(['is_featured' => false, 'featured_until' => null]);
+
+        $promotedListings = Listing::where('is_promoted', true)
+            ->whereNotNull('promoted_until')
+            ->where('promoted_until', '<=', $now)
+            ->update(['is_promoted' => false, 'promoted_until' => null]);
+
+        return [
+            'promotions' => $promotions,
+            'listings' => $featuredListings + $promotedListings,
+        ];
+    }
 }

@@ -69,6 +69,11 @@
                                 <a href="{{ route('dashboard.listings.edit', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-primary hover:bg-primary/10 transition" title="Edit">
                                     <i class="material-icons text-[18px]">edit</i>
                                 </a>
+                                @if($listing->status === 'active' && $listing->promotions->isEmpty())
+                                    <a href="{{ route('dashboard.listings.promote', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 transition" title="Promote">
+                                        <i class="material-icons text-[18px]">campaign</i>
+                                    </a>
+                                @endif
                                 @if($listing->canBeReactivated())
                                     <form action="{{ route('dashboard.listings.reactivate', $listing) }}" method="POST" class="inline">
                                         @csrf

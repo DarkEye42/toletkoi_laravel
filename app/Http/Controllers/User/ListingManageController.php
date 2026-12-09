@@ -27,7 +27,11 @@ class ListingManageController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Listing::where('user_id', Auth::id())->with(['images', 'stats']);
+        $query = Listing::where('user_id', Auth::id())->with([
+            'images',
+            'stats',
+            'promotions' => fn ($query) => $query->active(),
+        ]);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
