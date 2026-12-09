@@ -61,12 +61,12 @@ class Subscription extends Model
     // Helpers
     public function isActive()
     {
-        return $this->status === 'active' && $this->ends_at > now();
+        return $this->status === 'active' && ($this->ends_at === null || $this->ends_at > now());
     }
 
     public function isExpired()
     {
-        return $this->status === 'expired' || $this->ends_at <= now();
+        return $this->status === 'expired' || ($this->ends_at !== null && $this->ends_at <= now());
     }
 
     public function daysUntilExpiry()

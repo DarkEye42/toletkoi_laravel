@@ -7,6 +7,9 @@ use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
 use App\Models\PaymentTransaction;
 use App\Models\RevenueEntry;
+use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
+use App\Models\SubscriptionTransaction;
 use App\Models\User;
 use App\Payments\Contracts\PaymentGateway;
 use App\Payments\GatewayManager;
@@ -41,6 +44,50 @@ class PaymentService
             'payment_method' => $gatewayKey,
             'ip_address' => $ip,
             'metadata' => ['credits' => (int) $package->getTotalCredits()],
+        ]);
+
+        return [
+            'transaction' => $payment,
+            'initiation' => $gateway->initiate($payment),
+        ];
+    }
+
+    public function checkoutSubscription(User $user, SubscriptionPlan $plan, string $billingCycle, string $gatewayKey, ?string $ip = null): array
+    {
+        abort_unless($plan->is_active, 404);
+
+        if (! in_array($billingCycle, ['monthly', 'yearly'], true)) {
+            throw ValidationException::withMessages(['billing_cycle' => 'Choose a valid billing cycle.']);
+        }
+
+        $price = $billingCycle === 'yearly' ? $plan->price_yearly : $plan->price_monthly;
+
+        if ((float) $price <= 0.0) {
+            throw ValidationException::withMessages([
+                'billing_cycle' => 'This billing cycle is not available for the selected plan.',
+            ]);
+        }
+
+        $gateway = $this->availableGateway($gatewayKey);
+
+        $payment = PaymentTransaction::create([
+            'order_id' => (new PaymentTransaction)->generateOrderId(),
+            'user_id' => $user->id,
+            'type' => PaymentTransaction::TYPE_SUBSCRIPTION,
+            'gateway' => $gatewayKey,
+            'amount' => $price,
+            'currency' => config('payments.currency', 'BDT'),
+            'status' => PaymentTransaction::PENDING,
+            'description' => $plan->name.' '.$billingCycle.' subscription',
+            'payable_type' => SubscriptionPlan::class,
+            'payable_id' => $plan->id,
+            'payment_method' => $gatewayKey,
+            'ip_address' => $ip,
+            'metadata' => [
+                'plan_id' => $plan->id,
+                'billing_cycle' => $billingCycle,
+                'audience' => $plan->audience,
+            ],
         ]);
 
         return [
@@ -130,6 +177,7 @@ class PaymentService
     {
         match ($payment->type) {
             PaymentTransaction::TYPE_CREDIT => $this->fulfillCredit($payment),
+            PaymentTransaction::TYPE_SUBSCRIPTION => $this->fulfillSubscription($payment),
             default => throw new RuntimeException("Unsupported payment product [{$payment->type}]."),
         };
     }
@@ -155,6 +203,72 @@ class PaymentService
         }
 
         app(CreditService::class)->addPurchasedCredits($payment->user, $credits, $payment, $payment->description ?? 'Credit purchase');
+    }
+
+    protected function fulfillSubscription(PaymentTransaction $payment): void
+    {
+        if (SubscriptionTransaction::where('transaction_id', $payment->order_id)->exists()) {
+            return;
+        }
+
+        $plan = $payment->payable;
+
+        if (! $plan instanceof SubscriptionPlan) {
+            throw new RuntimeException('This subscription payment has no valid plan.');
+        }
+
+        $billingCycle = $payment->metadata['billing_cycle'] ?? 'monthly';
+
+        if (! in_array($billingCycle, ['monthly', 'yearly'], true)) {
+            throw new RuntimeException('This subscription payment has an invalid billing cycle.');
+        }
+
+        $previous = Subscription::where('user_id', $payment->user_id)
+            ->where('status', 'active')
+            ->lockForUpdate()
+            ->first();
+
+        if ($previous) {
+            $previous->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'ends_at' => now(),
+            ]);
+        }
+
+        $startsAt = now();
+        $endsAt = $billingCycle === 'yearly'
+            ? $startsAt->copy()->addYear()
+            : $startsAt->copy()->addMonth();
+
+        $subscription = Subscription::create([
+            'user_id' => $payment->user_id,
+            'subscription_plan_id' => $plan->id,
+            'status' => 'active',
+            'billing_cycle' => $billingCycle,
+            'amount' => $payment->amount,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'next_billing_at' => $endsAt,
+            'payment_method' => $payment->gateway,
+            'external_subscription_id' => $payment->order_id,
+        ]);
+
+        SubscriptionTransaction::create([
+            'subscription_id' => $subscription->id,
+            'user_id' => $payment->user_id,
+            'type' => $previous ? 'renewal' : 'subscription',
+            'amount' => $payment->amount,
+            'currency' => $payment->currency,
+            'status' => 'completed',
+            'payment_method' => $payment->gateway,
+            'transaction_id' => $payment->order_id,
+            'metadata' => [
+                'payment_id' => $payment->id,
+                'gateway_transaction_id' => $payment->gateway_transaction_id,
+                'billing_cycle' => $billingCycle,
+            ],
+        ]);
     }
 
     protected function recordRevenue(PaymentTransaction $payment): void

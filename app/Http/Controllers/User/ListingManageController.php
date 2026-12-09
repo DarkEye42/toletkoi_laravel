@@ -45,8 +45,9 @@ class ListingManageController extends Controller
     {
         $propertyTypes = PropertyType::with('subtypes')->orderBy('name')->get();
         $divisions = Division::orderBy('name')->get();
+        $maxImages = $this->listingService->maxImagesFor(Auth::user());
 
-        return view('dashboard.listings.create', compact('propertyTypes', 'divisions'));
+        return view('dashboard.listings.create', compact('propertyTypes', 'divisions', 'maxImages'));
     }
 
     /**
@@ -200,7 +201,7 @@ class ListingManageController extends Controller
         $this->authorize('manageImages', $listing);
 
         $request->validate([
-            'images' => ['required', 'array', 'max:'.$this->listingService->maxImages()],
+            'images' => ['required', 'array', 'max:'.$this->listingService->maxImagesFor($request->user())],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:'.app(ImageService::class)->maxFileKilobytes()],
         ]);
 

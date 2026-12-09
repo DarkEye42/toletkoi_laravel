@@ -183,7 +183,7 @@
 
     {{-- Images --}}
     <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 space-y-6">
-        <h3 class="text-lg font-semibold text-dark">Photos (Max 6)</h3>
+        <h3 class="text-lg font-semibold text-dark">Photos (Max {{ $maxImages }})</h3>
         <p class="text-sm text-muted">JPEG, PNG, GIF or WebP, up to 5MB each. The first image becomes the primary photo.</p>
         <input type="file" name="images[]" multiple accept="image/*"
                class="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-emerald-100">

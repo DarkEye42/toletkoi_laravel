@@ -19,6 +19,7 @@ class ListingService
     public function __construct(
         protected ImageService $imageService,
         protected ListingLifecycleService $lifecycleService,
+        protected PlanEntitlementService $plans,
     ) {}
 
     /**
@@ -27,6 +28,11 @@ class ListingService
     public function maxImages(): int
     {
         return max(1, (int) setting('max_images_per_listing', 6));
+    }
+
+    public function maxImagesFor(User $user): int
+    {
+        return $this->plans->maxImagesFor($user);
     }
 
     /**
@@ -44,6 +50,8 @@ class ListingService
      */
     public function createListing(User $user, array $data): Listing
     {
+        $this->plans->assertCanCreateListing($user);
+
         $approvalRequired = $this->lifecycleService->approvalRequired();
 
         $listing = DB::transaction(function () use ($user, $data, $approvalRequired) {
@@ -222,6 +230,8 @@ class ListingService
      */
     public function duplicateListing(Listing $original, User $user): Listing
     {
+        $this->plans->assertCanCreateListing($user);
+
         $data = $original->toArray();
         unset(
             $data['id'], $data['created_at'], $data['updated_at'], $data['deleted_at'],
@@ -345,7 +355,7 @@ class ListingService
     protected function uploadImages(Listing $listing, array $images): void
     {
         $existingCount = $listing->images()->count();
-        $maxImages = $this->maxImages();
+        $maxImages = $this->maxImagesFor($listing->user);
 
         if ($existingCount + count($images) > $maxImages) {
             $remaining = max(0, $maxImages - $existingCount);

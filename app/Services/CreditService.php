@@ -28,11 +28,15 @@ class CreditService
     {
         $subscription = $user->activeSubscription;
 
-        if (! $subscription || ! $subscription->plan) {
+        if (! $subscription || ! $subscription->isActive() || ! $subscription->plan) {
             return false;
         }
 
-        $limit = (int) ($subscription->plan->features['contact_unlocks_per_month'] ?? 0);
+        $limit = (int) $subscription->plan->contact_unlocks_per_month;
+
+        if ($limit <= 0) {
+            $limit = (int) ($subscription->plan->features['contact_unlocks_per_month'] ?? 0);
+        }
 
         if ($limit <= 0) {
             return false;
