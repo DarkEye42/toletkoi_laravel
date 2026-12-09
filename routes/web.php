@@ -23,6 +23,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
@@ -294,6 +295,16 @@ Route::middleware('throttle:120,1')->group(function () {
 */
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Payment gateway callbacks
+|--------------------------------------------------------------------------
+| Public endpoints; each gateway driver verifies its own signature/payload.
+*/
+
+Route::get('/payments/callback/{gateway}', PaymentCallbackController::class)->name('payments.callback');
+Route::post('/payments/callback/{gateway}', PaymentCallbackController::class)->name('payments.callback.post');
 /*
 |--------------------------------------------------------------------------
 | Admin Dashboard Routes (Phase 03)

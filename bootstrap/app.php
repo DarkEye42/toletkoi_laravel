@@ -46,6 +46,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'listing.owner' => EnsureListingOwner::class,
         ]);
 
+        // Gateway callbacks are verified by their drivers, not by a CSRF token.
+        $middleware->validateCsrfTokens(except: ['payments/callback/*']);
+
         // Redirect guests to login for web pages; API routes get JSON 401.
         $middleware->redirectGuestsTo(fn ($request) => $request->expectsJson() || $request->is('api/*') ? null : '/login');
     })

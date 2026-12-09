@@ -11,7 +11,11 @@ use App\Models\PaymentTransaction;
 use App\Models\PropertyType;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Payments\GatewayManager;
+use App\Payments\Gateways\FakeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class PaymentGatewayTest extends TestCase
@@ -107,5 +111,70 @@ class PaymentGatewayTest extends TestCase
         SubscriptionPlan::create(['name' => 'Owner Pro', 'slug' => 'owner-pro', 'audience' => 'owner', 'price_monthly' => 199, 'price_yearly' => 1999]);
 
         $this->assertSame(['owner-pro'], SubscriptionPlan::audience('owner')->pluck('slug')->all());
+    }
+
+    public function test_fake_gateway_is_available_in_testing_and_manual_is_available(): void
+    {
+        $manager = app(GatewayManager::class);
+
+        $this->assertTrue($manager->driver('fake')->isAvailable());
+        $this->assertTrue($manager->driver('manual')->isAvailable());
+        $this->assertContains('fake', array_keys($manager->available()));
+        $this->assertContains('manual', array_keys($manager->available()));
+    }
+
+    public function test_sslcommerz_is_unavailable_without_credentials(): void
+    {
+        config()->set('payments.gateways.sslcommerz.enabled', false);
+
+        $this->assertFalse(app(GatewayManager::class)->driver('sslcommerz')->isAvailable());
+    }
+
+    public function test_fake_gateway_verifies_signed_callback(): void
+    {
+        $payment = $this->makePendingPayment();
+        $url = URL::temporarySignedRoute('payments.callback', now()->addMinutes(10), [
+            'gateway' => 'fake',
+            'order_id' => $payment->order_id,
+        ]);
+
+        $result = app(FakeGateway::class)->verifyCallback(Request::create($url));
+
+        $this->assertSame($payment->order_id, $result->orderId);
+        $this->assertSame(PaymentTransaction::SUCCESS, $result->status);
+    }
+
+    public function test_fake_callback_requires_a_valid_signature(): void
+    {
+        $payment = $this->makePendingPayment();
+        $url = URL::temporarySignedRoute('payments.callback', now()->addMinutes(10), [
+            'gateway' => 'fake',
+            'order_id' => $payment->order_id,
+        ]);
+
+        $this->get($url.'&tampered=1')->assertStatus(400);
+
+        $this->assertSame(PaymentTransaction::PENDING, $payment->fresh()->status);
+    }
+
+    public function test_unknown_gateway_returns_not_found(): void
+    {
+        $this->get('/payments/callback/nope')->assertNotFound();
+    }
+
+    protected function makePendingPayment(): PaymentTransaction
+    {
+        $user = $this->makeUser();
+
+        return PaymentTransaction::create([
+            'order_id' => 'TLK-PENDING-'.uniqid(),
+            'user_id' => $user->id,
+            'type' => PaymentTransaction::TYPE_CREDIT,
+            'gateway' => 'fake',
+            'amount' => 49,
+            'currency' => 'BDT',
+            'status' => PaymentTransaction::PENDING,
+            'description' => 'Starter credit package',
+        ]);
     }
 }
