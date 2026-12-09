@@ -36,7 +36,7 @@ class ListingSubmittedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Listing submitted for review — ' . $this->listing->title)
+            ->subject('Listing submitted for review — '.$this->listing->title)
             ->greeting("Hello {$notifiable->name}!")
             ->line('Thanks for submitting your property to ToLetKoi.')
             ->line("**{$this->listing->title}**")

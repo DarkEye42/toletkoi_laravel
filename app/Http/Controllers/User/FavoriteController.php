@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Listing;
 use App\Models\Favorite;
-use Illuminate\Http\Request;
+use App\Models\Listing;
 use Illuminate\Support\Facades\Auth;
 
 class FavoriteController extends Controller
@@ -29,7 +28,7 @@ class FavoriteController extends Controller
      */
     public function toggle(Listing $listing)
     {
-        if (!$listing->isPublished()) {
+        if (! $listing->isPublished()) {
             abort(404);
         }
 

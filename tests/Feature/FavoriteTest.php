@@ -19,11 +19,11 @@ class FavoriteTest extends TestCase
 
     protected function makeListing(User $owner, array $overrides = []): Listing
     {
-        $type = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-' . uniqid(), 'icon' => 'apartment']);
-        $subtype = PropertySubtype::create(['property_type_id' => $type->id, 'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-' . uniqid()]);
-        $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-' . uniqid()]);
-        $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-' . uniqid(), 'division_id' => $division->id]);
-        $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-' . uniqid(), 'district_id' => $district->id]);
+        $type = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-'.uniqid(), 'icon' => 'apartment']);
+        $subtype = PropertySubtype::create(['property_type_id' => $type->id, 'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-'.uniqid()]);
+        $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-'.uniqid()]);
+        $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-'.uniqid(), 'division_id' => $division->id]);
+        $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-'.uniqid(), 'district_id' => $district->id]);
 
         return Listing::create(array_merge([
             'user_id' => $owner->id,
@@ -33,7 +33,7 @@ class FavoriteTest extends TestCase
             'district_id' => $district->id,
             'area_id' => $area->id,
             'title' => 'Favorite Test Listing',
-            'slug' => 'favorite-test-' . uniqid(),
+            'slug' => 'favorite-test-'.uniqid(),
             'description' => 'Listing used by the favorite test suite.',
             'listing_type' => 'rent',
             'price' => 25000,
@@ -65,7 +65,7 @@ class FavoriteTest extends TestCase
         $listing = $this->makeListing($this->makeUser());
 
         $this->actingAs($user)
-            ->postJson('/api/favorites/' . $listing->id)
+            ->postJson('/api/favorites/'.$listing->id)
             ->assertOk()
             ->assertJson(['favorited' => true]);
 
@@ -82,7 +82,7 @@ class FavoriteTest extends TestCase
         Favorite::create(['user_id' => $user->id, 'listing_id' => $listing->id]);
 
         $this->actingAs($user)
-            ->postJson('/api/favorites/' . $listing->id)
+            ->postJson('/api/favorites/'.$listing->id)
             ->assertOk()
             ->assertJson(['favorited' => false]);
 
@@ -98,7 +98,7 @@ class FavoriteTest extends TestCase
         $listing = $this->makeListing($this->makeUser(), ['status' => 'pending']);
 
         $this->actingAs($user)
-            ->postJson('/api/favorites/' . $listing->id)
+            ->postJson('/api/favorites/'.$listing->id)
             ->assertNotFound();
 
         $this->assertSame(0, Favorite::count());
@@ -126,7 +126,7 @@ class FavoriteTest extends TestCase
         Favorite::create(['user_id' => $user->id, 'listing_id' => $listing->id]);
 
         $this->actingAs($user)
-            ->delete('/dashboard/favorites/' . $listing->id)
+            ->delete('/dashboard/favorites/'.$listing->id)
             ->assertRedirect();
 
         $this->assertDatabaseMissing('favorites', [
@@ -139,7 +139,7 @@ class FavoriteTest extends TestCase
     {
         $listing = $this->makeListing($this->makeUser());
 
-        $this->post('/api/favorites/' . $listing->id)
+        $this->post('/api/favorites/'.$listing->id)
             ->assertUnauthorized();
     }
 }

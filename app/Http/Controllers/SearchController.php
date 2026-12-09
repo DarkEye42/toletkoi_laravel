@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchRequest;
-use App\Models\Division;
-use App\Models\District;
 use App\Models\Area;
+use App\Models\District;
+use App\Models\Division;
 use App\Models\PropertyType;
 use App\Services\SearchService;
 use Illuminate\Http\Request;
@@ -58,7 +58,7 @@ class SearchController extends Controller
             if (count($coords) === 4) {
                 [$south, $west, $north, $east] = array_map('floatval', $coords);
                 $query->whereBetween('lat', [$south, $north])
-                      ->whereBetween('lng', [$west, $east]);
+                    ->whereBetween('lng', [$west, $east]);
             }
         }
 

@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\PropertyType;
 use App\Models\PropertySubtype;
+use App\Models\PropertyType;
+use Illuminate\Database\Seeder;
 
 class PropertyTypeSeeder extends Seeder
 {

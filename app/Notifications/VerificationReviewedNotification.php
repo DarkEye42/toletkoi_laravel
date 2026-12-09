@@ -43,7 +43,7 @@ class VerificationReviewedNotification extends Notification implements ShouldQue
     {
         $type = $this->verification->verificationType?->name ?? 'Verification';
         $message = (new MailMessage)
-            ->subject(($this->approved ? 'Verification approved' : 'Verification needs attention') . ' — ' . $type)
+            ->subject(($this->approved ? 'Verification approved' : 'Verification needs attention').' — '.$type)
             ->greeting("Hello {$notifiable->name}!");
 
         if ($this->approved) {
@@ -51,7 +51,7 @@ class VerificationReviewedNotification extends Notification implements ShouldQue
                 ->line('A verified badge now appears on your profile and listings.');
         } else {
             $message->line("Your {$type} verification was not approved.")
-                ->line('Reason: ' . ($this->verification->rejection_reason ?: 'Not specified'))
+                ->line('Reason: '.($this->verification->rejection_reason ?: 'Not specified'))
                 ->line('You can submit a new document from your dashboard.');
         }
 

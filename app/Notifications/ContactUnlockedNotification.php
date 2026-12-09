@@ -42,9 +42,9 @@ class ContactUnlockedNotification extends Notification implements ShouldQueue
             : 'No credits were used (covered by your subscription).';
 
         return (new MailMessage)
-            ->subject('Contact Unlocked — ' . $this->listing->title)
+            ->subject('Contact Unlocked — '.$this->listing->title)
             ->greeting("Hello {$this->user->name}!")
-            ->line("You have successfully unlocked the contact details for:")
+            ->line('You have successfully unlocked the contact details for:')
             ->line("**{$this->listing->title}**")
             ->line("📍 {$this->listing->address}")
             ->line($costText)

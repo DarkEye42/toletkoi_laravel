@@ -42,7 +42,7 @@ class ListingExpiryReminderNotification extends Notification implements ShouldQu
         $when = $this->daysLeft === 1 ? 'tomorrow' : "in {$this->daysLeft} days";
 
         return (new MailMessage)
-            ->subject('Your listing expires ' . $when . ' — ' . $this->listing->title)
+            ->subject('Your listing expires '.$when.' — '.$this->listing->title)
             ->greeting("Hello {$notifiable->name}!")
             ->line("**{$this->listing->title}** expires {$when}.")
             ->line('Reactivate it from your dashboard to keep receiving tenant enquiries.')

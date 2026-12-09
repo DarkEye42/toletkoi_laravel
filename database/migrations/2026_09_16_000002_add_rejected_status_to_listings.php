@@ -21,14 +21,14 @@ return new class extends Migration
     {
         // SQLite cannot ALTER an enum column in place, so the schema is rebuilt
         // for that driver; MySQL/MariaDB apply a MODIFY.
-        if (!Schema::hasTable('listings')) {
+        if (! Schema::hasTable('listings')) {
             return;
         }
 
         if (DB::getDriverName() === 'sqlite') {
             // The column must exist before any moderation UPDATE, and it has to
             // be added before the constraint rebuild copies rows across.
-            if (!Schema::hasColumn('listings', 'rejection_reason')) {
+            if (! Schema::hasColumn('listings', 'rejection_reason')) {
                 Schema::table('listings', function (Blueprint $table) {
                     $table->text('rejection_reason')->nullable();
                 });
@@ -39,13 +39,13 @@ return new class extends Migration
             return;
         }
 
-        $list = "'" . implode("','", self::ALLOWED) . "'";
+        $list = "'".implode("','", self::ALLOWED)."'";
 
         DB::statement("ALTER TABLE listings MODIFY status ENUM({$list}) NOT NULL DEFAULT 'pending'");
 
         // The column that stores the moderation reason never existed on
         // `listings`, so rejection could not explain itself to the owner.
-        if (!Schema::hasColumn('listings', 'rejection_reason')) {
+        if (! Schema::hasColumn('listings', 'rejection_reason')) {
             Schema::table('listings', function (Blueprint $table) {
                 $table->text('rejection_reason')->nullable()->after('status');
             });
@@ -54,7 +54,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('listings')) {
+        if (! Schema::hasTable('listings')) {
             return;
         }
 
@@ -89,7 +89,7 @@ return new class extends Migration
     {
         $table = DB::selectOne("SELECT sql FROM sqlite_master WHERE type='table' AND name='listings'");
 
-        if (!$table) {
+        if (! $table) {
             return;
         }
 
@@ -119,6 +119,6 @@ return new class extends Migration
         DB::statement('PRAGMA writable_schema = OFF');
 
         // Force SQLite to reload the schema so the change takes effect.
-        DB::statement('PRAGMA schema_version = ' . (DB::selectOne('PRAGMA schema_version')->schema_version + 1));
+        DB::statement('PRAGMA schema_version = '.(DB::selectOne('PRAGMA schema_version')->schema_version + 1));
     }
 };

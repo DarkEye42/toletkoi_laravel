@@ -10,7 +10,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -223,6 +223,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function canSwitchRole()
     {
         $primaryRole = $this->getPrimaryRole();
+
         return $primaryRole && $primaryRole->is_switchable;
     }
 
@@ -233,8 +234,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $profile = $this->profile;
         if ($profile && $profile->avatar) {
-            return asset('storage/' . $profile->avatar);
+            return asset('storage/'.$profile->avatar);
         }
+
         return asset('images/default-avatar.png');
     }
 
@@ -252,6 +254,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isPhoneVerified()
     {
         $profile = $this->profile;
+
         return $profile && $profile->phone_verified_at !== null;
     }
 
@@ -261,9 +264,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getFullAddress()
     {
         $profile = $this->profile;
-        if (!$profile) {
+        if (! $profile) {
             return '';
         }
+
         return collect([
             $profile->address,
             $profile->area->name ?? null,

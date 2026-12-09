@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\BlogPost;
 use App\Models\ContactUnlock;
 use App\Models\CreditTransaction;
 use App\Models\Listing;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -53,7 +51,7 @@ class AdminDashboardController extends Controller
             ->where('status', 'pending')
             ->with('propertyType')
             ->get()
-            ->groupBy(fn($listing) => $listing->propertyType->name ?? 'Uncategorised')
+            ->groupBy(fn ($listing) => $listing->propertyType->name ?? 'Uncategorised')
             ->map->count()
             ->sortDesc();
 

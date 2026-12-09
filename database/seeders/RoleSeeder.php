@@ -3,15 +3,16 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // =====================================================
         // PERMISSIONS
@@ -100,7 +101,7 @@ class RoleSeeder extends Seeder
                 'description' => 'System administrator with broad access',
                 'is_switchable' => false,
                 'is_active' => true,
-                'permissions' => array_filter($permissions, fn($p) => !in_array($p, ['manage roles'])),
+                'permissions' => array_filter($permissions, fn ($p) => ! in_array($p, ['manage roles'])),
             ],
             [
                 'name' => 'Landlord',

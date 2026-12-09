@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\CreditWallet;
+use App\Models\User;
+use App\Models\UserPreference;
+use App\Models\UserProfile;
+use App\Models\UserRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
-use App\Models\UserProfile;
-use App\Models\UserPreference;
-use App\Models\UserRole;
-use App\Models\CreditWallet;
 use Spatie\Permission\Models\Role;
 
 class AdminUserSeeder extends Seeder

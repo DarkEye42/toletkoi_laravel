@@ -7,6 +7,7 @@ use Exception;
 class InsufficientCreditException extends Exception
 {
     public int $creditsNeeded;
+
     public int $creditsAvailable;
 
     public function __construct(int $creditsNeeded, int $creditsAvailable, string $message = '')

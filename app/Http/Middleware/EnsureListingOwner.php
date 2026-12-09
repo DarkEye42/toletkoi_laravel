@@ -15,7 +15,7 @@ class EnsureListingOwner
     {
         $listing = $request->route('listing');
 
-        if (!$listing || $listing->user_id !== $request->user()->id) {
+        if (! $listing || $listing->user_id !== $request->user()->id) {
             abort(403, 'You do not have permission to manage this listing.');
         }
 

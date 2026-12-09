@@ -19,7 +19,7 @@ class ProfileRequest extends FormRequest
 
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', 'unique:users,email,' . $userId],
+            'email' => ['sometimes', 'email', 'max:255', 'unique:users,email,'.$userId],
             'current_password' => ['required_with:password'],
             'password' => ['nullable', 'string', PasswordRule::defaults(), 'confirmed'],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -44,7 +44,7 @@ class ProfileRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             if ($this->filled('password')) {
-                if (!$this->filled('current_password') || !Hash::check($this->current_password, $this->user()->password)) {
+                if (! $this->filled('current_password') || ! Hash::check($this->current_password, $this->user()->password)) {
                     $validator->errors()->add('current_password', 'Current password is incorrect.');
                 }
             }

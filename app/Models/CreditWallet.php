@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\InsufficientCreditException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -70,8 +71,8 @@ class CreditWallet extends Model
 
     public function debit($amount, $type, $description, $referenceType = null, $referenceId = null)
     {
-        if (!$this->hasEnoughCredits($amount)) {
-            throw new \App\Exceptions\InsufficientCreditException((int) $amount, (int) $this->balance);
+        if (! $this->hasEnoughCredits($amount)) {
+            throw new InsufficientCreditException((int) $amount, (int) $this->balance);
         }
 
         $this->balance -= $amount;

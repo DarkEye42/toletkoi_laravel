@@ -40,7 +40,7 @@ class ListingImageUploadTest extends TestCase
         $colour = imagecolorallocate($image, 30, 144, 255);
         imagefilledrectangle($image, 0, 0, $width, $height, $colour);
 
-        $path = tempnam(sys_get_temp_dir(), 'tlt') . '.jpg';
+        $path = tempnam(sys_get_temp_dir(), 'tlt').'.jpg';
         imagejpeg($image, $path, 90);
         imagedestroy($image);
 

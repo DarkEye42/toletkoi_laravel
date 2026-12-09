@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Division;
-use App\Models\District;
 use App\Models\Area;
+use App\Models\District;
+use App\Models\Division;
+use Illuminate\Database\Seeder;
 
 class GeographySeeder extends Seeder
 {
@@ -25,20 +25,20 @@ class GeographySeeder extends Seeder
         $sqlToSlug = $distResult['sqlToSlug'];
         $this->seedAreas($sqlToSlug);
 
-        $this->command->info('Done: ' . Division::count() . ' divisions, ' . District::count() . ' districts, ' . Area::count() . ' areas');
+        $this->command->info('Done: '.Division::count().' divisions, '.District::count().' districts, '.Area::count().' areas');
     }
 
     /* ===== DIVISIONS ===== */
     private function seedDivisions(): array
     {
-        $divisions = [            ['id' => 1, 'name' => 'Barishal', 'name_bn' => 'বরিশাল', 'slug' => 'barishal', 'lat' => 22.70100200, 'lng' => 90.35345100, 'is_active' => true],
+        $divisions = [['id' => 1, 'name' => 'Barishal', 'name_bn' => 'বরিশাল', 'slug' => 'barishal', 'lat' => 22.70100200, 'lng' => 90.35345100, 'is_active' => true],
             ['id' => 2, 'name' => 'Chattogram', 'name_bn' => 'চট্টগ্রাম', 'slug' => 'chattogram', 'lat' => 22.35685100, 'lng' => 91.78318200, 'is_active' => true],
             ['id' => 3, 'name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka', 'lat' => 23.78062070, 'lng' => 90.34928600, 'is_active' => true],
             ['id' => 4, 'name' => 'Khulna', 'name_bn' => 'খুলনা', 'slug' => 'khulna', 'lat' => 22.84564100, 'lng' => 89.54032800, 'is_active' => true],
             ['id' => 5, 'name' => 'Rajshahi', 'name_bn' => 'রাজশাহী', 'slug' => 'rajshahi', 'lat' => 24.36358900, 'lng' => 88.62413500, 'is_active' => true],
             ['id' => 6, 'name' => 'Rangpur', 'name_bn' => 'রংপুর', 'slug' => 'rangpur', 'lat' => 25.74389200, 'lng' => 89.27522700, 'is_active' => true],
             ['id' => 7, 'name' => 'Sylhet', 'name_bn' => 'সিলেট', 'slug' => 'sylhet', 'lat' => 24.89492900, 'lng' => 91.86870600, 'is_active' => true],
-            ['id' => 8, 'name' => 'Mymensingh', 'name_bn' => 'ময়মনসিংহ', 'slug' => 'mymensingh', 'lat' => 24.74714900, 'lng' => 90.42027300, 'is_active' => true]
+            ['id' => 8, 'name' => 'Mymensingh', 'name_bn' => 'ময়মনসিংহ', 'slug' => 'mymensingh', 'lat' => 24.74714900, 'lng' => 90.42027300, 'is_active' => true],
         ];
 
         $map = [];
@@ -46,13 +46,14 @@ class GeographySeeder extends Seeder
             Division::updateOrCreate(['slug' => $d['slug']], $d);
             $map[$d['id']] = $d['slug'];
         }
+
         return $map;
     }
 
     /* ===== DISTRICTS ===== */
     private function seedDistricts(array $divMap): array
     {
-        $districts = [            ['division_id' => 3, 'name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'sql_id' => 1,  'slug' => 'dhaka-district', 'lat' => 23.71152530, 'lng' => 90.41114510, 'is_active' => true],
+        $districts = [['division_id' => 3, 'name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'sql_id' => 1,  'slug' => 'dhaka-district', 'lat' => 23.71152530, 'lng' => 90.41114510, 'is_active' => true],
             ['division_id' => 3, 'name' => 'Faridpur', 'name_bn' => 'ফরিদপুর', 'sql_id' => 2,  'slug' => 'faridpur', 'lat' => 23.60708220, 'lng' => 89.84294060, 'is_active' => true],
             ['division_id' => 3, 'name' => 'Gazipur', 'name_bn' => 'গাজীপুর', 'sql_id' => 3,  'slug' => 'gazipur', 'lat' => 24.00228580, 'lng' => 90.42642830, 'is_active' => true],
             ['division_id' => 3, 'name' => 'Gopalganj', 'name_bn' => 'গোপালগঞ্জ', 'sql_id' => 4,  'slug' => 'gopalganj', 'lat' => 23.00508570, 'lng' => 89.82660590, 'is_active' => true],
@@ -115,7 +116,7 @@ class GeographySeeder extends Seeder
             ['division_id' => 4, 'name' => 'Magura', 'name_bn' => 'মাগুরা', 'sql_id' => 61,  'slug' => 'magura', 'lat' => 23.48733700, 'lng' => 89.41995600, 'is_active' => true],
             ['division_id' => 4, 'name' => 'Meherpur', 'name_bn' => 'মেহেরপুর', 'sql_id' => 62,  'slug' => 'meherpur', 'lat' => 23.76221300, 'lng' => 88.63182100, 'is_active' => true],
             ['division_id' => 4, 'name' => 'Narail', 'name_bn' => 'নড়াইল', 'sql_id' => 63,  'slug' => 'narail', 'lat' => 23.17253400, 'lng' => 89.51267200, 'is_active' => true],
-            ['division_id' => 4, 'name' => 'Satkhira', 'name_bn' => 'সাতক্ষীরা', 'sql_id' => 64,  'slug' => 'satkhira', 'lat' => 22.31548100, 'lng' => 89.11145300, 'is_active' => true]
+            ['division_id' => 4, 'name' => 'Satkhira', 'name_bn' => 'সাতক্ষীরা', 'sql_id' => 64,  'slug' => 'satkhira', 'lat' => 22.31548100, 'lng' => 89.11145300, 'is_active' => true],
         ];
 
         $map = [];  // [div_id][dist_slug] = district_db_id
@@ -123,8 +124,9 @@ class GeographySeeder extends Seeder
         foreach ($districts as $d) {
             $divSlug = $divMap[$d['division_id']] ?? null;
             $division = Division::where('slug', $divSlug)->first();
-            if (!$division) {
+            if (! $division) {
                 $this->command->warn("  Division '{$divSlug}' not found for district '{$d['name']}'");
+
                 continue;
             }
             $sqlId = $d['sql_id'];
@@ -136,6 +138,7 @@ class GeographySeeder extends Seeder
             $map[$d['division_id']][$d['slug']] = $district->id;
             $sqlToSlug[$sqlId] = $d['slug'];
         }
+
         return ['map' => $map, 'sqlToSlug' => $sqlToSlug];
     }
 
@@ -145,7 +148,7 @@ class GeographySeeder extends Seeder
         // Compact data: [district_id, name, name_bn, lat, lng]
         // district_id = original SQL auto-increment ID from db_geocode.sql
         // Source: db_geocode.sql upazilas table
-        $raw = [            [1, 'Adabor', 'আদাবর', 23.76931390, 90.35281430],
+        $raw = [[1, 'Adabor', 'আদাবর', 23.76931390, 90.35281430],
             [1, 'Airport,Biman Bandar', 'বিমান বন্দর', 23.84661500, 90.40043470],
             [1, 'Badda', 'বাড্ডা', 23.78628420, 90.41200260],
             [1, 'Banani', 'বনানী', 23.79469760, 90.39714120],
@@ -716,7 +719,7 @@ class GeographySeeder extends Seeder
             [64, 'Tala', 'তালা', 22.76093300, 89.20867700],
             [64, 'Kalaroa', 'কলারোয়া', 22.87915000, 89.03704800],
             [64, 'Kaliganj', 'কালীগঞ্জ', 23.96447800, 90.57307100],
-            [64, 'Shyamnagar', 'শ্যামনগর', 21.95016800, 89.17060000]
+            [64, 'Shyamnagar', 'শ্যামনগর', 21.95016800, 89.17060000],
         ];
 
         // Use the sqlToSlug mapping (original SQL district IDs → slugs)
@@ -738,12 +741,12 @@ class GeographySeeder extends Seeder
             [$districtId, $name, $nameBn, $lat, $lng, $slug] = $row;
             if (($slugCounts[$slug] ?? 0) > 1) {
                 $distSlug = $distIdSlug[$districtId] ?? "d{$districtId}";
-                $candidate = $slug . '-' . $distSlug;
+                $candidate = $slug.'-'.$distSlug;
                 $n = 1;
                 $final = $candidate;
                 while (isset($usedSlugs[$final])) {
                     $n++;
-                    $final = $candidate . '-' . $n;
+                    $final = $candidate.'-'.$n;
                 }
                 $slug = $final;
             }
@@ -752,7 +755,7 @@ class GeographySeeder extends Seeder
             $n = 1;
             while (isset($usedSlugs[$final])) {
                 $n++;
-                $final = $slug . '-' . $n;
+                $final = $slug.'-'.$n;
             }
             $usedSlugs[$final] = true;
             $row[5] = $final;
@@ -763,19 +766,23 @@ class GeographySeeder extends Seeder
         $count = 0;
         foreach ($rows as [$districtId, $name, $nameBn, $lat, $lng, $slug]) {
             $dSlug = $distIdSlug[$districtId] ?? null;
-            if (!$dSlug) continue;
+            if (! $dSlug) {
+                continue;
+            }
             $district = District::where('slug', $dSlug)->first();
-            if (!$district) continue;
+            if (! $district) {
+                continue;
+            }
 
             Area::updateOrCreate(
                 ['slug' => $slug],
                 [
-                    'name'       => $name,
-                    'name_bn'    => $nameBn,
-                    'lat'        => $lat,
-                    'lng'        => $lng,
-                    'district_id'=> $district->id,
-                    'is_active'  => true,
+                    'name' => $name,
+                    'name_bn' => $nameBn,
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'district_id' => $district->id,
+                    'is_active' => true,
                 ]
             );
             $count++;
@@ -791,6 +798,7 @@ class GeographySeeder extends Seeder
         $s = str_replace([',', '/', '.'], '-', $s);
         $s = preg_replace('/\s+/', '-', $s);
         $s = preg_replace('/-+/', '-', $s);
+
         return trim($s, '-');
     }
 }

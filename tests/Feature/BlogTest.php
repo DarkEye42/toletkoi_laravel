@@ -54,7 +54,7 @@ class BlogTest extends TestCase
     {
         $post = $this->makePost();
 
-        $this->get('/blog/' . $post->slug)
+        $this->get('/blog/'.$post->slug)
             ->assertOk()
             ->assertSee($post->title);
     }
@@ -65,7 +65,7 @@ class BlogTest extends TestCase
 
         $this->assertSame(0, (int) $post->fresh()->view_count);
 
-        $this->get('/blog/' . $post->slug)->assertOk();
+        $this->get('/blog/'.$post->slug)->assertOk();
 
         $this->assertSame(1, (int) $post->fresh()->view_count);
     }
@@ -78,7 +78,7 @@ class BlogTest extends TestCase
             'published_at' => null,
         ]);
 
-        $this->get('/blog/' . $post->slug)->assertStatus(404);
+        $this->get('/blog/'.$post->slug)->assertStatus(404);
     }
 
     public function test_blog_show_returns_404_for_unknown_slug(): void

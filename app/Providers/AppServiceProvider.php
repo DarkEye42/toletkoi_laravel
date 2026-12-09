@@ -6,10 +6,12 @@ use App\Models\Area;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\PropertyType;
+use App\Services\BarikoiService;
 use App\Services\CreditService;
 use App\Services\ImageService;
 use App\Services\ListingService;
 use App\Services\SearchService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -80,12 +82,12 @@ class AppServiceProvider extends ServiceProvider
         // rendered server-side without an extra round trip, and can fall back
         // to OpenStreetMap tiles when no API key is configured.
         View::composer('*', function ($view) {
-            $barikoi = app(\App\Services\BarikoiService::class);
+            $barikoi = app(BarikoiService::class);
 
             $view->with('barikoiConfig', [
                 'configured' => $barikoi->isConfigured(),
                 'tile_url' => $barikoi->getTileUrl(),
-                'center' => \App\Services\BarikoiService::defaultCenter(),
+                'center' => BarikoiService::defaultCenter(),
             ]);
         });
 
@@ -97,7 +99,7 @@ class AppServiceProvider extends ServiceProvider
             // Cascading Division -> District -> Area maps for the search modal.
             // Cached for an hour: these tables change rarely and the map is
             // shipped to the client on every page render.
-            $cascade = \Illuminate\Support\Facades\Cache::remember('nav_geo_cascade', 3600, function () {
+            $cascade = Cache::remember('nav_geo_cascade', 3600, function () {
                 $districts = District::orderBy('name')->get(['id', 'name', 'division_id']);
                 $areas = Area::orderBy('name')->get(['id', 'name', 'district_id']);
 

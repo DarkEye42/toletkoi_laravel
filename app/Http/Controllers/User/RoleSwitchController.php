@@ -39,13 +39,13 @@ class RoleSwitchController extends Controller
         $user = $request->user();
         $currentRole = $user->getPrimaryRole();
 
-        if (!$currentRole || !$currentRole->is_switchable || !$currentRole->is_active) {
+        if (! $currentRole || ! $currentRole->is_switchable || ! $currentRole->is_active) {
             abort(403, 'Your account role cannot be switched from the user dashboard.');
         }
 
         $targetRole = Role::where('slug', $validated['target_role'])->first();
 
-        if (!$targetRole || !$targetRole->is_switchable || !$targetRole->is_active) {
+        if (! $targetRole || ! $targetRole->is_switchable || ! $targetRole->is_active) {
             $message = 'The selected role is not available for switching.';
 
             if ($request->expectsJson()) {

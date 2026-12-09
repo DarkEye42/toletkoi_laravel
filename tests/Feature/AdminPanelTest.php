@@ -52,7 +52,7 @@ class AdminPanelTest extends TestCase
             'district_id' => $district->id,
             'area_id' => $area->id,
             'title' => 'Admin Panel Test Listing',
-            'slug' => 'admin-panel-test-listing-' . uniqid(),
+            'slug' => 'admin-panel-test-listing-'.uniqid(),
             'description' => 'A listing for admin moderation tests.',
             'listing_type' => 'rent',
             'price' => 25000,
@@ -96,7 +96,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->makeAdmin());
         $listing = $this->makeListing($this->makeLandlord());
 
-        $this->get('/admin/listings/' . $listing->id)
+        $this->get('/admin/listings/'.$listing->id)
             ->assertOk()
             ->assertSee($listing->title);
     }
@@ -106,7 +106,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->makeAdmin());
         $listing = $this->makeListing($this->makeLandlord());
 
-        $this->post('/admin/listings/' . $listing->id . '/approve')
+        $this->post('/admin/listings/'.$listing->id.'/approve')
             ->assertRedirect();
 
         $this->assertSame('active', $listing->fresh()->status);
@@ -117,7 +117,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->makeAdmin());
         $listing = $this->makeListing($this->makeLandlord());
 
-        $this->post('/admin/listings/' . $listing->id . '/reject', [
+        $this->post('/admin/listings/'.$listing->id.'/reject', [
             'rejection_reason' => 'Photos do not match the property.',
         ])->assertRedirect();
 
@@ -131,7 +131,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->makeAdmin());
         $listing = $this->makeListing($this->makeLandlord());
 
-        $this->post('/admin/listings/' . $listing->id . '/reject', [])
+        $this->post('/admin/listings/'.$listing->id.'/reject', [])
             ->assertSessionHasErrors('rejection_reason');
 
         $this->assertSame('pending', $listing->fresh()->status);
@@ -142,10 +142,10 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->makeAdmin());
         $listing = $this->makeListing($this->makeLandlord(), ['status' => 'active']);
 
-        $this->post('/admin/listings/' . $listing->id . '/feature')->assertRedirect();
+        $this->post('/admin/listings/'.$listing->id.'/feature')->assertRedirect();
         $this->assertTrue($listing->fresh()->is_featured);
 
-        $this->post('/admin/listings/' . $listing->id . '/feature')->assertRedirect();
+        $this->post('/admin/listings/'.$listing->id.'/feature')->assertRedirect();
         $this->assertFalse($listing->fresh()->is_featured);
     }
 
@@ -154,7 +154,7 @@ class AdminPanelTest extends TestCase
         $listing = $this->makeListing($this->makeLandlord());
 
         $this->actingAs($this->makeLandlord())
-            ->post('/admin/listings/' . $listing->id . '/approve')
+            ->post('/admin/listings/'.$listing->id.'/approve')
             ->assertStatus(403);
 
         $this->assertSame('pending', $listing->fresh()->status);

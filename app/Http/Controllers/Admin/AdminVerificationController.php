@@ -41,7 +41,7 @@ class AdminVerificationController extends Controller
             abort(404);
         }
 
-        if (!Storage::disk('local')->exists($document->path)) {
+        if (! Storage::disk('local')->exists($document->path)) {
             abort(404);
         }
 
@@ -110,7 +110,7 @@ class AdminVerificationController extends Controller
     {
         $owner = $verification->user;
 
-        if (!$owner) {
+        if (! $owner) {
             return;
         }
 

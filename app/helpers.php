@@ -3,7 +3,7 @@
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Cache;
 
-if (!function_exists('setting')) {
+if (! function_exists('setting')) {
     /**
      * Get a site setting value by key with optional default.
      * Usage: setting('site_name', 'ToLetKoi')
@@ -13,7 +13,7 @@ if (!function_exists('setting')) {
         $settings = Cache::remember('site_settings_all', 3600, function () {
             try {
                 return SiteSetting::pluck('value', 'key')->toArray();
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 return [];
             }
         });

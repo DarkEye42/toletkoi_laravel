@@ -36,7 +36,7 @@ class ListingExpiredNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your listing has expired — ' . $this->listing->title)
+            ->subject('Your listing has expired — '.$this->listing->title)
             ->greeting("Hello {$notifiable->name}!")
             ->line("**{$this->listing->title}** is no longer visible to tenants because its 30-day publication window ended.")
             ->line('You can reactivate it any time from your dashboard; reactivation starts a new publication cycle.')

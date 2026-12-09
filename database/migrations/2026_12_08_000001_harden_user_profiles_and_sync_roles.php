@@ -47,7 +47,7 @@ return new class extends Migration
                     continue;
                 }
 
-                $isPrimary = !isset($hasPrimary[$userId]);
+                $isPrimary = ! isset($hasPrimary[$userId]);
                 if ($isPrimary) {
                     $hasPrimary[$userId] = true;
                 }

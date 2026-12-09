@@ -66,10 +66,10 @@ class RentPayment extends Model
     public function scopeOverdue($query)
     {
         return $query->where('status', 'overdue')
-                     ->orWhere(function ($q) {
-                         $q->where('status', 'pending')
-                           ->where('due_date', '<', now());
-                     });
+            ->orWhere(function ($q) {
+                $q->where('status', 'pending')
+                    ->where('due_date', '<', now());
+            });
     }
 
     // Helpers
@@ -83,6 +83,7 @@ class RentPayment extends Model
         if ($this->status !== 'pending') {
             return null;
         }
+
         return max(0, now()->diffInDays($this->due_date, false));
     }
 }

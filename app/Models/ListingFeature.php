@@ -59,6 +59,7 @@ class ListingFeature extends Model
                 $features[] = str_replace('has_', '', $key);
             }
         }
+
         return $features;
     }
 }

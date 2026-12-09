@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class BarikoiService
@@ -69,21 +69,21 @@ class BarikoiService
     {
         $query = trim($query);
 
-        if (!$this->configured || mb_strlen($query) < 2) {
+        if (! $this->configured || mb_strlen($query) < 2) {
             return [];
         }
 
-        $cacheKey = 'barikoi_autocomplete_' . md5($query . '|' . $limit);
+        $cacheKey = 'barikoi_autocomplete_'.md5($query.'|'.$limit);
 
         return Cache::remember($cacheKey, 300, function () use ($query, $limit) {
             try {
                 $response = Http::timeout(10)->acceptJson()->retry(2, 200)
-                    ->get($this->baseUrl . '/v2/api/search/autocomplete/place', [
+                    ->get($this->baseUrl.'/v2/api/search/autocomplete/place', [
                         'api_key' => $this->apiKey,
                         'q' => $query,
                     ]);
 
-                if (!$response->successful()) {
+                if (! $response->successful()) {
                     Log::warning('Barikoi autocomplete request failed.', [
                         'status' => $response->status(),
                         'query' => $query,
@@ -94,7 +94,7 @@ class BarikoiService
 
                 $places = $response->json('places');
 
-                if (!is_array($places)) {
+                if (! is_array($places)) {
                     return [];
                 }
 
@@ -104,7 +104,7 @@ class BarikoiService
                     ->values()
                     ->all();
             } catch (\Throwable $e) {
-                Log::error('Barikoi autocomplete error: ' . $e->getMessage());
+                Log::error('Barikoi autocomplete error: '.$e->getMessage());
 
                 return [];
             }
@@ -125,22 +125,22 @@ class BarikoiService
     {
         $address = trim($address);
 
-        if (!$this->configured || $address === '') {
+        if (! $this->configured || $address === '') {
             return null;
         }
 
-        $cacheKey = 'barikoi_geocode_' . md5($address);
+        $cacheKey = 'barikoi_geocode_'.md5($address);
 
         return Cache::remember($cacheKey, 600, function () use ($address) {
             try {
                 $response = Http::timeout(10)->acceptJson()->retry(2, 200)
                     ->asForm()
-                    ->post($this->baseUrl . '/v2/api/search/rupantor/geocode', [
+                    ->post($this->baseUrl.'/v2/api/search/rupantor/geocode', [
                         'api_key' => $this->apiKey,
                         'q' => $address,
                     ]);
 
-                if (!$response->successful()) {
+                if (! $response->successful()) {
                     Log::warning('Barikoi geocode request failed.', [
                         'status' => $response->status(),
                         'address' => $address,
@@ -151,7 +151,7 @@ class BarikoiService
 
                 $data = $response->json();
 
-                if (!is_array($data) || !isset($data['geocoded_address'])) {
+                if (! is_array($data) || ! isset($data['geocoded_address'])) {
                     return null;
                 }
 
@@ -170,7 +170,7 @@ class BarikoiService
                     'latitude' => isset($geo['latitude']) ? (float) $geo['latitude'] : null,
                 ];
             } catch (\Throwable $e) {
-                Log::error('Barikoi geocode error: ' . $e->getMessage());
+                Log::error('Barikoi geocode error: '.$e->getMessage());
 
                 return null;
             }
@@ -189,11 +189,11 @@ class BarikoiService
      */
     public function reverseGeocode(float $longitude, float $latitude, array $options = []): ?array
     {
-        if (!$this->configured) {
+        if (! $this->configured) {
             return null;
         }
 
-        if (!$this->isValidCoordinate($latitude, $longitude)) {
+        if (! $this->isValidCoordinate($latitude, $longitude)) {
             Log::warning('Barikoi reverseGeocode called with out-of-range coordinates.', [
                 'latitude' => $latitude,
                 'longitude' => $longitude,
@@ -202,7 +202,7 @@ class BarikoiService
             return null;
         }
 
-        $cacheKey = 'barikoi_reverse_' . md5($longitude . ',' . $latitude . '|' . json_encode($options));
+        $cacheKey = 'barikoi_reverse_'.md5($longitude.','.$latitude.'|'.json_encode($options));
 
         return Cache::remember($cacheKey, 600, function () use ($longitude, $latitude, $options) {
             try {
@@ -218,9 +218,9 @@ class BarikoiService
                 }, $params);
 
                 $response = Http::timeout(10)->acceptJson()->retry(2, 200)
-                    ->get($this->baseUrl . '/v2/api/search/reverse/geocode', $params);
+                    ->get($this->baseUrl.'/v2/api/search/reverse/geocode', $params);
 
-                if (!$response->successful()) {
+                if (! $response->successful()) {
                     Log::warning('Barikoi reverse geocode request failed.', [
                         'status' => $response->status(),
                         'longitude' => $longitude,
@@ -232,13 +232,13 @@ class BarikoiService
 
                 $place = $response->json('place');
 
-                if (!is_array($place)) {
+                if (! is_array($place)) {
                     return null;
                 }
 
                 return $this->normalizePlace((array) $place);
             } catch (\Throwable $e) {
-                Log::error('Barikoi reverse geocode error: ' . $e->getMessage());
+                Log::error('Barikoi reverse geocode error: '.$e->getMessage());
 
                 return null;
             }

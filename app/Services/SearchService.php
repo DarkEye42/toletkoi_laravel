@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Listing;
+use App\Models\ListingStat;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 class SearchService
@@ -24,7 +26,7 @@ class SearchService
             'primaryImage',
             'features',
         ])
-        ->published();
+            ->published();
 
         $this->applyTextFilter($query, $request);
         $this->applyCategoryFilters($query, $request);
@@ -45,7 +47,7 @@ class SearchService
         $hasCoordinates = $request->filled('lat') && $request->filled('lng');
         $sort = (string) $request->input('sort', $hasCoordinates ? 'distance' : 'newest');
 
-        if ($sort === 'distance' && (!$hasCoordinates || $query->getConnection()->getDriverName() === 'sqlite')) {
+        if ($sort === 'distance' && (! $hasCoordinates || $query->getConnection()->getDriverName() === 'sqlite')) {
             $sort = 'newest';
         }
 
@@ -74,8 +76,8 @@ class SearchService
 
             $query->where(function (Builder $q) use ($keyword) {
                 $q->where('title', 'LIKE', "%{$keyword}%")
-                  ->orWhere('description', 'LIKE', "%{$keyword}%")
-                  ->orWhere('address', 'LIKE', "%{$keyword}%");
+                    ->orWhere('description', 'LIKE', "%{$keyword}%")
+                    ->orWhere('address', 'LIKE', "%{$keyword}%");
             });
         }
 
@@ -84,9 +86,9 @@ class SearchService
 
             $query->where(function (Builder $q) use ($loc) {
                 $q->where('address', 'LIKE', "%{$loc}%")
-                  ->orWhereHas('area', fn (Builder $aq) => $aq->where('name', 'LIKE', "%{$loc}%"))
-                  ->orWhereHas('district', fn (Builder $dq) => $dq->where('name', 'LIKE', "%{$loc}%"))
-                  ->orWhereHas('division', fn (Builder $dvq) => $dvq->where('name', 'LIKE', "%{$loc}%"));
+                    ->orWhereHas('area', fn (Builder $aq) => $aq->where('name', 'LIKE', "%{$loc}%"))
+                    ->orWhereHas('district', fn (Builder $dq) => $dq->where('name', 'LIKE', "%{$loc}%"))
+                    ->orWhereHas('division', fn (Builder $dvq) => $dvq->where('name', 'LIKE', "%{$loc}%"));
             });
         }
     }
@@ -102,7 +104,7 @@ class SearchService
                 'family' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->whereIn('slug', ['apartment', 'house'])),
                 'bachelor', 'hostel' => $query->where(function (Builder $q) {
                     $q->where('listing_type', 'shared')
-                      ->orWhereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'room'));
+                        ->orWhereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'room'));
                 }),
                 'office' => $query->whereHas('propertyType', fn (Builder $pt) => $pt->where('slug', 'office-space')),
                 'sublet' => $query->where('listing_type', 'sublet'),
@@ -211,7 +213,7 @@ class SearchService
      */
     protected function applyRadiusFilter(Builder $query, Request $request): void
     {
-        if (!$request->filled('lat') || !$request->filled('lng')) {
+        if (! $request->filled('lat') || ! $request->filled('lng')) {
             return;
         }
 
@@ -232,8 +234,8 @@ class SearchService
         }
 
         $haversine = '(6371 * acos(LEAST(1, GREATEST(-1, '
-            . 'cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) '
-            . '+ sin(radians(?)) * sin(radians(lat))))))';
+            .'cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) '
+            .'+ sin(radians(?)) * sin(radians(lat))))))';
 
         $query->whereRaw("{$haversine} <= ?", [$lat, $lng, $lat, $radiusKm])
             ->selectRaw("listings.*, {$haversine} AS distance", [$lat, $lng, $lat]);
@@ -245,15 +247,15 @@ class SearchService
     protected function applyFeatureFilters(Builder $query, Request $request): void
     {
         $featureFilters = [
-            'furnished'   => 'is_furnished',
-            'parking'     => 'has_parking',
-            'lift'        => 'has_lift',
-            'cctv'        => 'has_cctv',
-            'security'    => 'has_security',
-            'gas'         => 'has_gas',
-            'wifi'        => 'has_wifi',
-            'ac'          => 'has_ac',
-            'generator'   => 'has_generator',
+            'furnished' => 'is_furnished',
+            'parking' => 'has_parking',
+            'lift' => 'has_lift',
+            'cctv' => 'has_cctv',
+            'security' => 'has_security',
+            'gas' => 'has_gas',
+            'wifi' => 'has_wifi',
+            'ac' => 'has_ac',
+            'generator' => 'has_generator',
         ];
 
         foreach ($featureFilters as $requestKey => $featureColumn) {
@@ -271,13 +273,13 @@ class SearchService
     protected function applySorting(Builder $query, string $sort): Builder
     {
         return match ($sort) {
-            'price_low'   => $query->orderBy('price', 'asc'),
-            'price_high'  => $query->orderBy('price', 'desc'),
-            'popular'     => $this->applyPopularSort($query),
-            'oldest'      => $query->orderBy('listings.created_at'),
-            'distance'    => $query->orderBy('distance')->orderByDesc('listings.created_at'),
-            'newest'      => $query->orderByDesc('listings.created_at'),
-            default       => $query->orderByDesc('listings.created_at'),
+            'price_low' => $query->orderBy('price', 'asc'),
+            'price_high' => $query->orderBy('price', 'desc'),
+            'popular' => $this->applyPopularSort($query),
+            'oldest' => $query->orderBy('listings.created_at'),
+            'distance' => $query->orderBy('distance')->orderByDesc('listings.created_at'),
+            'newest' => $query->orderByDesc('listings.created_at'),
+            default => $query->orderByDesc('listings.created_at'),
         };
     }
 
@@ -289,7 +291,7 @@ class SearchService
     {
         return $query
             ->orderByDesc(
-                \App\Models\ListingStat::select('view_count')
+                ListingStat::select('view_count')
                     ->whereColumn('listing_stats.listing_id', 'listings.id')
                     ->orderByDesc('view_count')
                     ->limit(1)
@@ -300,7 +302,7 @@ class SearchService
     /**
      * Get featured listings for homepage.
      */
-    public function getFeatured(int $limit = 6): \Illuminate\Database\Eloquent\Collection
+    public function getFeatured(int $limit = 6): Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
@@ -313,7 +315,7 @@ class SearchService
     /**
      * Get recent listings for homepage.
      */
-    public function getRecent(int $limit = 8): \Illuminate\Database\Eloquent\Collection
+    public function getRecent(int $limit = 8): Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
@@ -325,15 +327,15 @@ class SearchService
     /**
      * Get related listings (same area, different listing).
      */
-    public function getRelated(Listing $listing, int $limit = 4): \Illuminate\Database\Eloquent\Collection
+    public function getRelated(Listing $listing, int $limit = 4): Collection
     {
         return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where('id', '!=', $listing->id)
             ->where(function (Builder $q) use ($listing) {
                 $q->where('area_id', $listing->area_id)
-                  ->orWhere('district_id', $listing->district_id)
-                  ->orWhere('property_type_id', $listing->property_type_id);
+                    ->orWhere('district_id', $listing->district_id)
+                    ->orWhere('property_type_id', $listing->property_type_id);
             })
             ->orderByDesc('created_at')
             ->limit($limit)

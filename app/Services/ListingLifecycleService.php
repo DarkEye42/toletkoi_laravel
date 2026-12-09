@@ -22,13 +22,21 @@ use Illuminate\Support\Facades\Storage;
 class ListingLifecycleService
 {
     public const EVENT_APPROVED = 'approved';
+
     public const EVENT_REJECTED = 'rejected';
+
     public const EVENT_EXPIRED = 'expired';
+
     public const EVENT_REACTIVATED = 'reactivated';
+
     public const EVENT_REMINDER_25 = 'expiry_reminder_25';
+
     public const EVENT_REMINDER_28 = 'expiry_reminder_28';
+
     public const EVENT_ARCHIVED = 'archived';
+
     public const EVENT_REVIEW_REQUESTED = 'review_requested';
+
     public const EVENT_RESUBMITTED = 'resubmitted';
 
     public function durationDays(): int
@@ -153,7 +161,7 @@ class ListingLifecycleService
      */
     public function submitForReview(Listing $listing, User $actor, string $trigger = 'owner_edit'): Listing
     {
-        if (!in_array($listing->status, ['active', 'rejected', 'expired', 'inactive'], true)) {
+        if (! in_array($listing->status, ['active', 'rejected', 'expired', 'inactive'], true)) {
             return $listing;
         }
 
@@ -187,7 +195,7 @@ class ListingLifecycleService
         return DB::transaction(function () use ($listing, $actor) {
             $listing->refresh();
 
-            if (!$listing->canBeReactivated()) {
+            if (! $listing->canBeReactivated()) {
                 return $listing;
             }
 
@@ -372,7 +380,7 @@ class ListingLifecycleService
      */
     protected function notifySafely(?User $user, object $notification, string $context): void
     {
-        if (!$user) {
+        if (! $user) {
             return;
         }
 

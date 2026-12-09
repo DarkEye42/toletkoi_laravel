@@ -71,9 +71,10 @@ class Subscription extends Model
 
     public function daysUntilExpiry()
     {
-        if (!$this->isActive()) {
+        if (! $this->isActive()) {
             return 0;
         }
+
         return now()->diffInDays($this->ends_at);
     }
 }

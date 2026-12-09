@@ -98,7 +98,7 @@ class BarikoiServiceTest extends TestCase
         config(['services.barikoi.key' => null]);
         Cache::flush();
 
-        $service = new BarikoiService();
+        $service = new BarikoiService;
 
         $this->assertFalse($service->isConfigured());
         $this->assertSame('', $service->getApiKey());
@@ -110,7 +110,7 @@ class BarikoiServiceTest extends TestCase
         config(['services.barikoi.key' => null]);
         Http::fake();
 
-        $service = new BarikoiService();
+        $service = new BarikoiService;
 
         $this->assertSame([], $service->autocomplete('Gulshan'));
         $this->assertNull($service->geocode('Gulshan, Dhaka'));

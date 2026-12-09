@@ -3,12 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\UserProfile;
-use App\Models\UserPreference;
-use App\Models\CreditWallet;
-use Spatie\Permission\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase

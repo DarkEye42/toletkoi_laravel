@@ -14,19 +14,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('property_images', function (Blueprint $table) {
-            if (!Schema::hasColumn('property_images', 'thumbnail_path')) {
+            if (! Schema::hasColumn('property_images', 'thumbnail_path')) {
                 $table->string('thumbnail_path')->nullable()->after('path');
             }
 
-            if (!Schema::hasColumn('property_images', 'width')) {
+            if (! Schema::hasColumn('property_images', 'width')) {
                 $table->unsignedInteger('width')->nullable()->after('is_primary');
             }
 
-            if (!Schema::hasColumn('property_images', 'height')) {
+            if (! Schema::hasColumn('property_images', 'height')) {
                 $table->unsignedInteger('height')->nullable()->after('width');
             }
 
-            if (!Schema::hasColumn('property_images', 'size')) {
+            if (! Schema::hasColumn('property_images', 'size')) {
                 $table->unsignedInteger('size')->nullable()->after('height');
             }
         });

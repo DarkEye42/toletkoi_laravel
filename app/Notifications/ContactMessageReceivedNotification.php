@@ -26,11 +26,11 @@ class ContactMessageReceivedNotification extends Notification implements ShouldQ
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New contact form message: ' . $this->contactMessage->subject)
+            ->subject('New contact form message: '.$this->contactMessage->subject)
             ->greeting('New website enquiry')
-            ->line('From: ' . $this->contactMessage->name . ' <' . $this->contactMessage->email . '>')
-            ->line('Phone: ' . ($this->contactMessage->phone ?: 'Not provided'))
-            ->line('Subject: ' . $this->contactMessage->subject)
+            ->line('From: '.$this->contactMessage->name.' <'.$this->contactMessage->email.'>')
+            ->line('Phone: '.($this->contactMessage->phone ?: 'Not provided'))
+            ->line('Subject: '.$this->contactMessage->subject)
             ->line($this->contactMessage->message);
     }
 }

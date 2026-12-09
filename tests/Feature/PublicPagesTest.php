@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\Listing;
-use App\Models\PropertyType;
-use App\Models\Division;
-use App\Models\District;
 use App\Models\Area;
-use App\Models\User;
 use App\Models\BlogPost;
+use App\Models\District;
+use App\Models\Division;
+use App\Models\Listing;
+use App\Models\PropertySubtype;
+use App\Models\PropertyType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -96,7 +97,7 @@ class PublicPagesTest extends TestCase
     {
         $user = User::factory()->create();
         $propertyType = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment', 'icon' => '🏢']);
-        $propertySubtype = \App\Models\PropertySubtype::create(['property_type_id' => $propertyType->id, 'name' => '2 BHK', 'name_bn' => '২ বিএইচকে', 'slug' => '2-bhk']);
+        $propertySubtype = PropertySubtype::create(['property_type_id' => $propertyType->id, 'name' => '2 BHK', 'name_bn' => '২ বিএইচকে', 'slug' => '2-bhk']);
         $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka']);
         $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan', 'division_id' => $division->id]);
         $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1', 'district_id' => $district->id]);
@@ -128,7 +129,7 @@ class PublicPagesTest extends TestCase
     {
         $user = User::factory()->create();
         $propertyType = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment', 'icon' => '🏢']);
-        $propertySubtype = \App\Models\PropertySubtype::create(['property_type_id' => $propertyType->id, 'name' => '2 BHK', 'name_bn' => '২ বিএইচকে', 'slug' => '2-bhk']);
+        $propertySubtype = PropertySubtype::create(['property_type_id' => $propertyType->id, 'name' => '2 BHK', 'name_bn' => '২ বিএইচকে', 'slug' => '2-bhk']);
         $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka']);
         $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan', 'division_id' => $division->id]);
         $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1', 'district_id' => $district->id]);

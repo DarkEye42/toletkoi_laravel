@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,37 +26,37 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (!Schema::hasTable('listings')) {
+        if (! Schema::hasTable('listings')) {
             return;
         }
 
         Schema::table('listings', function (Blueprint $table) {
-            if (!Schema::hasColumn('listings', 'published_at')) {
+            if (! Schema::hasColumn('listings', 'published_at')) {
                 $table->timestamp('published_at')->nullable()->after('rejection_reason');
             }
 
-            if (!Schema::hasColumn('listings', 'expires_at')) {
+            if (! Schema::hasColumn('listings', 'expires_at')) {
                 $table->timestamp('expires_at')->nullable()->after('published_at');
             }
 
-            if (!Schema::hasColumn('listings', 'reviewed_at')) {
+            if (! Schema::hasColumn('listings', 'reviewed_at')) {
                 $table->timestamp('reviewed_at')->nullable()->after('expires_at');
             }
 
-            if (!Schema::hasColumn('listings', 'approved_by')) {
+            if (! Schema::hasColumn('listings', 'approved_by')) {
                 $table->foreignId('approved_by')->nullable()->after('reviewed_at')
                     ->constrained('users')->nullOnDelete();
             }
 
-            if (!Schema::hasColumn('listings', 'reminder_25_sent_at')) {
+            if (! Schema::hasColumn('listings', 'reminder_25_sent_at')) {
                 $table->timestamp('reminder_25_sent_at')->nullable()->after('approved_by');
             }
 
-            if (!Schema::hasColumn('listings', 'reminder_28_sent_at')) {
+            if (! Schema::hasColumn('listings', 'reminder_28_sent_at')) {
                 $table->timestamp('reminder_28_sent_at')->nullable()->after('reminder_25_sent_at');
             }
 
-            if (!Schema::hasColumn('listings', 'publication_cycle')) {
+            if (! Schema::hasColumn('listings', 'publication_cycle')) {
                 $table->unsignedInteger('publication_cycle')->default(1)->after('reminder_28_sent_at');
             }
         });
@@ -68,7 +69,7 @@ return new class extends Migration
         $this->widenStatusEnum();
         $this->backfillPublicationDates();
 
-        if (!Schema::hasTable('listing_lifecycle_events')) {
+        if (! Schema::hasTable('listing_lifecycle_events')) {
             Schema::create('listing_lifecycle_events', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('listing_id')->constrained()->cascadeOnDelete();
@@ -85,7 +86,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('contact_messages')) {
+        if (! Schema::hasTable('contact_messages')) {
             Schema::create('contact_messages', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
@@ -148,7 +149,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'sqlite') {
             $table = DB::selectOne("SELECT sql FROM sqlite_master WHERE type='table' AND name='listings'");
 
-            if (!$table) {
+            if (! $table) {
                 return;
             }
 
@@ -175,12 +176,12 @@ return new class extends Migration
                 [$widened]
             );
             DB::statement('PRAGMA writable_schema = OFF');
-            DB::statement('PRAGMA schema_version = ' . (DB::selectOne('PRAGMA schema_version')->schema_version + 1));
+            DB::statement('PRAGMA schema_version = '.(DB::selectOne('PRAGMA schema_version')->schema_version + 1));
 
             return;
         }
 
-        $list = "'" . implode("','", self::STATUSES) . "'";
+        $list = "'".implode("','", self::STATUSES)."'";
         DB::statement("ALTER TABLE listings MODIFY status ENUM({$list}) NOT NULL DEFAULT 'pending'");
     }
 
@@ -204,7 +205,7 @@ return new class extends Migration
 
                     DB::table('listings')->where('id', $row->id)->update([
                         'published_at' => $created,
-                        'expires_at' => \Illuminate\Support\Carbon::parse($created)->addDays($durationDays),
+                        'expires_at' => Carbon::parse($created)->addDays($durationDays),
                     ]);
                 }
             });
@@ -216,7 +217,7 @@ return new class extends Migration
      */
     protected function addContactUnlockUniqueIndex(): void
     {
-        if (!Schema::hasTable('contact_unlocks')) {
+        if (! Schema::hasTable('contact_unlocks')) {
             return;
         }
 
@@ -238,7 +239,7 @@ return new class extends Migration
             Schema::table('contact_unlocks', function (Blueprint $table) {
                 $table->unique(['user_id', 'lead_id'], 'contact_unlocks_user_lead_unique');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // The index already exists on databases that ran this migration
             // before the index name was fixed.
         }

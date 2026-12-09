@@ -27,7 +27,7 @@ class ListingRejectedNotification extends Notification implements ShouldQueue
     {
         return [
             'title' => 'Listing needs attention',
-            'message' => "\"{$this->listing->title}\" was rejected: " . ($this->listing->rejection_reason ?: 'Not specified'),
+            'message' => "\"{$this->listing->title}\" was rejected: ".($this->listing->rejection_reason ?: 'Not specified'),
             'listing_id' => $this->listing->id,
             'action_url' => route('dashboard.listings.edit', $this->listing),
         ];
@@ -36,11 +36,11 @@ class ListingRejectedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your listing needs attention — ' . $this->listing->title)
+            ->subject('Your listing needs attention — '.$this->listing->title)
             ->greeting("Hello {$notifiable->name}!")
             ->line('Your listing was not approved in its current form.')
             ->line("**{$this->listing->title}**")
-            ->line('Reason: ' . ($this->listing->rejection_reason ?: 'Not specified'))
+            ->line('Reason: '.($this->listing->rejection_reason ?: 'Not specified'))
             ->line('You can edit the listing and submit it for review again from your dashboard.')
             ->action('Manage Listings', route('dashboard.listings.index'))
             ->salutation('Best regards, The ToLetKoi Team');

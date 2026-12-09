@@ -182,7 +182,7 @@ class Listing extends Model
         return $query->where('status', 'active')
             ->where(function ($q) {
                 $q->whereNull('expires_at')
-                  ->orWhere('expires_at', '>', now());
+                    ->orWhere('expires_at', '>', now());
             });
     }
 
@@ -194,19 +194,19 @@ class Listing extends Model
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true)
-                     ->where(function ($q) {
-                         $q->whereNull('featured_until')
-                           ->orWhere('featured_until', '>', now());
-                     });
+            ->where(function ($q) {
+                $q->whereNull('featured_until')
+                    ->orWhere('featured_until', '>', now());
+            });
     }
 
     public function scopePromoted($query)
     {
         return $query->where('is_promoted', true)
-                     ->where(function ($q) {
-                         $q->whereNull('promoted_until')
-                           ->orWhere('promoted_until', '>', now());
-                     });
+            ->where(function ($q) {
+                $q->whereNull('promoted_until')
+                    ->orWhere('promoted_until', '>', now());
+            });
     }
 
     public function scopeForRent($query)
@@ -252,16 +252,16 @@ class Listing extends Model
      */
     public function getUrlParams(): ?array
     {
-        if (!$this->district || !$this->area || !$this->propertyType || !$this->propertySubtype) {
+        if (! $this->district || ! $this->area || ! $this->propertyType || ! $this->propertySubtype) {
             return null;
         }
 
         return [
-            'district'     => $this->district->slug,
-            'area'         => $this->area->slug,
+            'district' => $this->district->slug,
+            'area' => $this->area->slug,
             'propertyType' => $this->propertyType->slug,
             'propertySubtype' => $this->propertySubtype->slug,
-            'listing'      => $this->slug,
+            'listing' => $this->slug,
         ];
     }
 
@@ -281,7 +281,8 @@ class Listing extends Model
     public function getPrimaryImageUrl()
     {
         $primaryImage = $this->primaryImage;
-        return $primaryImage ? asset('storage/' . $primaryImage->path) : null;
+
+        return $primaryImage ? asset('storage/'.$primaryImage->path) : null;
     }
 
     public function getAddressAttribute()
@@ -292,12 +293,13 @@ class Listing extends Model
             $this->district->name ?? null,
             $this->division->name ?? null,
         ]);
+
         return implode(', ', $parts);
     }
 
     public function getFormattedPriceAttribute()
     {
-        return '৳' . number_format((float) $this->price);
+        return '৳'.number_format((float) $this->price);
     }
 
     public function isPublished(): bool

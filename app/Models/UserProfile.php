@@ -87,6 +87,6 @@ class UserProfile extends Model
 
     public function getAvatarUrl()
     {
-        return $this->avatar ? asset('storage/' . $this->avatar) : null;
+        return $this->avatar ? asset('storage/'.$this->avatar) : null;
     }
 }

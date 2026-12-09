@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Area;
-use App\Models\Division;
+use App\Models\BlogPost;
 use App\Models\District;
+use App\Models\Division;
 use App\Models\Listing;
 use App\Models\PropertyType;
-use App\Models\BlogPost;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -31,11 +31,11 @@ class HomeController extends Controller
             ->get();
 
         $propertyTypes = PropertyType::withCount('listings')
-            ->whereHas('listings', fn($q) => $q->published())
+            ->whereHas('listings', fn ($q) => $q->published())
             ->get();
 
         $divisions = Division::withCount('listings')
-            ->whereHas('listings', fn($q) => $q->published())
+            ->whereHas('listings', fn ($q) => $q->published())
             ->get();
 
         $popularAreas = Area::where('is_popular', true)
@@ -141,7 +141,7 @@ class HomeController extends Controller
         $areas = Area::where('name', 'like', "%{$query}%")
             ->limit(10)
             ->get(['id', 'name', 'name_bn', 'district_id'])
-            ->map(fn($a) => [
+            ->map(fn ($a) => [
                 'id' => $a->id,
                 'name' => $a->name,
                 'name_bn' => $a->name_bn,
@@ -152,7 +152,7 @@ class HomeController extends Controller
         $districts = District::where('name', 'like', "%{$query}%")
             ->limit(5)
             ->get(['id', 'name', 'division_id'])
-            ->map(fn($d) => [
+            ->map(fn ($d) => [
                 'id' => $d->id,
                 'name' => $d->name,
                 'type' => 'district',

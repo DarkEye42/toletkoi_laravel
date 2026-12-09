@@ -48,7 +48,7 @@ class VerificationController extends Controller
 
         // KYC documents are private by design: store them on the local disk
         // (not the public/storage symlink) with a random filename.
-        $path = $file->store('verifications/' . $user->id, 'local');
+        $path = $file->store('verifications/'.$user->id, 'local');
 
         DB::transaction(function () use ($user, $validated, $file, $path) {
             $verification = Verification::create([

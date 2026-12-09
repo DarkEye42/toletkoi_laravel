@@ -63,6 +63,6 @@ class PaymentTransaction extends Model
 
     public function generateOrderId()
     {
-        return 'TLK-' . strtoupper(uniqid());
+        return 'TLK-'.strtoupper(uniqid());
     }
 }

@@ -8,10 +8,12 @@ use App\Models\District;
 use App\Models\Favorite;
 use App\Models\Listing;
 use App\Models\ListingView;
+use App\Models\User;
 use App\Notifications\ContactUnlockedNotification;
 use App\Services\CreditService;
 use App\Services\ListingService;
 use App\Services\SearchService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,7 +42,7 @@ class ListingController extends Controller
      */
     public function show(District $district, $area, $propertyType, $propertySubtype, Listing $listing)
     {
-        if (!$listing->isPublished()) {
+        if (! $listing->isPublished()) {
             abort(404);
         }
 
@@ -59,7 +61,7 @@ class ListingController extends Controller
         // Validate that the URL slugs match the listing's actual relationships.
         // This prevents access via stale/incorrect slugs while keeping SEO-friendly URLs.
         if (
-            !$listing->district || !$listing->area || !$listing->propertyType || !$listing->propertySubtype ||
+            ! $listing->district || ! $listing->area || ! $listing->propertyType || ! $listing->propertySubtype ||
             $listing->district->slug !== $district->slug ||
             $listing->area->slug !== $area ||
             $listing->propertyType->slug !== $propertyType ||
@@ -107,18 +109,18 @@ class ListingController extends Controller
      */
     public function unlockContact(Request $request, Listing $listing)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
-        abort_if(!$user, 401, 'Unauthenticated.');
+        abort_if(! $user, 401, 'Unauthenticated.');
 
-        if (!$listing->isPublished()) {
+        if (! $listing->isPublished()) {
             return response()->json([
                 'success' => false,
                 'message' => 'This listing is no longer available.',
             ], 404);
         }
 
-        if (!$listing->contact_phone && !$listing->contact_email) {
+        if (! $listing->contact_phone && ! $listing->contact_email) {
             return response()->json([
                 'success' => false,
                 'message' => 'This listing has no contact information available.',
@@ -139,10 +141,10 @@ class ListingController extends Controller
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 404);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             // Lost a race against a concurrent unlock; the unique index means
             // the contact is already available and no double charge occurred.
-            if (!$this->creditService->hasUnlocked($user, $listing)) {
+            if (! $this->creditService->hasUnlocked($user, $listing)) {
                 throw $e;
             }
 

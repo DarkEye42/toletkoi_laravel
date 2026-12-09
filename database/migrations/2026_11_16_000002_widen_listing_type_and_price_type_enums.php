@@ -21,7 +21,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (!Schema::hasTable('listings')) {
+        if (! Schema::hasTable('listings')) {
             return;
         }
 
@@ -33,8 +33,8 @@ return new class extends Migration
         }
 
         if (DB::getDriverName() === 'mysql' || DB::getDriverName() === 'mariadb') {
-            $listingTypes = "'" . implode("','", self::LISTING_TYPES) . "'";
-            $priceTypes = "'" . implode("','", self::PRICE_TYPES) . "'";
+            $listingTypes = "'".implode("','", self::LISTING_TYPES)."'";
+            $priceTypes = "'".implode("','", self::PRICE_TYPES)."'";
 
             DB::statement("ALTER TABLE listings MODIFY listing_type ENUM({$listingTypes}) NOT NULL DEFAULT 'rent'");
             DB::statement("ALTER TABLE listings MODIFY price_type ENUM({$priceTypes}) NOT NULL DEFAULT 'monthly'");
@@ -57,19 +57,19 @@ return new class extends Migration
     {
         $table = DB::selectOne("SELECT sql FROM sqlite_master WHERE type='table' AND name='listings'");
 
-        if (!$table) {
+        if (! $table) {
             return;
         }
 
         $original = (string) $table->sql;
-        $list = "'" . implode("','", $allowed) . "'";
+        $list = "'".implode("','", $allowed)."'";
 
         if (str_contains($original, $list)) {
             return;
         }
 
         $widened = preg_replace(
-            "/check\s*\(\s*[`\"']?" . preg_quote($column, '/') . "[`\"']?\s+in\s*\([^)]*\)\s*\)/i",
+            "/check\s*\(\s*[`\"']?".preg_quote($column, '/')."[`\"']?\s+in\s*\([^)]*\)\s*\)/i",
             "check ({$column} in ({$list}))",
             $original,
             1
@@ -85,6 +85,6 @@ return new class extends Migration
             [$widened]
         );
         DB::statement('PRAGMA writable_schema = OFF');
-        DB::statement('PRAGMA schema_version = ' . (DB::selectOne('PRAGMA schema_version')->schema_version + 1));
+        DB::statement('PRAGMA schema_version = '.(DB::selectOne('PRAGMA schema_version')->schema_version + 1));
     }
 };

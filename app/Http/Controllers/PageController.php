@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CmsPage;
-use App\Models\Listing;
-use App\Models\SubscriptionPlan;
 use App\Models\CreditPackage;
-use Illuminate\Http\Request;
+use App\Models\SubscriptionPlan;
 
 class PageController extends Controller
 {

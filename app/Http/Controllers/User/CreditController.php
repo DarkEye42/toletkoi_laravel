@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\CreditWallet;
-use App\Models\CreditTransaction;
 use App\Models\CreditPackage;
+use App\Models\CreditTransaction;
+use App\Models\CreditWallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class CreditController extends Controller
 {
@@ -35,7 +34,7 @@ class CreditController extends Controller
 
     public function purchase(Request $request, CreditPackage $package)
     {
-        if (!$package->is_active) {
+        if (! $package->is_active) {
             return back()->withErrors(['error' => 'This package is no longer available.']);
         }
 

@@ -38,7 +38,7 @@ class PropertyImage extends Model
     // Helpers
     public function getUrl()
     {
-        return asset('storage/' . $this->path);
+        return asset('storage/'.$this->path);
     }
 
     /**
@@ -47,7 +47,7 @@ class PropertyImage extends Model
      */
     public function getThumbnailUrl(): string
     {
-        return asset('storage/' . ($this->thumbnail_path ?: $this->path));
+        return asset('storage/'.($this->thumbnail_path ?: $this->path));
     }
 
     /**
@@ -55,12 +55,12 @@ class PropertyImage extends Model
      */
     public function getReadableSize(): ?string
     {
-        if (!$this->size) {
+        if (! $this->size) {
             return null;
         }
 
         return $this->size >= 1048576
-            ? round($this->size / 1048576, 2) . ' MB'
-            : round($this->size / 1024) . ' KB';
+            ? round($this->size / 1048576, 2).' MB'
+            : round($this->size / 1024).' KB';
     }
 }

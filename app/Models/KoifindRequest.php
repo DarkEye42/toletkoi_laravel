@@ -142,6 +142,6 @@ class KoifindRequest extends Model
 
     public function hasAiAnalysis()
     {
-        return !empty($this->ai_analysis);
+        return ! empty($this->ai_analysis);
     }
 }

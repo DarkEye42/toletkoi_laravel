@@ -10,6 +10,7 @@ use App\Models\PropertySubtype;
 use App\Models\PropertyType;
 use App\Models\User;
 use App\Models\Verification;
+use App\Models\VerificationType;
 use App\Notifications\VerificationReviewedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -36,11 +37,11 @@ class NotificationDeliveryTest extends TestCase
 
     protected function makeListing(User $owner): Listing
     {
-        $type = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-' . uniqid(), 'icon' => 'apartment']);
-        $subtype = PropertySubtype::create(['property_type_id' => $type->id, 'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-' . uniqid()]);
-        $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-' . uniqid()]);
-        $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-' . uniqid(), 'division_id' => $division->id]);
-        $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-' . uniqid(), 'district_id' => $district->id]);
+        $type = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment-'.uniqid(), 'icon' => 'apartment']);
+        $subtype = PropertySubtype::create(['property_type_id' => $type->id, 'name' => 'Family flat', 'name_bn' => 'ফ্যামিলি ফ্ল্যাট', 'slug' => 'family-flat-'.uniqid()]);
+        $division = Division::create(['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'slug' => 'dhaka-'.uniqid()]);
+        $district = District::create(['name' => 'Gulshan', 'name_bn' => 'গুলশান', 'slug' => 'gulshan-'.uniqid(), 'division_id' => $division->id]);
+        $area = Area::create(['name' => 'Gulshan 1', 'name_bn' => 'গুলশান ১', 'slug' => 'gulshan-1-'.uniqid(), 'district_id' => $district->id]);
 
         return Listing::create([
             'user_id' => $owner->id,
@@ -50,7 +51,7 @@ class NotificationDeliveryTest extends TestCase
             'district_id' => $district->id,
             'area_id' => $area->id,
             'title' => 'Notification Delivery Listing',
-            'slug' => 'notification-delivery-' . uniqid(),
+            'slug' => 'notification-delivery-'.uniqid(),
             'description' => 'Listing used to verify database notification delivery.',
             'listing_type' => 'rent',
             'price' => 25000,
@@ -90,7 +91,7 @@ class NotificationDeliveryTest extends TestCase
         $listing = $this->makeListing($owner);
 
         $this->actingAs($admin)
-            ->post('/admin/listings/' . $listing->id . '/approve')
+            ->post('/admin/listings/'.$listing->id.'/approve')
             ->assertRedirect();
 
         $this->assertSame(1, $owner->fresh()->notifications()->count());
@@ -101,9 +102,9 @@ class NotificationDeliveryTest extends TestCase
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
 
-        $type = \App\Models\VerificationType::create([
+        $type = VerificationType::create([
             'name' => 'NID',
-            'slug' => 'nid-' . uniqid(),
+            'slug' => 'nid-'.uniqid(),
             'is_active' => true,
         ]);
 

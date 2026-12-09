@@ -10,7 +10,6 @@ use App\Models\PropertyType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminCategoryController extends Controller
@@ -78,9 +77,9 @@ class AdminCategoryController extends Controller
 
     public function toggleType(PropertyType $propertyType): RedirectResponse
     {
-        $propertyType->update(['is_active' => !$propertyType->is_active]);
+        $propertyType->update(['is_active' => ! $propertyType->is_active]);
 
-        return back()->with('success', "Category \"{$propertyType->name}\" " . ($propertyType->is_active ? 'activated' : 'deactivated') . '.');
+        return back()->with('success', "Category \"{$propertyType->name}\" ".($propertyType->is_active ? 'activated' : 'deactivated').'.');
     }
 
     public function storeSubtype(Request $request, PropertyType $propertyType): RedirectResponse
@@ -94,7 +93,7 @@ class AdminCategoryController extends Controller
         $baseSlug = Str::slug($validated['name']);
         $slug = $baseSlug;
         if (PropertySubtype::where('slug', $slug)->exists()) {
-            $slug = $propertyType->slug . '-' . $baseSlug;
+            $slug = $propertyType->slug.'-'.$baseSlug;
         }
         if (PropertySubtype::where('slug', $slug)->exists()) {
             return back()->withErrors(['name' => 'A subtype with this slug already exists.']);
@@ -114,8 +113,8 @@ class AdminCategoryController extends Controller
 
     public function toggleSubtype(PropertySubtype $propertySubtype): RedirectResponse
     {
-        $propertySubtype->update(['is_active' => !$propertySubtype->is_active]);
+        $propertySubtype->update(['is_active' => ! $propertySubtype->is_active]);
 
-        return back()->with('success', "Subtype \"{$propertySubtype->name}\" " . ($propertySubtype->is_active ? 'activated' : 'deactivated') . '.');
+        return back()->with('success', "Subtype \"{$propertySubtype->name}\" ".($propertySubtype->is_active ? 'activated' : 'deactivated').'.');
     }
 }

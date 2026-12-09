@@ -4,12 +4,9 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\KoiFindRequest as KoiFindFormRequest;
-use App\Models\KoifindRequest;
 use App\Models\Division;
-use App\Models\District;
-use App\Models\Area;
+use App\Models\KoifindRequest;
 use App\Models\PropertyType;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class KoiFindController extends Controller

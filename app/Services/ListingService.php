@@ -19,8 +19,7 @@ class ListingService
     public function __construct(
         protected ImageService $imageService,
         protected ListingLifecycleService $lifecycleService,
-    ) {
-    }
+    ) {}
 
     /**
      * Maximum gallery images per listing, configurable by admins.
@@ -52,7 +51,7 @@ class ListingService
 
             $this->createFeatureRecord($listing, $data);
 
-            if (!empty($data['images']) && is_array($data['images'])) {
+            if (! empty($data['images']) && is_array($data['images'])) {
                 $this->uploadImages($listing, $data['images']);
             }
 
@@ -95,7 +94,7 @@ class ListingService
 
             $this->updateFeatureRecord($listing, $data);
 
-            if (!empty($data['images']) && is_array($data['images'])) {
+            if (! empty($data['images']) && is_array($data['images'])) {
                 $this->uploadImages($listing, $data['images']);
             }
 
@@ -112,33 +111,33 @@ class ListingService
     protected function buildAttributes(array $data, ?User $user, bool $isCreate): array
     {
         $attributes = [
-            'property_type_id'        => $data['property_type_id'],
-            'property_subtype_id'     => $data['subtype_id'] ?? null,
-            'division_id'             => $data['division_id'],
-            'district_id'             => $data['district_id'],
-            'area_id'                 => $data['area_id'] ?? null,
-            'title'                   => $data['title'],
-            'title_bn'                => $data['title_bn'] ?? null,
-            'description'             => $data['description'],
-            'description_bn'          => $data['description_bn'] ?? null,
-            'listing_type'            => $data['listing_type'] ?? 'rent',
-            'price'                   => $data['price'],
-            'price_type'              => $data['price_type'] ?? 'monthly',
-            'bedrooms'                => $data['bedrooms'] ?? 0,
-            'bathrooms'               => $data['bathrooms'] ?? 0,
-            'balconies'               => $data['balconies'] ?? 0,
-            'floor_level'             => $data['floor_level'] ?? null,
-            'total_floors'            => $data['total_floors'] ?? null,
-            'area_sqft'               => $data['area_sqft'] ?? null,
-            'furnishing_status'       => $data['furnishing_status'] ?? 'unfurnished',
-            'address'                 => $data['address'],
-            'address_bn'              => $data['address_bn'] ?? null,
-            'lat'                     => $data['lat'] ?? null,
-            'lng'                     => $data['lng'] ?? null,
-            'contact_name'            => $data['contact_name'] ?? ($user?->name),
-            'contact_phone'           => $data['contact_phone'] ?? null,
-            'contact_email'           => $data['contact_email'] ?? ($user?->email),
-            'available_from'          => $data['available_from'] ?? null,
+            'property_type_id' => $data['property_type_id'],
+            'property_subtype_id' => $data['subtype_id'] ?? null,
+            'division_id' => $data['division_id'],
+            'district_id' => $data['district_id'],
+            'area_id' => $data['area_id'] ?? null,
+            'title' => $data['title'],
+            'title_bn' => $data['title_bn'] ?? null,
+            'description' => $data['description'],
+            'description_bn' => $data['description_bn'] ?? null,
+            'listing_type' => $data['listing_type'] ?? 'rent',
+            'price' => $data['price'],
+            'price_type' => $data['price_type'] ?? 'monthly',
+            'bedrooms' => $data['bedrooms'] ?? 0,
+            'bathrooms' => $data['bathrooms'] ?? 0,
+            'balconies' => $data['balconies'] ?? 0,
+            'floor_level' => $data['floor_level'] ?? null,
+            'total_floors' => $data['total_floors'] ?? null,
+            'area_sqft' => $data['area_sqft'] ?? null,
+            'furnishing_status' => $data['furnishing_status'] ?? 'unfurnished',
+            'address' => $data['address'],
+            'address_bn' => $data['address_bn'] ?? null,
+            'lat' => $data['lat'] ?? null,
+            'lng' => $data['lng'] ?? null,
+            'contact_name' => $data['contact_name'] ?? ($user?->name),
+            'contact_phone' => $data['contact_phone'] ?? null,
+            'contact_email' => $data['contact_email'] ?? ($user?->email),
+            'available_from' => $data['available_from'] ?? null,
             'is_immediately_available' => $data['is_immediately_available'] ?? true,
         ];
 
@@ -202,15 +201,15 @@ class ListingService
     {
         foreach ($paths as $path) {
             try {
-                if (!Storage::disk('public')->exists($path)) {
+                if (! Storage::disk('public')->exists($path)) {
                     continue;
                 }
 
-                if (!Storage::disk('public')->delete($path)) {
-                    \Illuminate\Support\Facades\Log::warning('Failed to delete listing image file.', ['path' => $path]);
+                if (! Storage::disk('public')->delete($path)) {
+                    Log::warning('Failed to delete listing image file.', ['path' => $path]);
                 }
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Error deleting listing image file.', [
+                Log::warning('Error deleting listing image file.', [
                     'path' => $path,
                     'error' => $e->getMessage(),
                 ]);
@@ -232,7 +231,7 @@ class ListingService
             $data['published_at'], $data['expires_at'], $data['reviewed_at'],
             $data['approved_by'], $data['publication_cycle'], $data['status'],
         );
-        $data['title'] = $data['title'] . ' (Copy)';
+        $data['title'] = $data['title'].' (Copy)';
         $data['subtype_id'] = $data['property_subtype_id'];
 
         $imageRecords = $original->images()
@@ -244,31 +243,31 @@ class ListingService
         $sortOrder = 0;
 
         foreach ($imageRecords as $img) {
-            if (!$img->path || !Storage::disk('public')->exists($img->path)) {
+            if (! $img->path || ! Storage::disk('public')->exists($img->path)) {
                 continue;
             }
 
             $filename = basename($img->path);
-            $newPath = 'listings/' . $listing->id . '/' . $filename;
+            $newPath = 'listings/'.$listing->id.'/'.$filename;
             Storage::disk('public')->put($newPath, Storage::disk('public')->get($img->path));
 
             $newThumbnailPath = null;
 
             if ($img->thumbnail_path && Storage::disk('public')->exists($img->thumbnail_path)) {
-                $newThumbnailPath = 'listings/' . $listing->id . '/thumbnails/' . basename($img->thumbnail_path);
+                $newThumbnailPath = 'listings/'.$listing->id.'/thumbnails/'.basename($img->thumbnail_path);
                 Storage::disk('public')->put($newThumbnailPath, Storage::disk('public')->get($img->thumbnail_path));
             }
 
             PropertyImage::create([
-                'listing_id'     => $listing->id,
-                'path'           => $newPath,
+                'listing_id' => $listing->id,
+                'path' => $newPath,
                 'thumbnail_path' => $newThumbnailPath,
-                'original_name'  => $img->original_name,
-                'sort_order'     => $sortOrder++,
-                'is_primary'     => $img->is_primary,
-                'width'          => $img->width,
-                'height'         => $img->height,
-                'size'           => $img->size,
+                'original_name' => $img->original_name,
+                'sort_order' => $sortOrder++,
+                'is_primary' => $img->is_primary,
+                'width' => $img->width,
+                'height' => $img->height,
+                'size' => $img->size,
             ]);
         }
 
@@ -306,7 +305,7 @@ class ListingService
     {
         $featuresData = $this->mapFeatureValues($data, true);
 
-        if (!empty($featuresData)) {
+        if (! empty($featuresData)) {
             $listing->features()->updateOrCreate(
                 ['listing_id' => $listing->id],
                 $featuresData
@@ -325,11 +324,11 @@ class ListingService
         $featuresData = [];
 
         foreach (self::FEATURE_KEYS as $key) {
-            if ($skipMissing && !array_key_exists($key, $data)) {
+            if ($skipMissing && ! array_key_exists($key, $data)) {
                 continue;
             }
 
-            $featuresData[$key] = !empty($data[$key]);
+            $featuresData[$key] = ! empty($data[$key]);
         }
 
         return $featuresData;
@@ -362,7 +361,7 @@ class ListingService
 
         try {
             foreach ($images as $index => $image) {
-                if (!$image instanceof UploadedFile) {
+                if (! $image instanceof UploadedFile) {
                     throw new \InvalidArgumentException(sprintf(
                         'Image at index %s must be an instance of %s, %s given.',
                         $index,
@@ -373,22 +372,22 @@ class ListingService
 
                 $processed = $this->imageService->processListingImage(
                     $image,
-                    'listings/' . $listing->id
+                    'listings/'.$listing->id
                 );
 
                 $storedPaths[] = $processed['path'];
                 $storedPaths[] = $processed['thumbnail_path'];
 
                 PropertyImage::create([
-                    'listing_id'     => $listing->id,
-                    'path'           => $processed['path'],
+                    'listing_id' => $listing->id,
+                    'path' => $processed['path'],
                     'thumbnail_path' => $processed['thumbnail_path'],
-                    'original_name'  => $image->getClientOriginalName(),
-                    'sort_order'     => $existingCount + $index,
-                    'is_primary'     => ($existingCount === 0 && $index === 0),
-                    'width'          => $processed['width'],
-                    'height'         => $processed['height'],
-                    'size'           => $processed['size'],
+                    'original_name' => $image->getClientOriginalName(),
+                    'sort_order' => $existingCount + $index,
+                    'is_primary' => ($existingCount === 0 && $index === 0),
+                    'width' => $processed['width'],
+                    'height' => $processed['height'],
+                    'size' => $processed['size'],
                 ]);
             }
         } catch (\Throwable $e) {
@@ -502,7 +501,7 @@ class ListingService
         $count = 1;
 
         while (Listing::withoutGlobalScopes()->where('slug', $slug)->exists()) {
-            $slug = $original . '-' . $count;
+            $slug = $original.'-'.$count;
             $count++;
         }
 

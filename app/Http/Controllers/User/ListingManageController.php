@@ -4,13 +4,15 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListingRequest;
+use App\Models\Division;
 use App\Models\Listing;
 use App\Models\PropertyImage;
 use App\Models\PropertyType;
-use App\Models\Division;
+use App\Services\ImageService;
 use App\Services\ListingLifecycleService;
 use App\Services\ListingService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 
 class ListingManageController extends Controller
@@ -70,7 +72,7 @@ class ListingManageController extends Controller
     /**
      * Collect the validated image uploads from the request.
      *
-     * @return array<int, \Illuminate\Http\UploadedFile>
+     * @return array<int, UploadedFile>
      */
     protected function uploadedImages(ListingRequest $request): array
     {
@@ -78,7 +80,7 @@ class ListingManageController extends Controller
 
         return array_values(array_filter(
             is_array($files) ? $files : [$files],
-            fn ($file) => $file instanceof \Illuminate\Http\UploadedFile && $file->isValid()
+            fn ($file) => $file instanceof UploadedFile && $file->isValid()
         ));
     }
 
@@ -178,7 +180,7 @@ class ListingManageController extends Controller
     {
         $this->authorize('update', $listing);
 
-        if (!$listing->canBeReactivated()) {
+        if (! $listing->canBeReactivated()) {
             return back()->withErrors([
                 'listing' => 'Only expired, inactive or rejected listings can be reactivated.',
             ]);
@@ -198,8 +200,8 @@ class ListingManageController extends Controller
         $this->authorize('manageImages', $listing);
 
         $request->validate([
-            'images' => ['required', 'array', 'max:' . $this->listingService->maxImages()],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:' . app(\App\Services\ImageService::class)->maxFileKilobytes()],
+            'images' => ['required', 'array', 'max:'.$this->listingService->maxImages()],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:'.app(ImageService::class)->maxFileKilobytes()],
         ]);
 
         $this->listingService->addImages($listing, $this->uploadedImages($request));

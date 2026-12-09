@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use App\Models\Listing;
-use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -28,10 +27,10 @@ class NewInquiryNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('New Inquiry on Your Listing')
             ->greeting("Hello {$this->listing->user->name}!")
-            ->line("Someone is interested in your listing:")
+            ->line('Someone is interested in your listing:')
             ->line("**{$this->listing->title}**")
             ->line("📍 {$this->listing->address}")
-            ->line("💰 ৳" . number_format($this->listing->price) . " / {$this->listing->price_type}")
+            ->line('💰 ৳'.number_format($this->listing->price)." / {$this->listing->price_type}")
             ->line("**Message:** {$this->message}")
             ->action('View Listing', $this->listing->getUrl())
             ->salutation('Best regards, The ToLetKoi Team');

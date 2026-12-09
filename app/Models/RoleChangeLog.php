@@ -53,6 +53,7 @@ class RoleChangeLog extends Model
         $data['previous_role'] = $this->previousRole?->name;
         $data['new_role'] = $this->newRole?->name;
         $data['changed_by_name'] = $this->changedBy?->name;
+
         return $data;
     }
 }

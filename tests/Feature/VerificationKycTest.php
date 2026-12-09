@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\Verification;
@@ -136,7 +135,7 @@ class VerificationKycTest extends TestCase
         $verification = $this->makeVerification($user, $this->makeType('nid'));
 
         $this->actingAs($admin)
-            ->post('/admin/verifications/' . $verification->id . '/approve')
+            ->post('/admin/verifications/'.$verification->id.'/approve')
             ->assertRedirect();
 
         $verification->refresh();
@@ -163,7 +162,7 @@ class VerificationKycTest extends TestCase
         $verification = $this->makeVerification($user, $this->makeType('nid'));
 
         $this->actingAs($admin)
-            ->post('/admin/verifications/' . $verification->id . '/reject', [
+            ->post('/admin/verifications/'.$verification->id.'/reject', [
                 'rejection_reason' => 'The document photo is blurred.',
             ])
             ->assertRedirect();
@@ -188,7 +187,7 @@ class VerificationKycTest extends TestCase
         $verification = $this->makeVerification($this->makeUser(), $this->makeType());
 
         $this->actingAs($admin)
-            ->post('/admin/verifications/' . $verification->id . '/reject', [])
+            ->post('/admin/verifications/'.$verification->id.'/reject', [])
             ->assertSessionHasErrors('rejection_reason');
 
         $this->assertSame('pending', $verification->fresh()->status);
@@ -204,7 +203,7 @@ class VerificationKycTest extends TestCase
         );
 
         $this->actingAs($admin)
-            ->post('/admin/verifications/' . $verification->id . '/approve')
+            ->post('/admin/verifications/'.$verification->id.'/approve')
             ->assertSessionHasErrors('verification');
 
         $this->assertSame('approved', $verification->fresh()->status);
@@ -227,7 +226,7 @@ class VerificationKycTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get('/admin/verifications/' . $verification->id . '/documents/' . $document->id)
+            ->get('/admin/verifications/'.$verification->id.'/documents/'.$document->id)
             ->assertDownload('nid.pdf');
     }
 
@@ -249,7 +248,7 @@ class VerificationKycTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get('/admin/verifications/' . $verification->id . '/documents/' . $document->id)
+            ->get('/admin/verifications/'.$verification->id.'/documents/'.$document->id)
             ->assertNotFound();
     }
 
@@ -267,7 +266,7 @@ class VerificationKycTest extends TestCase
         ]);
 
         $this->actingAs($this->makeUser())
-            ->get('/admin/verifications/' . $verification->id . '/documents/' . $document->id)
+            ->get('/admin/verifications/'.$verification->id.'/documents/'.$document->id)
             ->assertForbidden();
     }
 }

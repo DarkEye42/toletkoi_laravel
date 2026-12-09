@@ -4,7 +4,6 @@ namespace App\Services;
 
 use GdImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -91,8 +90,8 @@ class ImageService
         }
 
         $basename = Str::random(24);
-        $fullPath = trim($directory, '/') . '/' . $basename . '.webp';
-        $thumbPath = trim($directory, '/') . '/thumbs/' . $basename . '.webp';
+        $fullPath = trim($directory, '/').'/'.$basename.'.webp';
+        $thumbPath = trim($directory, '/').'/thumbs/'.$basename.'.webp';
 
         $disk = Storage::disk('public');
         $disk->put($fullPath, $full);
@@ -128,22 +127,22 @@ class ImageService
      */
     protected function assertUsableUpload(UploadedFile $file): void
     {
-        if (!$file->isValid()) {
+        if (! $file->isValid()) {
             throw new RuntimeException('The uploaded image is not a valid file upload.');
         }
 
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             throw new RuntimeException('The GD extension is required to process listing images.');
         }
 
         $mime = (string) $file->getMimeType();
-        if (!in_array($mime, self::ALLOWED_MIMES, true)) {
+        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
             throw new RuntimeException("Unsupported image type: {$mime}");
         }
 
         if ((int) $file->getSize() > $this->maxFileBytes()) {
             throw new RuntimeException(
-                'The uploaded image exceeds the ' . $this->maxFileKilobytes() . 'KB limit.'
+                'The uploaded image exceeds the '.$this->maxFileKilobytes().'KB limit.'
             );
         }
 
@@ -156,7 +155,7 @@ class ImageService
         [$width, $height] = [(int) $info[0], (int) $info[1]];
 
         if ($width < self::MIN_EDGE || $height < self::MIN_EDGE) {
-            throw new RuntimeException('Images must be at least ' . self::MIN_EDGE . 'x' . self::MIN_EDGE . ' pixels.');
+            throw new RuntimeException('Images must be at least '.self::MIN_EDGE.'x'.self::MIN_EDGE.' pixels.');
         }
 
         if ($width * $height > self::MAX_SOURCE_PIXELS) {
@@ -172,7 +171,7 @@ class ImageService
         $real = $file->getRealPath();
         $image = @imagecreatefromstring((string) file_get_contents($real));
 
-        if (!$image instanceof GdImage) {
+        if (! $image instanceof GdImage) {
             throw new RuntimeException('Failed to decode the uploaded image.');
         }
 
@@ -187,7 +186,7 @@ class ImageService
      */
     protected function applyExifOrientation(UploadedFile $file, GdImage $image): GdImage
     {
-        if ($file->getMimeType() !== 'image/jpeg' || !function_exists('exif_read_data')) {
+        if ($file->getMimeType() !== 'image/jpeg' || ! function_exists('exif_read_data')) {
             return $image;
         }
 
@@ -253,7 +252,7 @@ class ImageService
      */
     protected function encodeWebp(GdImage $image, int $quality): string
     {
-        if (!function_exists('imagewebp')) {
+        if (! function_exists('imagewebp')) {
             throw new RuntimeException('WebP encoding is not available in this GD build.');
         }
 
@@ -261,7 +260,7 @@ class ImageService
         $ok = imagewebp($image, null, $quality);
         $bytes = (string) ob_get_clean();
 
-        if (!$ok || $bytes === '') {
+        if (! $ok || $bytes === '') {
             throw new RuntimeException('Failed to encode the image as WebP.');
         }
 

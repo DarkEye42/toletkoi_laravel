@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\User;
-use App\Models\UserProfile;
-use App\Models\UserPreference;
-use App\Models\UserRole;
 use App\Models\CreditWallet;
+use App\Models\User;
+use App\Models\UserPreference;
+use App\Models\UserProfile;
+use App\Models\UserRole;
 use App\Notifications\WelcomeNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +63,7 @@ class RegisterController extends Controller
             $roleSlug = $validated['role'];
             $role = Role::where('slug', $roleSlug)->first();
 
-            if (!$role) {
+            if (! $role) {
                 $role = Role::create([
                     'name' => ucfirst($roleSlug),
                     'slug' => $roleSlug,

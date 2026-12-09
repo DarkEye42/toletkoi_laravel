@@ -1,8 +1,15 @@
 <?php
 
+use App\Http\Middleware\EnsureListingOwner;
+use App\Http\Middleware\ForceTunnelRoot;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,24 +33,24 @@ return Application::configure(basePath: dirname(__DIR__))
         // Must run after TrustProxies so X-Forwarded-Host/Proto are trusted.
         // Fixes Storage::disk('public')->url() + asset() emitting
         // http://localhost:8000 behind an https dev tunnel (mixed-content).
-        $middleware->append(\App\Http\Middleware\ForceTunnelRoot::class);
+        $middleware->append(ForceTunnelRoot::class);
 
         // Spatie Permission middleware aliases.
         // NOTE: spatie/laravel-permission v6 moved these into the `Middleware`
         // namespace (singular). The previous `Middlewares` path does not exist
         // and threw a BindingResolutionException on every role-protected route.
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'listing.owner' => \App\Http\Middleware\EnsureListingOwner::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'listing.owner' => EnsureListingOwner::class,
         ]);
 
         // Redirect guests to login for web pages; API routes get JSON 401.
         $middleware->redirectGuestsTo(fn ($request) => $request->expectsJson() || $request->is('api/*') ? null : '/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, \Illuminate\Http\Request $request) {
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
             }

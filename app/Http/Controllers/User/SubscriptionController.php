@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\SubscriptionPlan;
 use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +20,7 @@ class SubscriptionController extends Controller
 
     public function subscribe(Request $request, SubscriptionPlan $plan)
     {
-        if (!$plan->is_active) {
+        if (! $plan->is_active) {
             return back()->withErrors(['error' => 'This plan is no longer available.']);
         }
 

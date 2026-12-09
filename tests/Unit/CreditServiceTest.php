@@ -2,14 +2,13 @@
 
 namespace Tests\Unit;
 
+use App\Exceptions\InsufficientCreditException;
 use App\Models\CreditWallet;
-use App\Models\CreditTransaction;
-use App\Models\ContactUnlock;
-use App\Models\Listing;
-use App\Models\User;
-use App\Models\PropertyType;
-use App\Models\Division;
 use App\Models\District;
+use App\Models\Division;
+use App\Models\Listing;
+use App\Models\PropertyType;
+use App\Models\User;
 use App\Services\CreditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -23,7 +22,7 @@ class CreditServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new CreditService();
+        $this->service = new CreditService;
     }
 
     public function test_get_wallet_creates_wallet_if_missing(): void
@@ -109,7 +108,7 @@ class CreditServiceTest extends TestCase
 
         $listing = $this->createActiveListing();
 
-        $this->expectException(\App\Exceptions\InsufficientCreditException::class);
+        $this->expectException(InsufficientCreditException::class);
         $this->service->deductForUnlock($user, $listing);
     }
 
@@ -139,7 +138,7 @@ class CreditServiceTest extends TestCase
             'division_id' => $division->id,
             'district_id' => $district->id,
             'title' => 'Test Listing',
-            'slug' => 'test-listing-' . uniqid(),
+            'slug' => 'test-listing-'.uniqid(),
             'description' => 'A test listing',
             'listing_type' => 'rent',
             'price' => 20000,

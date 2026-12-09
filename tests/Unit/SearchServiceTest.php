@@ -2,13 +2,12 @@
 
 namespace Tests\Unit;
 
+use App\Models\Area;
+use App\Models\District;
+use App\Models\Division;
 use App\Models\Listing;
 use App\Models\PropertyType;
-use App\Models\Division;
-use App\Models\District;
-use App\Models\Area;
 use App\Models\User;
-use App\Models\ListingFeature;
 use App\Services\SearchService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -19,16 +18,21 @@ class SearchServiceTest extends TestCase
     use RefreshDatabase;
 
     protected SearchService $service;
+
     protected $user;
+
     protected $propertyType;
+
     protected $division;
+
     protected $district;
+
     protected $area;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new SearchService();
+        $this->service = new SearchService;
 
         $this->user = User::factory()->create();
         $this->propertyType = PropertyType::create(['name' => 'Apartment', 'name_bn' => 'অ্যাপার্টমেন্ট', 'slug' => 'apartment', 'icon' => '🏢']);
@@ -70,7 +74,7 @@ class SearchServiceTest extends TestCase
 
         $this->createListing(['title' => 'CTG Place', 'division_id' => $otherDivision->id, 'district_id' => $otherDistrict->id]);
 
-        $request = Request::create('/search?division_id=' . $this->division->id);
+        $request = Request::create('/search?division_id='.$this->division->id);
         $results = $this->service->search($request)->get();
 
         $this->assertCount(1, $results);
@@ -144,7 +148,7 @@ class SearchServiceTest extends TestCase
             'district_id' => $this->district->id,
             'area_id' => $this->area->id,
             'title' => 'Test Listing',
-            'slug' => 'test-' . uniqid(),
+            'slug' => 'test-'.uniqid(),
             'description' => 'A test listing',
             'listing_type' => 'rent',
             'price' => 20000,

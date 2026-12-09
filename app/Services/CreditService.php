@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\CreditWallet;
+use App\Exceptions\InsufficientCreditException;
+use App\Models\ContactUnlock;
 use App\Models\CreditTransaction;
-use App\Models\User;
+use App\Models\CreditWallet;
 use App\Models\Listing;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class CreditService
@@ -25,7 +27,7 @@ class CreditService
     {
         $subscription = $user->activeSubscription;
 
-        if (!$subscription || !$subscription->plan) {
+        if (! $subscription || ! $subscription->plan) {
             return false;
         }
 
@@ -35,7 +37,7 @@ class CreditService
             return false;
         }
 
-        $unlocksUsed = \App\Models\ContactUnlock::where('user_id', $user->id)
+        $unlocksUsed = ContactUnlock::where('user_id', $user->id)
             ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->count();
 
@@ -59,6 +61,7 @@ class CreditService
     public function getBalance(User $user): int
     {
         $wallet = $this->getWallet($user);
+
         return (int) ($wallet->balance ?? 0);
     }
 
@@ -68,11 +71,11 @@ class CreditService
      * Returns the credit transaction, or null when the contact was already
      * unlocked (or the user owns the listing) so callers never double-charge.
      *
-     * @throws \App\Exceptions\InsufficientCreditException
+     * @throws InsufficientCreditException
      */
     public function deductForUnlock(User $user, Listing $listing): ?CreditTransaction
     {
-        if (!$listing->isPublished()) {
+        if (! $listing->isPublished()) {
             throw new \DomainException('This listing is not available for contact unlock.');
         }
 
@@ -114,7 +117,7 @@ class CreditService
             $lockedWallet = CreditWallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedWallet->balance < $unlockCost) {
-                throw new \App\Exceptions\InsufficientCreditException(
+                throw new InsufficientCreditException(
                     $unlockCost,
                     $lockedWallet->balance
                 );
@@ -142,7 +145,7 @@ class CreditService
 
     public function hasUnlocked(User $user, Listing $listing): bool
     {
-        return \App\Models\ContactUnlock::where('user_id', $user->id)
+        return ContactUnlock::where('user_id', $user->id)
             ->where('lead_id', $listing->id)
             ->exists();
     }
@@ -189,9 +192,9 @@ class CreditService
     /**
      * Record a contact unlock entry.
      */
-    protected function createUnlockRecord(User $user, Listing $listing, int $creditsUsed): \App\Models\ContactUnlock
+    protected function createUnlockRecord(User $user, Listing $listing, int $creditsUsed): ContactUnlock
     {
-        return \App\Models\ContactUnlock::create([
+        return ContactUnlock::create([
             'user_id' => $user->id,
             'lead_id' => $listing->id,
             'credits_used' => $creditsUsed,

@@ -44,7 +44,7 @@ class BarikoiMapController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
 
-        if (!$this->barikoi->isConfigured()) {
+        if (! $this->barikoi->isConfigured()) {
             return response()->json([
                 'places' => [],
                 'configured' => false,
@@ -81,7 +81,7 @@ class BarikoiMapController extends Controller
             'address' => ['required', 'string', 'min:3', 'max:255'],
         ]);
 
-        if (!$this->barikoi->isConfigured()) {
+        if (! $this->barikoi->isConfigured()) {
             return response()->json([
                 'configured' => false,
                 'message' => 'Geocoding is unavailable: no map API key is configured.',
@@ -126,7 +126,7 @@ class BarikoiMapController extends Controller
             ], 422);
         }
 
-        if (!$this->barikoi->isConfigured()) {
+        if (! $this->barikoi->isConfigured()) {
             return response()->json([
                 'configured' => false,
                 'message' => 'Reverse geocoding is unavailable: no map API key is configured.',
