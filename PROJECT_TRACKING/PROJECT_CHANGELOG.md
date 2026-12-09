@@ -1,4 +1,24 @@
 ## 2026-12-10
+### Phase 05 Completion - Payments, Credits, Subscriptions & Promotions
+#### Added
+- Gateway abstraction with `manual`, local `fake`, and config-gated SSLCommerz drivers; signed fake callbacks, CSRF exemption verified per driver.
+- Credit packages (5 seeded) with server-side pricing, pending payment creation, idempotent fulfilment, ledger entries and revenue records.
+- Tenant/owner subscription catalog (9 plans, no generic plans) with monthly/yearly pricing, immediate replacement of the active plan, free-plan activation and plan entitlements for listing count, image count and monthly contact unlocks.
+- Listing promotions: owner-only boost/featured/premium checkout, config durations/prices, active-promotion repurchase block, `promotions:expire` daily schedule and listing flag cleanup.
+- Admin finance dashboard (`/admin/finance`) with 7/30/90-day filters, gross/fees/refunds/net/payments/GPM, source and daily breakdown, manual mark-paid, full/partial refunds and audit logging.
+- Auditable wallet ledger: registration bonus is recorded as `bonus`, `credits:backfill-ledger` creates idempotent opening entries, and payment history uses status labels/badges with receipt links.
+- `PaymentTransaction::statusLabel()` / `statusBadgeClass()` with legacy lowercase status support.
+
+#### Verified
+- `php artisan test` - **275 passed / 887 assertions**.
+- `php artisan migrate:fresh --seed --force` - all migrations/seeders green; 5 credit packages, 9 subscription plans, 0 generic plans.
+- Browser QA at 1440px: fake credit, subscription and promotion payments succeed once; manual credit stays pending until admin mark-paid; finance totals and history labels update; zero unexpected console/network errors.
+- `vendor\bin\pint --dirty` passed.
+
+#### Deferred
+- Live SSLCommerz and mobile-wallet credentials/callback testing.
+- Growth features (referrals, promo codes, UTM attribution, paid verification) remain out of Phase 05 scope.
+
 ### Phase 04 Completion — Role Model, Registration & Dashboard Pages
 #### Fixed
 - **Role switch enforcement:** `RoleSwitchController` now allows only Landlord/Renter/Tenant (`SWITCHABLE_SLUGS`), accepts `target_role` (falls back to `role`), requires the source role to be switchable + active, validates the target role against the switchable allow-list, and returns 403 for fixed roles. Role changes run in a transaction that resets `user_roles` primary/active flags, updates/creates the target row, syncs Spatie roles and writes a `switch` entry to `role_change_logs`.

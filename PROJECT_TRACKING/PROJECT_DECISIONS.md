@@ -754,3 +754,21 @@ Architecture:
                     MySQL/MariaDB
                          |
                   Future Flutter App
+
+---
+
+## DEC-017: Phase 05 Payment & Monetization Invariants
+
+- **Date:** 2026-12-10
+- **Decision:** All payment, credit, subscription and promotion fulfilment goes through a server-owned gateway/service layer with idempotent success handling.
+- **Status:** Active
+
+### Rules
+
+- **Gateway abstraction:** products, prices, durations and credit quantities are resolved server-side from config/database; client-supplied amounts or product identifiers are never trusted.
+- **Idempotent fulfilment:** a payment can produce credits, a subscription, a promotion and revenue exactly once, even when a callback or manual confirmation is repeated.
+- **One active subscription per user and one active promotion per listing:** paid replacement cancels the previous active record immediately; no proration.
+- **Manual refunds never reverse credits or subscriptions;** a refund of an active promotion revokes it immediately, including partial refunds.
+- **Every money movement is auditable:** payment transactions, revenue entries, credit ledger entries and admin finance actions are retained with actor/time context.
+- **Callbacks are verified by the gateway driver, not CSRF;** SSLCommerz remains disabled unless credentials and a public HTTPS callback are configured.
+

@@ -1,8 +1,26 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-12-10 (Phase 04 complete — role model, dashboards, dashboard pages)
+**Last Updated:** 2026-12-10 (Phase 05 complete — payments, credits, subscriptions, promotions)
 
-## Latest: Phase 04 Completion [COMPLETE]
+## Latest: Phase 05 Completion [COMPLETE]
+
+### Delivered
+- **Payments:** gateway abstraction (`manual`, `fake`, config-gated SSLCommerz), server-side product pricing, signed callbacks, idempotent fulfilment and revenue entries.
+- **Credits:** 5 packages, pending checkout, wallet credits/ledger, payment history labels and receipt links.
+- **Subscriptions:** 9 tenant/owner plans with monthly/yearly checkout, free activation, one-active-plan replacement and listing/image/contact-unlock entitlements.
+- **Promotions:** boost/featured/premium listing checkout, one-active-promotion guard, daily `promotions:expire` schedule and flag cleanup.
+- **Admin finance:** `/admin/finance` 7/30/90-day dashboard, manual mark-paid, full/partial refunds with audit logging and promotion revocation.
+- **Ledger audit:** registration bonus recorded as `bonus`; idempotent `credits:backfill-ledger`.
+- **Tests:** full suite **275 passed / 887 assertions**; Pint passed. Browser QA on admin finance, fake credit/subscription/promotion checkout and manual mark-paid with zero unexpected console/network errors.
+
+### Next Tasks
+1. **Phase 06 - Trust, AI, KoiFind:** verification polish, AI matching, KoiFind stabilization (current model/schema mismatch), rental agreements.
+2. **Phase 07 - Property Management SaaS:** buildings, units, tenants, maintenance, rent.
+3. **Phase 08 - Flutter/Dart app** after the web platform is locked.
+4. **Phase 09 - QA, security, deployment:** live gateway credentials/callback, production hardening.
+5. **Carry-over:** live SSLCommerz testing, activity-history UI, messages, social login credentials.
+
+## Previous: Phase 04 Completion [COMPLETE]
 
 ### Delivered
 - **Spec-compliant role model** — switchable roles are exactly Landlord, Renter and Tenant; all 6 transitions work and fixed roles (Property Manager, Service Provider, Agent, Corporate, Staff, Admin, Super Admin, Premium Landlord) get server-side 403. `RoleSeeder` now seeds Renter + missing fixed roles and corrects flags on reseed.

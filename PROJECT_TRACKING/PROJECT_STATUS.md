@@ -1,8 +1,29 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-10 (Phase 04 complete — role model, dashboards, dashboard pages)
+**Last Updated:** 2026-12-10 (Phase 05 complete — payments, credits, subscriptions, promotions)
 
-## Latest: Phase 04 Complete (2026-12-10)
+## Latest: Phase 05 Complete (2026-12-10)
+
+### Verified
+- `php artisan test` — **275 passed / 887 assertions**.
+- `vendor\bin\pint --dirty` — passed.
+- Fresh database: 19 migrations + seeders green; 5 credit packages, 9 subscription plans, 0 generic plans; `credits:backfill-ledger` created 3 opening entries; `promotions:expire` idempotent.
+- Browser QA (headless Chromium, 1440px): admin finance dashboard, fake credit purchase, fake subscription, fake listing promotion, manual credit + admin mark-paid all work; zero unexpected console/network errors.
+
+### Delivered
+- **Gateway abstraction:** manual (admin confirmation), fake (local signed callback), SSLCommerz (config-gated, disabled without credentials). Product prices, durations and fulfilment are server-side only.
+- **Credits:** 5 seeded packages, pending payment creation, idempotent wallet credit, ledger entries, revenue records and receipt/history UI.
+- **Subscriptions:** tenant/owner plan catalog (9 plans), monthly/yearly checkout, free-plan activation, immediate replacement of the previous active plan, and entitlements for listings, images and monthly contact unlocks.
+- **Promotions:** owner-only boost/featured/premium checkout, active-promotion repurchase block, automatic expiry via `promotions:expire` (daily 00:15), listing flag cleanup.
+- **Admin finance:** 7/30/90-day revenue overview, source/daily breakdown, manual mark-paid, full/partial refunds with audit logs and promotion revocation.
+- **Audit/ledger:** registration bonus recorded as `bonus`, idempotent `credits:backfill-ledger`, status label/badge helpers, legacy `completed` status support.
+
+### Deferred
+- Live SSLCommerz/mobile-wallet credentials and public HTTPS callback verification.
+- Growth features (referrals, promo codes, campaigns, UTM/funnel) and paid verification remain out of Phase 05 scope.
+- Messages/activity history remain deferred from Phase 04.
+
+## Previous: Phase 04 Complete (2026-12-10)
 
 ### Verified
 - `php artisan test` — **236 passed / 713 assertions**.
@@ -224,7 +245,7 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
   - `Role::create` missing `slug` field for Spatie v6 → added `'slug' => 'tenant'`
   - `RegisterController` redirect route `profile.edit` → `dashboard.profile.edit` (actual route name)
 
-## Overall Completion: ~40% (web platform + dashboards complete; phases 05-09 pending)
+## Overall Completion: ~45% (web platform + dashboards + monetization complete; phases 06-09 pending)
 
 | Phase | Status | Completion |
 |-------|--------|------------|
@@ -233,13 +254,13 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
 | Phase 02 - Laravel Web Platform | ✅ COMPLETE | 100% |
 | Phase 03 - Admin Dashboard | ✅ COMPLETE | 100% (file manager + expiry UI shipped) |
 | Phase 04 - User Dashboards & Roles | ✅ COMPLETE | 100% (role-aware host/seeker perspectives + role switch, notifications, verification) |
-| Phase 05 - Monetization & Payments | ⬜ NOT STARTED | 0% |
+| Phase 05 - Monetization & Payments | ✅ COMPLETE | 100% (credits, subscriptions, promotions, revenue, admin finance) |
 | Phase 06 - Trust, AI, KoiFind | ⬜ NOT STARTED | 0% |
 | Phase 07 - Property Management SaaS | ⬜ NOT STARTED | 0% |
 | Phase 08 - Flutter/Dart App | ⬜ NOT STARTED | 0% |
 | Phase 09 - QA, Security, Deploy | ⬜ NOT STARTED | 0% |
 
-## Current Phase: Phase 02 - Laravel Web Platform ✅ COMPLETE + UI Redesign ✅ COMPLETE
+## Current Phase: Phase 05 - Monetization & Payments ✅ COMPLETE
 
 ### ✅ Phase 02 + UI Redesign Completed Items
 - **87+ routes** registered and verified (81 original + 6 Barikoi proxy routes)

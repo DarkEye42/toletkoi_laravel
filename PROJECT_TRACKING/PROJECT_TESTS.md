@@ -5,6 +5,39 @@
 - `vendor\bin\pint` — completed (style normalisation applied).
 - Browser QA (headless Chromium): landlord `/dashboard/inquiries` (Inquiries Received), `/dashboard/payments`, `/dashboard/search-history` (5 viewed listings), `/dashboard/support` all render 200, zero console errors, zero failed requests.
 
+## 2026-12-10 (Phase 05 completion verification) - VERIFIED
+### Commands
+- `php artisan test` - **275 passed, 887 assertions**.
+- `php artisan test --filter=CreditLedgerTest` - **2 passed, 8 assertions**.
+- `php artisan test --filter=PaymentHistoryTest` - **1 passed, 4 assertions**.
+- `php artisan test --filter=AdminFinanceTest` - **8 passed, 41 assertions**.
+- `vendor\bin\pint --dirty` - passed.
+- `php artisan migrate:fresh --seed --force` - all 19 migrations and seeders completed; `credits:backfill-ledger` created 3 opening entries; `promotions:expire` expired 0.
+- Database smoke: 5 credit packages, 9 subscription plans, 0 generic legacy plans, `admin@toletkoi.com` present.
+
+### Phase 05 coverage
+- `PaymentGatewayTest` (8): constants/payable relation, promotion active scope, plan audience scope, fake/manual availability, SSLCommerz disabled without credentials, signed fake callback, invalid signature rejection, unknown gateway 404.
+- `CreditPurchaseFlowTest` (4): server-side package price, idempotent successful credit fulfilment, failed callback does not credit, inactive package/unknown gateway rejected.
+- `SubscriptionCheckoutTest` (5): audience-filtered plans, paid checkout + replacement, previous subscription cancelled immediately, free activation without payment, inactive/missing-cycle rejection.
+- `PlanEntitlementTest` (4): free owner listing cap, unlimited plans, plan image limit over global setting, plan contact-unlock allowance.
+- `PromotionCheckoutTest` (7): owner-only promote page, config pricing, successful flags + repurchase block, premium/boost flag sets, invalid type/duration rejection, expiry command.
+- `AdminFinanceTest` (8): revenue dashboard, range filtering, manual mark-paid + one-time fulfilment, non-manual rejection, full/partial refunds, over-refund rejection, non-admin denial.
+- `CreditLedgerTest` (2): registration bonus writes an auditable `bonus` transaction; `credits:backfill-ledger` is idempotent.
+- `PaymentHistoryTest` (1): uppercase status labels render and foreign payments stay hidden.
+- Existing suites kept green: `CreditServiceTest`, `CreditServiceTest` Feature, `DashboardPagesTest`, `RentalMvpWorkflowTest`, `ListingLifecycleTest`.
+
+### Browser QA (headless Chromium)
+- Admin `/admin/finance` 200: stat cards (gross/fees/refunds/net/payments/GPM), source + daily breakdown, recent payments; zero console errors and zero failed requests.
+- Fake credit purchase (Starter, ৳49): payment `SUCCESS`, wallet credited once, `/dashboard/payments` shows `Success`; finance gross became ৳49.
+- Fake subscription (Tenant Basic monthly, ৳99): payment `SUCCESS`; one active `Tenant Basic` subscription ending 2027-01-10.
+- Fake promotion (listing 8, 3-day Boost, ৳49): payment `SUCCESS`, promotion active, `is_promoted` set, repeat visit returns 422 "already has an active promotion".
+- Manual credit purchase (Standard, ৳129): created `PENDING`; admin Mark Paid fulfilled it once; finance gross became ৳326 with credit/promotion/subscription source split.
+- Only observed console/network error was the intentional 422 from the blocked repeat-promotion check.
+
+### Not Verified
+- SSLCommerz live checkout cannot be exercised here (no credentials or public HTTPS callback); the driver is implemented and disabled without config.
+- Browser screenshots with the skill's default 762px viewport show the dashboard sidebar overlapping content (pre-existing responsive/build issue, unrelated to Phase 05); 1440px finance screenshot renders correctly.
+
 ### Phase 04 coverage
 - `RoleSwitchTest` expanded to **20 tests**: all 6 Landlord/Renter/Tenant transitions, 403 denial for fixed roles (Admin, Property Manager, Service Provider, Agent, Premium Landlord, Staff), denial when targeting a fixed or inactive role, JSON `POST /api/v1/me/switch-role` context (`role.slug`/`role.name`/`perspective`), API 403, guest redirect, `RoleChangeLog` serialization, profile switcher visibility for switchable roles and absence for privileged/agent roles.
 - `AuthenticationTest` +6: Renter registration, phone required, Admin/Super Admin/Staff cannot self-register, register page offers Renter without privileged options.
