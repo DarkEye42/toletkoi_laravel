@@ -127,19 +127,19 @@
     }
 
     .btn-secondary {
-        @apply bg-[#49beff] text-white hover:bg-[#23afdb] active:scale-95 shadow-sm;
+        @apply bg-secondary text-white hover:bg-secondary-dark active:scale-95 shadow-sm;
     }
 
     .btn-success {
-        @apply bg-[#13deb9] text-white hover:bg-[#0fc9a7] active:scale-95 shadow-sm;
+        @apply bg-success text-white hover:brightness-95 active:scale-95 shadow-sm;
     }
 
     .btn-warning {
-        @apply bg-[#ffae1f] text-white hover:bg-[#e69b1a] active:scale-95 shadow-sm;
+        @apply bg-warning text-white hover:brightness-95 active:scale-95 shadow-sm;
     }
 
     .btn-danger {
-        @apply bg-[#fa896b] text-white hover:bg-[#f9745a] active:scale-95 shadow-sm;
+        @apply bg-danger text-white hover:brightness-90 active:scale-95 shadow-sm;
     }
 
     .btn-outline {
@@ -168,23 +168,23 @@
     }
 
     .badge-secondary {
-        @apply bg-[#e8f7ff] text-[#49beff];
+        @apply bg-secondary-light text-secondary;
     }
 
     .badge-success {
-        @apply bg-[#e6fffa] text-[#13deb9];
+        @apply bg-success-light text-success;
     }
 
     .badge-warning {
-        @apply bg-[#fef5e5] text-[#ffae1f];
+        @apply bg-warning-light text-warning;
     }
 
     .badge-danger {
-        @apply bg-[#fbf2ef] text-[#fa896b];
+        @apply bg-danger-light text-danger;
     }
 
     .badge-info {
-        @apply bg-[#ebf3fe] text-[#539bff];
+        @apply bg-info-light text-info;
     }
 
     .badge-dark {

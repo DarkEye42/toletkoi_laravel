@@ -31,7 +31,7 @@
                  method: 'POST',
                  headers: {
                      'Content-Type': 'application/json',
-                     'X-CSRF-TOKEN': document.querySelector('meta[name=\"csrf-token\"]')?.content,
+                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content,
                      'X-Requested-With': 'XMLHttpRequest',
                      'Accept': 'application/json',
                  },
@@ -481,7 +481,7 @@
         // Custom primary marker
         const primaryIcon = L.divIcon({
             className: 'custom-barikoi-marker',
-            html: '<div style="width:36px;height:36px;background:#ff385c;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><i class="material-icons" style="transform:rotate(45deg);color:#fff;font-size:16px;">home</i></div>',
+            html: '<div style="width:36px;height:36px;background:#00a1ff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><i class="material-icons" style="transform:rotate(45deg);color:#fff;font-size:16px;">home</i></div>',
             iconSize: [36, 36],
             iconAnchor: [18, 36],
             popupAnchor: [0, -36],

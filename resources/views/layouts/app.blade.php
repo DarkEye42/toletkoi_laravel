@@ -37,7 +37,7 @@
     {{-- Leaflet CSS for Map Search (Barikoi tiles) --}}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <style>
-        .barikoi-map .leaflet-control-attribution a { color: #ff385c; }
+        .barikoi-map .leaflet-control-attribution a { color: #00a1ff; }
     </style>
 
     {{-- Additional Styles --}}
