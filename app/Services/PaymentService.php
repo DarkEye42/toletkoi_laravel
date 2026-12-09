@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidPaymentCallbackException;
+use App\Models\AuditLog;
 use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
 use App\Models\Listing;
@@ -184,6 +185,129 @@ class PaymentService
 
             return $payment->fresh();
         });
+    }
+
+    public function markPaidManually(PaymentTransaction $payment, User $admin): PaymentTransaction
+    {
+        return DB::transaction(function () use ($payment, $admin) {
+            $payment = PaymentTransaction::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($payment->isCompleted()) {
+                return $payment;
+            }
+
+            if (! in_array($payment->status, [PaymentTransaction::CREATED, PaymentTransaction::PENDING], true)) {
+                throw new RuntimeException('This payment can no longer be confirmed.');
+            }
+
+            $payment->update([
+                'status' => PaymentTransaction::SUCCESS,
+                'payment_method' => 'manual',
+                'gateway_transaction_id' => 'MANUAL-'.$admin->id.'-'.now()->timestamp,
+                'paid_at' => now(),
+                'gateway_response' => array_merge((array) $payment->gateway_response, [
+                    'confirmed_by' => $admin->id,
+                ]),
+            ]);
+
+            $this->fulfill($payment);
+            $this->recordRevenue($payment);
+
+            return $payment->fresh();
+        });
+    }
+
+    public function refund(PaymentTransaction $payment, float $amount, User $admin, ?string $reason = null): PaymentTransaction
+    {
+        return DB::transaction(function () use ($payment, $amount, $admin, $reason) {
+            $payment = PaymentTransaction::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($payment->status, [PaymentTransaction::SUCCESS, PaymentTransaction::PARTIALLY_REFUNDED], true)) {
+                throw new RuntimeException('Only successful payments can be refunded.');
+            }
+
+            $amount = round($amount, 2);
+            $remaining = round((float) $payment->amount - (float) $payment->refunded_amount, 2);
+
+            if ($amount <= 0 || $amount > $remaining) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Refund amount must be greater than zero and no more than the remaining balance.',
+                ]);
+            }
+
+            $oldStatus = $payment->status;
+            $oldRefunded = (float) $payment->refunded_amount;
+            $refunded = round($oldRefunded + $amount, 2);
+            $status = $refunded >= (float) $payment->amount
+                ? PaymentTransaction::REFUNDED
+                : PaymentTransaction::PARTIALLY_REFUNDED;
+
+            $payment->update([
+                'status' => $status,
+                'refunded_amount' => $refunded,
+            ]);
+
+            $revenue = $payment->revenueEntry;
+
+            if ($revenue) {
+                $metadata = (array) $revenue->metadata;
+                $refunds = (array) ($metadata['refunds'] ?? []);
+                $refunds[] = [
+                    'amount' => $amount,
+                    'reason' => $reason,
+                    'admin_id' => $admin->id,
+                    'refunded_at' => now()->toIso8601String(),
+                ];
+
+                $revenue->update([
+                    'refund_amount' => $refunded,
+                    'net_amount' => round((float) $revenue->gross_amount - (float) $revenue->gateway_fee - $refunded, 2),
+                    'metadata' => array_merge($metadata, ['refunds' => $refunds]),
+                ]);
+            }
+
+            $this->revokePromotionForRefund($payment);
+
+            AuditLog::log(
+                'payment.refunded',
+                $payment,
+                ['status' => $oldStatus, 'refunded_amount' => $oldRefunded],
+                ['status' => $status, 'refunded_amount' => $refunded, 'amount' => $amount, 'reason' => $reason],
+                $admin->id
+            );
+
+            return $payment->fresh();
+        });
+    }
+
+    protected function revokePromotionForRefund(PaymentTransaction $payment): void
+    {
+        $promotion = ListingPromotion::where('payment_transaction_id', $payment->id)
+            ->where('status', ListingPromotion::STATUS_ACTIVE)
+            ->first();
+
+        if (! $promotion) {
+            return;
+        }
+
+        $typeConfig = config("promotions.types.{$promotion->type}", []);
+        $update = [];
+
+        if (! empty($typeConfig['flag_boost'])) {
+            $update['is_promoted'] = false;
+            $update['promoted_until'] = null;
+        }
+
+        if (! empty($typeConfig['flag_featured'])) {
+            $update['is_featured'] = false;
+            $update['featured_until'] = null;
+        }
+
+        if ($update !== [] && $promotion->listing) {
+            $promotion->listing->update($update);
+        }
+
+        $promotion->update(['status' => ListingPromotion::STATUS_CANCELLED]);
     }
 
     public function gatewayFee(PaymentTransaction $payment): float

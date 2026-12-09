@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCmsPageController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminReportController;
@@ -327,6 +328,14 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
         // Overview
         Route::get('/', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
+
+        // Finance
+        Route::get('/finance', [AdminFinanceController::class, 'index'])
+            ->name('finance.index');
+        Route::post('/finance/payments/{paymentTransaction}/mark-paid', [AdminFinanceController::class, 'markPaid'])
+            ->name('finance.mark-paid');
+        Route::post('/finance/payments/{paymentTransaction}/refund', [AdminFinanceController::class, 'refund'])
+            ->name('finance.refund');
 
         // Listing moderation
         Route::get('/listings', [AdminListingController::class, 'index'])

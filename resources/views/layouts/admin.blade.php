@@ -19,6 +19,7 @@
                 ['route' => 'admin.blog.index', 'label' => 'Blog Posts', 'icon' => 'article'],
                 ['route' => 'admin.blog.comments', 'label' => 'Comments', 'icon' => 'forum'],
                 ['route' => 'admin.cms.index', 'label' => 'CMS Pages', 'icon' => 'description'],
+                ['route' => 'admin.finance.index', 'label' => 'Finance', 'icon' => 'account_balance_wallet'],
                 ['route' => 'admin.reports.index', 'label' => 'Reports', 'icon' => 'bar_chart'],
             ],
         ],
