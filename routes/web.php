@@ -398,6 +398,7 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
 
         // Verification pricing
         Route::get('/verification-types', [AdminVerificationTypeController::class, 'index'])
+            ->middleware('can:manage verification pricing')
             ->name('verification-types.index');
         Route::patch('/verification-types/{verificationType}', [AdminVerificationTypeController::class, 'update'])
             ->middleware('can:manage verification pricing')

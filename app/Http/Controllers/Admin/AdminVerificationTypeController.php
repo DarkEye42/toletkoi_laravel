@@ -12,8 +12,6 @@ class AdminVerificationTypeController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()?->can('manage verification pricing'), 403);
-
         return view('admin.verification-types.index', [
             'types' => VerificationType::orderBy('kind')->orderBy('name')->get(),
         ]);
