@@ -9,6 +9,7 @@ use App\Models\VerificationType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class VerificationController extends Controller
 {
@@ -19,7 +20,9 @@ class VerificationController extends Controller
             ->with(['verificationType', 'documents'])
             ->latest()
             ->get();
-        $verificationTypes = VerificationType::where('is_active', true)->get();
+        $verificationTypes = VerificationType::where('is_active', true)
+            ->where('kind', VerificationType::KIND_DOCUMENT)
+            ->get();
 
         return view('dashboard.verification', compact('verifications', 'verificationTypes'));
     }
@@ -27,7 +30,7 @@ class VerificationController extends Controller
     public function submit(Request $request)
     {
         $validated = $request->validate([
-            'verification_type_id' => ['required', 'exists:verification_types,id'],
+            'verification_type_id' => ['required', Rule::exists('verification_types', 'id')->where('kind', VerificationType::KIND_DOCUMENT)],
             'document' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ]);
 
