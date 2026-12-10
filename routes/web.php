@@ -40,6 +40,7 @@ use App\Http\Controllers\User\ListingManageController;
 use App\Http\Controllers\User\ListingPromotionController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\PaymentHistoryController;
+use App\Http\Controllers\User\PhoneVerificationController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoleSwitchController;
 use App\Http\Controllers\User\SavedSearchController;
@@ -269,7 +270,12 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Verification
     Route::get('/verification', [VerificationController::class, 'index'])->name('verification.index');
     Route::post('/verification/{verificationType}/checkout', [VerificationController::class, 'checkout'])->name('dashboard.verification.checkout');
+    Route::post('/verification/{verification}/evidence', [VerificationController::class, 'evidence'])->name('dashboard.verification.evidence');
     Route::post('/verification/submit', [VerificationController::class, 'submit'])->name('verification.submit');
+
+    // Phone OTP Verification
+    Route::post('/verification/phone/send', [PhoneVerificationController::class, 'send'])->name('dashboard.verification.phone.send');
+    Route::post('/verification/phone/verify', [PhoneVerificationController::class, 'verify'])->name('dashboard.verification.phone.verify');
 });
 
 /*

@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Http\Controllers\Concerns\HandlesPaymentInitiation;
 use App\Http\Controllers\Controller;
 use App\Models\Verification;
 use App\Models\VerificationDocument;
 use App\Models\VerificationType;
-use App\Http\Controllers\Concerns\HandlesPaymentInitiation;
+use App\Services\PaymentService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use App\Services\PaymentService;
 
 class VerificationController extends Controller
 {
@@ -79,7 +80,48 @@ class VerificationController extends Controller
         return back()->with('success', 'Verification document submitted! It will be reviewed within 24-48 hours.');
     }
 
-    public function checkout(Request $request, VerificationType $verificationType, PaymentService $payments): \Illuminate\Http\RedirectResponse
+    public function evidence(Request $request, Verification $verification): RedirectResponse
+    {
+        abort_unless($verification->user_id === $request->user()->id, 404);
+
+        $validated = $request->validate([
+            'documents' => ['required', 'array', 'min:1'],
+            'documents.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'geo_lat' => ['nullable', 'numeric'],
+            'geo_lng' => ['nullable', 'numeric'],
+            'geo_address' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $user = Auth::user();
+
+        foreach ($validated['documents'] as $file) {
+            $path = $file->store('verifications/'.$user->id, 'local');
+
+            VerificationDocument::create([
+                'verification_id' => $verification->id,
+                'path' => $path,
+                'original_name' => $file->getClientOriginalName(),
+                'mime_type' => (string) $file->getMimeType(),
+                'size' => (int) $file->getSize(),
+            ]);
+        }
+
+        if (isset($validated['geo_lat'], $validated['geo_lng'])) {
+            $verification->metadata = array_merge(
+                $verification->metadata ?? [],
+                [
+                    'geo_lat' => $validated['geo_lat'],
+                    'geo_lng' => $validated['geo_lng'],
+                    'geo_address' => $validated['geo_address'] ?? '',
+                ]
+            );
+            $verification->save();
+        }
+
+        return back()->with('success', 'Evidence uploaded! It will be reviewed within 24-48 hours.');
+    }
+
+    public function checkout(Request $request, VerificationType $verificationType, PaymentService $payments): RedirectResponse
     {
         $data = $request->validate([
             'gateway' => ['required', 'string'],
