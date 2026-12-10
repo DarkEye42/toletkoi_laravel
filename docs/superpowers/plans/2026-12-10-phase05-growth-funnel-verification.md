@@ -136,7 +136,7 @@ Add to `tests/Concerns/CreatesDashboardFixtures.php`, with `use Spatie\Permissio
 protected function makeAdmin(?string $permission = null): User
 {
     $admin = $this->verifiedUser();
-    $role = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web'], ['slug' => 'admin']);
 
     if ($permission !== null) {
         Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
@@ -219,7 +219,7 @@ Expected: FAIL — 404, route not defined.
 
 - [ ] **Step 3: Add the permission, routes, controller and view**
 
-Add `manage verification pricing` to `$permissions` in `RoleSeeder` under the Financial block. Register both routes inside the admin group with `->middleware('can:manage verification pricing')` on the PATCH only (the GET stays readable by `role:Admin|Super Admin`).
+Add `manage verification pricing` to `$permissions` in `RoleSeeder` under the Financial block. Register both routes inside the admin group, each carrying `->middleware('can:manage verification pricing')` — a plain `Admin` without that permission gets 403 on the page as well as on PATCH (the brief's test 3 binds here).
 
 `AdminVerificationTypeController::index(Request $request): View` returns `view('admin.verification-types.index', ['types' => VerificationType::orderBy('kind')->orderBy('name')->get()])`. (Order by `name`, **not** `sort_order` — `verification_types` has no `sort_order` column despite the model's `$fillable` listing it; verified against `2026_09_15_000006_create_services_rental_tables.php`.)
 
