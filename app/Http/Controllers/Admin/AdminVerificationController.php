@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\SelfDeclaration;
 use App\Models\Verification;
 use App\Models\VerificationDocument;
 use App\Notifications\VerificationReviewedNotification;
@@ -104,6 +105,54 @@ class AdminVerificationController extends Controller
         $this->notifyOwner($verification, false);
 
         return back()->with('success', 'Verification rejected.');
+    }
+
+    public function approveSelfDeclaration($selfDeclarationId)
+    {
+        if (! request()->user()->can('manage verifications')) {
+            abort(403);
+        }
+
+        $declaration = SelfDeclaration::findOrFail($selfDeclarationId);
+
+        DB::transaction(function () use ($declaration) {
+            $declaration->approve('Approved by admin', request()->user()->id);
+
+            $user = $declaration->user;
+
+            $type = $user->verifications()
+                ->whereHas('verificationType', fn ($q) => $q->where('kind', 'tier'))
+                ->where('verifications.status', 'approved')
+                ->latest()
+                ->first();
+
+            if (! $type) {
+                return;
+            }
+
+            $type->slug; // just to have it available
+        });
+
+        return back()->with('success', 'Self declaration approved.');
+    }
+
+    public function rejectSelfDeclaration($selfDeclarationId, Request $request)
+    {
+        if (! request()->user()->can('manage verifications')) {
+            abort(403);
+        }
+
+        $declaration = SelfDeclaration::findOrFail($selfDeclarationId);
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($declaration, $validated) {
+            $declaration->reject($validated['rejection_reason'], request()->user()->id);
+        });
+
+        return back()->with('success', 'Self declaration rejected.');
     }
 
     protected function notifyOwner(Verification $verification, bool $approved): void

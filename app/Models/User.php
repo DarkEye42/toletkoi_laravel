@@ -107,6 +107,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * User's verifications.
+     */
+    public function verifications()
+    {
+        return $this->hasMany(Verification::class);
+    }
+
+    /**
      * Credit wallet for this user.
      */
     public function creditWallet()
@@ -256,6 +264,59 @@ class User extends Authenticatable implements MustVerifyEmail
         $profile = $this->profile;
 
         return $profile && $profile->phone_verified_at !== null;
+    }
+
+    /**
+     * Get the user's highest verified tier slug.
+     * Only returns a tier when an approved self_declaration also exists (KYC gate).
+     * Rank order: physical(5) > property(4) > owner(3) > tenant(2) > phone(1).
+     * Returns null if no approved self_declaration row exists.
+     */
+    public function highestVerifiedTier(): ?string
+    {
+        $hasApprovedDeclaration = $this->selfDeclarations()
+            ->where('status', 'approved')
+            ->exists();
+
+        if (! $hasApprovedDeclaration) {
+            return null;
+        }
+
+        $ranks = [
+            'physical' => 5,
+            'property' => 4,
+            'owner' => 3,
+            'tenant' => 2,
+            'phone' => 1,
+        ];
+
+        $tiers = $this->verifications()
+            ->where('verification_types.kind', 'tier')
+            ->where('verifications.status', 'approved')
+            ->join('verification_types', 'verifications.verification_type_id', 'verification_types.id')
+            ->pluck('verification_types.slug')
+            ->all();
+
+        $bestTier = null;
+        $bestRank = 0;
+
+        foreach ($tiers as $tier) {
+            $rank = $ranks[$tier] ?? 0;
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $bestTier = $tier;
+            }
+        }
+
+        return $bestTier;
+    }
+
+    /**
+     * Get the user's self declarations.
+     */
+    public function selfDeclarations()
+    {
+        return $this->hasOne(SelfDeclaration::class);
     }
 
     /**

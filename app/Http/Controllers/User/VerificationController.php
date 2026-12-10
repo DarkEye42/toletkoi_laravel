@@ -4,10 +4,10 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Concerns\HandlesPaymentInitiation;
 use App\Http\Controllers\Controller;
+use App\Models\SelfDeclaration;
 use App\Models\Verification;
 use App\Models\VerificationDocument;
 use App\Models\VerificationType;
-use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -121,19 +121,32 @@ class VerificationController extends Controller
         return back()->with('success', 'Evidence uploaded! It will be reviewed within 24-48 hours.');
     }
 
-    public function checkout(Request $request, VerificationType $verificationType, PaymentService $payments): RedirectResponse
+    public function storeSelfDeclaration(Request $request)
     {
-        $data = $request->validate([
-            'gateway' => ['required', 'string'],
+        $user = Auth::user();
+
+        $existing = SelfDeclaration::where('user_id', $user->id)->exists();
+
+        if ($existing) {
+            return back()->withErrors([
+                'document' => 'You already have a self declaration on file.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
-        ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutVerification(
-            $request->user(),
-            $verificationType,
-            $data['gateway'],
-            $request->ip(),
-        );
+        $file = $validated['document'];
 
-        return $this->paymentInitiationResponse($payment, $initiation);
+        $path = $file->store('self-declarations/'.$user->id, 'local');
+
+        SelfDeclaration::create([
+            'user_id' => $user->id,
+            'document_path' => $path,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('success', 'Self declaration submitted for review. It will be reviewed within 24-48 hours.');
     }
 }

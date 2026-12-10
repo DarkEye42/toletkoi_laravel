@@ -276,6 +276,9 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Phone OTP Verification
     Route::post('/verification/phone/send', [PhoneVerificationController::class, 'send'])->name('dashboard.verification.phone.send');
     Route::post('/verification/phone/verify', [PhoneVerificationController::class, 'verify'])->name('dashboard.verification.phone.verify');
+
+    // Self-declaration KYC gate
+    Route::post('/self-declaration', [VerificationController::class, 'storeSelfDeclaration'])->name('dashboard.self-declaration.store');
 });
 
 /*
@@ -402,6 +405,16 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('verifications.approve');
         Route::post('/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])
             ->name('verifications.reject');
+
+        // Self-declaration review (admin only, behind can:manage verifications)
+        Route::middleware('can:manage verifications')
+            ->name('admin.')
+            ->group(function () {
+                Route::post('/self-declarations/{selfDeclaration}/approve', [AdminVerificationController::class, 'approveSelfDeclaration'])
+                    ->name('self-declarations.approve');
+                Route::post('/self-declarations/{selfDeclaration}/reject', [AdminVerificationController::class, 'rejectSelfDeclaration'])
+                    ->name('self-declarations.reject');
+            });
 
         // Verification pricing
         Route::get('/verification-types', [AdminVerificationTypeController::class, 'index'])
