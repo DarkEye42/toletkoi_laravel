@@ -268,6 +268,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 
     // Verification
     Route::get('/verification', [VerificationController::class, 'index'])->name('verification.index');
+    Route::post('/verification/{verificationType}/checkout', [VerificationController::class, 'checkout'])->name('dashboard.verification.checkout');
     Route::post('/verification/submit', [VerificationController::class, 'submit'])->name('verification.submit');
 });
 

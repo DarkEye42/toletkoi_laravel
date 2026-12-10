@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Verification;
 use App\Models\VerificationDocument;
 use App\Models\VerificationType;
+use App\Http\Controllers\Concerns\HandlesPaymentInitiation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Services\PaymentService;
 
 class VerificationController extends Controller
 {
+    use HandlesPaymentInitiation;
+
     public function index()
     {
         $user = Auth::user();
@@ -73,5 +77,21 @@ class VerificationController extends Controller
         });
 
         return back()->with('success', 'Verification document submitted! It will be reviewed within 24-48 hours.');
+    }
+
+    public function checkout(Request $request, VerificationType $verificationType, PaymentService $payments): \Illuminate\Http\RedirectResponse
+    {
+        $data = $request->validate([
+            'gateway' => ['required', 'string'],
+        ]);
+
+        ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutVerification(
+            $request->user(),
+            $verificationType,
+            $data['gateway'],
+            $request->ip(),
+        );
+
+        return $this->paymentInitiationResponse($payment, $initiation);
     }
 }

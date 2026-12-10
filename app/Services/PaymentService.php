@@ -14,6 +14,8 @@ use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionTransaction;
 use App\Models\User;
+use App\Models\Verification;
+use App\Models\VerificationType;
 use App\Payments\Contracts\PaymentGateway;
 use App\Payments\GatewayManager;
 use Illuminate\Http\Request;
@@ -135,6 +137,36 @@ class PaymentService
                 'promotion_type' => $type,
                 'days' => $days,
             ],
+        ]);
+
+        return [
+            'transaction' => $payment,
+            'initiation' => $gateway->initiate($payment),
+        ];
+    }
+
+    public function checkoutVerification(User $user, VerificationType $type, string $gatewayKey, ?string $ip = null): array
+    {
+        if ($type->kind !== VerificationType::KIND_TIER || (float) $type->price <= 0) {
+            throw ValidationException::withMessages(['type' => 'This verification type is not available for purchase.']);
+        }
+
+        $gateway = $this->availableGateway($gatewayKey);
+
+        $payment = PaymentTransaction::create([
+            'order_id' => (new PaymentTransaction)->generateOrderId(),
+            'user_id' => $user->id,
+            'type' => PaymentTransaction::TYPE_VERIFICATION,
+            'gateway' => $gatewayKey,
+            'amount' => $type->price,
+            'currency' => config('payments.currency', 'BDT'),
+            'status' => PaymentTransaction::PENDING,
+            'description' => $type->name.' verification',
+            'payable_type' => VerificationType::class,
+            'payable_id' => $type->id,
+            'payment_method' => $gatewayKey,
+            'ip_address' => $ip,
+            'metadata' => [],
         ]);
 
         return [
@@ -266,15 +298,13 @@ class PaymentService
                 ]);
             }
 
-            $this->revokePromotionForRefund($payment);
+            $verification = Verification::whereJsonContains('metadata', [
+                'payment_order_id' => $payment->order_id,
+            ])->first();
 
-            AuditLog::log(
-                'payment.refunded',
-                $payment,
-                ['status' => $oldStatus, 'refunded_amount' => $oldRefunded],
-                ['status' => $status, 'refunded_amount' => $refunded, 'amount' => $amount, 'reason' => $reason],
-                $admin->id
-            );
+            if ($verification && $verification->status === 'pending') {
+                $verification->update(['status' => 'expired']);
+            }
 
             return $payment->fresh();
         });
@@ -324,6 +354,7 @@ class PaymentService
             PaymentTransaction::TYPE_CREDIT => RevenueEntry::CREDIT,
             PaymentTransaction::TYPE_SUBSCRIPTION => RevenueEntry::SUBSCRIPTION,
             PaymentTransaction::TYPE_PROMOTION => RevenueEntry::PROMOTION,
+            PaymentTransaction::TYPE_VERIFICATION => RevenueEntry::VERIFICATION,
             default => $type,
         };
     }
@@ -349,6 +380,7 @@ class PaymentService
             PaymentTransaction::TYPE_CREDIT => $this->fulfillCredit($payment),
             PaymentTransaction::TYPE_SUBSCRIPTION => $this->fulfillSubscription($payment),
             PaymentTransaction::TYPE_PROMOTION => $this->fulfillPromotion($payment),
+            PaymentTransaction::TYPE_VERIFICATION => $this->fulfillVerification($payment),
             default => throw new RuntimeException("Unsupported payment product [{$payment->type}]."),
         };
     }
@@ -493,6 +525,30 @@ class PaymentService
                 'payment_order_id' => $payment->order_id,
             ],
         ]);
+    }
+
+    public function fulfillVerification(PaymentTransaction $payment): void
+    {
+        if (Verification::where('payment_transaction_id', $payment->id)->exists()) {
+            return;
+        }
+
+        $type = VerificationType::find($payment->payable_id);
+
+        if (! $type) {
+            throw new RuntimeException('This verification payment has no valid type.');
+        }
+
+        $verification = Verification::create([
+            'user_id' => $payment->user_id,
+            'verification_type_id' => $payment->payable_id,
+            'status' => 'pending',
+            'metadata' => [
+                'payment_order_id' => $payment->order_id,
+            ],
+        ]);
+
+        $payment->update(['gateway_fee' => 0, 'net_amount' => (float) $payment->amount]);
     }
 
     protected function recordRevenue(PaymentTransaction $payment): void

@@ -31,6 +31,8 @@ class PaymentTransaction extends Model
 
     public const TYPE_PROMOTION = 'promotion';
 
+    public const TYPE_VERIFICATION = 'verification';
+
     protected $fillable = [
         'order_id',
         'user_id',

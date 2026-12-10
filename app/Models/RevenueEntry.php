@@ -15,6 +15,8 @@ class RevenueEntry extends Model
 
     public const PROMOTION = 'promotion';
 
+    public const VERIFICATION = 'verification';
+
     protected $fillable = [
         'payment_transaction_id',
         'user_id',
