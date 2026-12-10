@@ -126,7 +126,7 @@ git commit -m "feat(verification): add price and kind to verification types"
 
 **Interfaces:**
 - Consumes: `VerificationType::KIND_TIER`, `KIND_DOCUMENT`, `price`, `kind` (Task 1).
-- Produces: `GET /admin/verification-types` named `admin.verification-types.index`; `PATCH /admin/verification-types/{verificationType}` named `admin.verification-types.update`; permission `manage verification pricing`; trait helpers `CreatesDashboardFixtures::makeAdmin(string $permission = null)` and `::makeAdminWithPermission(string $permission)`, reused by Tasks 3, 6, 9 and 14.
+- Produces: `GET /admin/verification-types` named `admin.verification-types.index`; `PATCH /admin/verification-types/{verificationType}` named `admin.verification-types.update`; permission `manage verification pricing`; trait helpers `CreatesDashboardFixtures::makeAdmin(?string $permission = null)` and `::makeAdminWithPermission(string $permission)`, reused by Tasks 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14 and 15.
 
 - [ ] **Step 1: Add the shared admin helpers to the fixtures trait**
 
@@ -221,7 +221,7 @@ Expected: FAIL — 404, route not defined.
 
 Add `manage verification pricing` to `$permissions` in `RoleSeeder` under the Financial block. Register both routes inside the admin group with `->middleware('can:manage verification pricing')` on the PATCH only (the GET stays readable by `role:Admin|Super Admin`).
 
-`AdminVerificationTypeController::index(Request $request): View` returns `view('admin.verification-types.index', ['types' => VerificationType::orderBy('kind')->orderBy('sort_order')->get()])`.
+`AdminVerificationTypeController::index(Request $request): View` returns `view('admin.verification-types.index', ['types' => VerificationType::orderBy('kind')->orderBy('name')->get()])`. (Order by `name`, **not** `sort_order` — `verification_types` has no `sort_order` column despite the model's `$fillable` listing it; verified against `2026_09_15_000006_create_services_rental_tables.php`.)
 
 `AdminVerificationTypeController::update(Request $request, VerificationType $verificationType): RedirectResponse` validates `price => ['required','numeric','min:0','max:99999']` and `is_active => ['boolean']`, updates, redirects back with success.
 
@@ -238,7 +238,7 @@ Expected: PASS — 297+ passed, no regressions.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add database/seeders/RoleSeeder.php routes/web.php app/Http/Controllers/Admin/AdminVerificationTypeController.php resources/views/admin/verification-types tests/Feature/AdminVerificationTypeTest.php
+git add database/seeders/RoleSeeder.php routes/web.php app/Http/Controllers/Admin/AdminVerificationTypeController.php resources/views/admin/verification-types tests/Concerns/CreatesDashboardFixtures.php tests/Feature/AdminVerificationTypeTest.php
 git commit -m "feat(admin): allow admins to edit verification prices"
 ```
 
