@@ -38,6 +38,7 @@ class RoleSeeder extends Seeder
 
             // Financial
             'manage credit packages',
+            'manage verification pricing',
             'manage subscription plans',
             'view transactions',
             'process refunds',

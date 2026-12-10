@@ -9,6 +9,8 @@ use App\Models\Listing;
 use App\Models\PropertySubtype;
 use App\Models\PropertyType;
 use App\Models\User;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 trait CreatesDashboardFixtures
 {
@@ -17,6 +19,26 @@ trait CreatesDashboardFixtures
         return User::factory()->create(array_merge([
             'email_verified_at' => now(),
         ], $overrides));
+    }
+
+    protected function makeAdmin(?string $permission = null): User
+    {
+        $admin = $this->verifiedUser();
+        $role = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web'], ['slug' => 'admin']);
+
+        if ($permission !== null) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+            $role->syncPermissions([$permission]);
+        }
+
+        $admin->assignRole($role);
+
+        return $admin;
+    }
+
+    protected function makeAdminWithPermission(string $permission): User
+    {
+        return $this->makeAdmin($permission);
     }
 
     protected function publishedListing(User $owner, array $overrides = []): Listing

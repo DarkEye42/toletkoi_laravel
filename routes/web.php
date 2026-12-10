@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminVerificationController;
+use App\Http\Controllers\Admin\AdminVerificationTypeController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -394,6 +395,13 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('verifications.approve');
         Route::post('/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])
             ->name('verifications.reject');
+
+        // Verification pricing
+        Route::get('/verification-types', [AdminVerificationTypeController::class, 'index'])
+            ->name('verification-types.index');
+        Route::patch('/verification-types/{verificationType}', [AdminVerificationTypeController::class, 'update'])
+            ->middleware('can:manage verification pricing')
+            ->name('verification-types.update');
 
         // User management
         Route::get('/users', [AdminUserController::class, 'index'])
