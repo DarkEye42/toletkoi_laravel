@@ -77,6 +77,9 @@ class RoleSeeder extends Seeder
             'view financial reports',
             'view property reports',
             'export data',
+
+            // Promo codes
+            'manage promo codes',
         ];
 
         foreach ($permissions as $permission) {
@@ -102,7 +105,7 @@ class RoleSeeder extends Seeder
                 'description' => 'System administrator with broad access',
                 'is_switchable' => false,
                 'is_active' => true,
-                'permissions' => array_filter($permissions, fn ($p) => ! in_array($p, ['manage roles'])),
+                'permissions' => array_filter($permissions, fn ($p) => ! in_array($p, ['manage roles', 'manage promo codes'])),
             ],
             [
                 'name' => 'Landlord',

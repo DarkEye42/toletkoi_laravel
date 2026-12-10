@@ -448,7 +448,7 @@ class ToLetKoiDemoSeeder extends Seeder
 
     private function seedSubscription(User $user): void
     {
-        $plan = SubscriptionPlan::where('slug', 'basic')->first();
+        $plan = SubscriptionPlan::where('slug', 'owner-free')->first();
         if (! $plan) {
             return;
         }

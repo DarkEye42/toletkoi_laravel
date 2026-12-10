@@ -14,32 +14,36 @@
         @csrf
 
         <div class="input-group">
-            <label class="label">Email Address</label>
+            <label class="label" for="login-email">Email Address</label>
             <input
+                id="login-email"
                 type="email"
                 class="input"
                 placeholder="admin@toletkoi.com"
                 name="email"
                 value="{{ old('email') }}"
+                autocomplete="username"
                 required
                 autofocus
             />
         </div>
 
         <div class="input-group">
-            <label class="label">Password</label>
+            <label class="label" for="login-password">Password</label>
             <input
+                id="login-password"
                 type="password"
                 class="input"
                 placeholder="••••••••"
                 name="password"
+                autocomplete="current-password"
                 required
             />
         </div>
 
         <div class="flex items-center justify-between mb-4">
             <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="remember" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                <input type="checkbox" name="remember" value="1" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
                 <span class="text-sm text-muted">Remember me</span>
             </label>
             <a href="{{ route('password.request') }}" class="text-sm text-primary hover:underline">Forgot Password?</a>

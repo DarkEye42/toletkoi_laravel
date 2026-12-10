@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\CreditWallet;
+use App\Models\Referral;
+use App\Models\ReferralCode;
 use App\Models\User;
 use App\Models\UserPreference;
 use App\Models\UserProfile;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 
 class RegisterController extends Controller
@@ -34,12 +37,27 @@ class RegisterController extends Controller
     {
         $validated = $request->validated();
 
-        $user = DB::transaction(function () use ($validated) {
+        $referredById = null;
+        $referralCode = null;
+
+        $code = $request->input('ref') ?? $request->query('ref') ?? session('referral.code');
+
+        if ($code) {
+            $referralCode = ReferralCode::where('code', $code)->where('is_active', true)->first();
+
+            if ($referralCode && $referralCode->user_id !== null) {
+                $referredById = $referralCode->user_id;
+            }
+        }
+
+        $user = DB::transaction(function () use ($validated, $referredById, $referralCode) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'email_verification_token' => Str::random(60),
+                'referral_code_id' => $referralCode?->id,
+                'referred_by_id' => $referredById,
             ]);
 
             UserProfile::create([
@@ -67,9 +85,6 @@ class RegisterController extends Controller
                 'bonus'
             );
 
-            // Roles are seeded with a slug; matching on the display name
-            // ('landlord' vs 'Landlord') previously created a duplicate role
-            // without any permissions.
             $roleSlug = $validated['role'];
             $role = Role::where('slug', $roleSlug)->first();
 
@@ -99,6 +114,16 @@ class RegisterController extends Controller
 
         // Send welcome notification (queued)
         $user->notify(new WelcomeNotification($user));
+
+        // Handle referral reward after user is created and logged in. A bad,
+        // exhausted, or otherwise unusable code must never fail registration.
+        if ($referralCode) {
+            try {
+                Referral::registerReward($user, $referralCode);
+            } catch (RuntimeException) {
+                // Registration still succeeds; the referral is simply not rewarded.
+            }
+        }
 
         // Redirect to email verification
         return redirect()->route('verification.notice')

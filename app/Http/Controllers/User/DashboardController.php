@@ -9,7 +9,9 @@ use App\Models\Favorite;
 use App\Models\Listing;
 use App\Models\ListingStat;
 use App\Models\SavedSearch;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -27,40 +29,38 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $user->load('profile', 'activeSubscription.plan');
+        if (Schema::hasTable('user_profiles')) {
+            $user->load('profile');
+            if (Schema::hasTable('subscriptions')) {
+                $user->load('activeSubscription.plan');
+            }
+        }
 
         $primaryRole = $user->getPrimaryRole();
         $perspective = in_array($primaryRole?->slug, self::HOST_SLUGS, true) ? 'host' : 'seeker';
 
         if ($perspective === 'host') {
-            $myListingIds = Listing::where('user_id', $user->id)->pluck('id');
+            $myListingIds = $this->getMyListingIds($user);
 
             $stats = [
-                'active_listings' => Listing::where('user_id', $user->id)
-                    ->published()->count(),
-                'pending_listings' => Listing::where('user_id', $user->id)
-                    ->where('status', 'pending')->count(),
-                'total_views' => (int) ListingStat::whereIn('listing_id', $myListingIds)->sum('view_count'),
-                'listing_contact_unlocks' => ContactUnlock::whereIn('lead_id', $myListingIds)->count(),
+                'active_listings' => $this->getActiveListingsCount($myListingIds, $user),
+                'pending_listings' => $this->getPendingListingsCount($myListingIds, $user),
+                'total_views' => $this->getTotalViewsCount($myListingIds),
+                'listing_contact_unlocks' => $this->getListingContactUnlocksCount($myListingIds),
             ];
 
-            $recentListings = Listing::where('user_id', $user->id)
-                ->with(['images', 'propertyType'])
-                ->latest()
-                ->limit(5)
-                ->get();
+            $recentListings = $this->getRecentListings($user);
 
             $recentFavorites = collect();
         } else {
-            $publishedFavorites = Favorite::where('user_id', $user->id)
-                ->whereHas('listing', fn ($query) => $query->published());
+            $publishedFavorites = $this->getPublishedFavorites($user);
 
             $stats = [
-                'favorites_count' => (clone $publishedFavorites)->count(),
-                'contact_unlocks' => ContactUnlock::where('user_id', $user->id)->count(),
-                'saved_searches_count' => SavedSearch::where('user_id', $user->id)->count(),
-                'credits_balance' => (float) (CreditWallet::where('user_id', $user->id)->value('balance') ?? 0),
-                'owned_listings_count' => Listing::where('user_id', $user->id)->count(),
+                'favorites_count' => $this->getFavoritesCount($publishedFavorites),
+                'contact_unlocks' => $this->getContactUnlocksCount($user),
+                'saved_searches_count' => $this->getSavedSearchesCount($user),
+                'credits_balance' => $this->getCreditsBalance($user),
+                'owned_listings_count' => $this->getOwnedListingsCount($user),
             ];
 
             $recentListings = collect();
@@ -86,5 +86,137 @@ class DashboardController extends Controller
             'recentFavorites',
             'perspective'
         ));
+    }
+
+    private function getMyListingIds($user): Collection
+    {
+        if (! Schema::hasTable('listings')) {
+            return collect();
+        }
+
+        return Listing::where('user_id', $user->id)->pluck('id');
+    }
+
+    private function getActiveListingsCount(?Collection $myListingIds, $user): int
+    {
+        if (! $myListingIds) {
+            return 0;
+        }
+        if (! Schema::hasTable('listings')) {
+            return 0;
+        }
+
+        return Listing::where('user_id', $user->id)
+            ->published()
+            ->count();
+    }
+
+    private function getPendingListingsCount(?Collection $myListingIds, $user): int
+    {
+        if (! $myListingIds) {
+            return 0;
+        }
+        if (! Schema::hasTable('listings')) {
+            return 0;
+        }
+
+        return Listing::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->count();
+    }
+
+    private function getTotalViewsCount(?Collection $myListingIds): int
+    {
+        if (! $myListingIds) {
+            return 0;
+        }
+        if (! Schema::hasTable('listing_stats')) {
+            return 0;
+        }
+
+        return (int) ListingStat::whereIn('listing_id', $myListingIds)->sum('view_count');
+    }
+
+    private function getListingContactUnlocksCount(?Collection $myListingIds): int
+    {
+        if (! $myListingIds) {
+            return 0;
+        }
+        if (! Schema::hasTable('contact_unlocks')) {
+            return 0;
+        }
+
+        return ContactUnlock::whereIn('lead_id', $myListingIds)->count();
+    }
+
+    private function getRecentListings($user): Collection
+    {
+        if (! Schema::hasTable('listings')) {
+            return collect();
+        }
+
+        return Listing::where('user_id', $user->id)
+            ->with(['images', 'propertyType'])
+            ->latest()
+            ->limit(5)
+            ->get();
+    }
+
+    private function getPublishedFavorites($user)
+    {
+        if (! Schema::hasTable('favorites')) {
+            return collect();
+        }
+        if (! Schema::hasTable('listings')) {
+            return collect();
+        }
+
+        return Favorite::where('user_id', $user->id)
+            ->whereHas('listing', fn ($query) => $query->published());
+    }
+
+    private function getFavoritesCount($publishedFavorites): int
+    {
+        if (! $publishedFavorites) {
+            return 0;
+        }
+
+        return (clone $publishedFavorites)->count();
+    }
+
+    private function getContactUnlocksCount($user): int
+    {
+        if (! Schema::hasTable('contact_unlocks')) {
+            return 0;
+        }
+
+        return ContactUnlock::where('user_id', $user->id)->count();
+    }
+
+    private function getSavedSearchesCount($user): int
+    {
+        if (! Schema::hasTable('saved_searches')) {
+            return 0;
+        }
+
+        return SavedSearch::where('user_id', $user->id)->count();
+    }
+
+    private function getCreditsBalance($user): float
+    {
+        if (! Schema::hasTable('credit_wallets')) {
+            return 0;
+        }
+
+        return (float) (CreditWallet::where('user_id', $user->id)->value('balance') ?? 0);
+    }
+
+    private function getOwnedListingsCount($user): int
+    {
+        if (! Schema::hasTable('listings')) {
+            return 0;
+        }
+
+        return Listing::where('user_id', $user->id)->count();
     }
 }

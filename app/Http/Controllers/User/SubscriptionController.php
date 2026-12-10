@@ -80,6 +80,7 @@ class SubscriptionController extends Controller
 
         $gatewayData = $request->validate([
             'gateway' => ['required', 'string', Rule::in(array_keys($gateways->available()))],
+            'promo_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutSubscription(
@@ -87,6 +88,7 @@ class SubscriptionController extends Controller
             $plan,
             $billingCycle,
             $gatewayData['gateway'],
+            $gatewayData['promo_code'] ?? null,
             $request->ip(),
         );
 

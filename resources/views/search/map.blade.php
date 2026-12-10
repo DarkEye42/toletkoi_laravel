@@ -4,7 +4,7 @@
 @section('description', 'Search properties on an interactive map of Bangladesh powered by Barikoi.')
 
 @section('content')
-<div x-data="mapSearch()" x-init="init()" class="h-[calc(100vh-140px)] flex flex-col gap-3 mx-4">
+<div x-data="mapSearch()" class="h-[calc(100vh-140px)] flex flex-col gap-3 mx-4">
 
     {{-- ==================== COMPACT FILTER BAR ==================== --}}
     <div class="flex-shrink-0 bg-white border border-gray-200 mt-3 rounded-2xl shadow-sm px-4 py-2.5">
@@ -149,10 +149,8 @@ function mapSearch() {
         init() {
             const self = this;
 
-            // Leaflet comes from a CDN. If that request fails (offline, CSP,
-            // proxy) `L` is undefined and x-init would throw a ReferenceError
-            // inside Alpine, leaving the map area blank with a stuck loading
-            // overlay. Poll briefly for the library, then fail visibly.
+            // Leaflet comes from a CDN. Poll briefly for it, then fail visibly
+            // instead of leaving the map loading overlay stuck.
             let attempts = 0;
             const timer = setInterval(function () {
                 if (window.L) {

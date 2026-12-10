@@ -4,16 +4,18 @@
 @section('description', 'Search and filter rental properties across Bangladesh')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8" x-data="{ showFilters: false }">
+<div class="max-w-6xl mx-auto px-4 py-5" x-data="{ showFilters: false }">
 
     {{-- Header --}}
-    <div class="mb-6">
-        <h1 class="text-2xl font-extrabold text-dark">Search Properties</h1>
-        <p class="text-sm text-gray-400 mt-1">Find your perfect property from thousands of listings</p>
+    <div class="page-head mb-3">
+        <h1 class="text-2xl font-extrabold text-[#0f172a]">Search Properties</h1>
+        <p class="text-sm text-[#64748b]">Find your perfect property from thousands of listings</p>
     </div>
 
+    <x-listings.category-tabs />
+
     {{-- Mobile Filter Toggle --}}
-    <button @click="showFilters = !showFilters" class="lg:hidden w-full mb-4 bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold text-dark flex items-center justify-between hover:border-primary/30 transition-colors">
+    <button @click="showFilters = !showFilters" class="lg:hidden w-full mb-4 bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-sm font-semibold text-[#0f172a] flex items-center justify-between hover:border-primary transition-colors">
         <span class="flex items-center gap-2">
             <i class="material-icons text-primary text-lg">tune</i> Filters
             @php
@@ -23,25 +25,24 @@
                 <span class="w-5 h-5 bg-primary text-white rounded-full text-[10px] flex items-center justify-center font-bold">{{ $activeCount }}</span>
             @endif
         </span>
-        <i class="material-icons text-gray-400" :class="showFilters ? 'rotate-180' : ''" x-cloak>expand_more</i>
+        <i class="material-icons text-[#94a3b8]" :class="showFilters ? 'rotate-180' : ''" x-cloak>expand_more</i>
     </button>
 
-    <div class="flex gap-6">
+    <div class="flex gap-5 items-start">
 
         {{-- Filters Sidebar --}}
-        <aside class="w-72 shrink-0" :class="showFilters ? 'block' : 'hidden lg:block'">
-            <form id="searchFiltersForm" action="{{ route('search') }}" method="GET" class="sticky top-24 bg-white border border-gray-100 rounded-2xl p-5 space-y-4">
+        <aside class="w-64 shrink-0" :class="showFilters ? 'block' : 'hidden lg:block'">
+            <form id="searchFiltersForm" action="{{ route('search') }}" method="GET" class="lg:sticky lg:top-24 bg-white border border-[#e2e8f0] rounded-xl p-4 space-y-3">
                 <div class="flex items-center justify-between mb-1">
-                    <h3 class="font-bold text-sm text-dark flex items-center gap-1.5">
+                    <h3 class="font-bold text-sm text-[#0f172a] flex items-center gap-1.5">
                         <i class="material-icons text-primary text-lg">tune</i> Filters
                     </h3>
-                    <a href="{{ route('search') }}" class="text-[10px] text-gray-400 hover:text-primary transition-colors">Clear all</a>
+                    <a href="{{ route('search') }}" class="text-[10px] text-[#64748b] hover:text-primary transition-colors">Clear all</a>
                 </div>
 
-                {{-- Listing Type --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Listing Type</label>
-                    <select name="listing_type" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-listing-type">Listing Type</label>
+                    <select id="f-listing-type" name="listing_type" class="input text-xs font-medium">
                         <option value="">All Types</option>
                         <option value="rent" {{ request('listing_type') === 'rent' ? 'selected' : '' }}>For Rent</option>
                         <option value="sale" {{ request('listing_type') === 'sale' ? 'selected' : '' }}>For Sale</option>
@@ -50,10 +51,9 @@
                     </select>
                 </div>
 
-                {{-- Division --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Division</label>
-                    <select name="division_id" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-division">Division</label>
+                    <select id="f-division" name="division_id" class="input text-xs font-medium">
                         <option value="">All Divisions</option>
                         @foreach($divisions as $div)
                             <option value="{{ $div->id }}" {{ request('division_id') == $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
@@ -61,10 +61,9 @@
                     </select>
                 </div>
 
-                {{-- District --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">District</label>
-                    <select name="district_id" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-district">District</label>
+                    <select id="f-district" name="district_id" class="input text-xs font-medium">
                         <option value="">All Districts</option>
                         @foreach($districts as $dist)
                             <option value="{{ $dist->id }}" {{ request('district_id') == $dist->id ? 'selected' : '' }}>{{ $dist->name }}</option>
@@ -72,10 +71,9 @@
                     </select>
                 </div>
 
-                {{-- Area --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Area</label>
-                    <select name="area_id" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-area">Area</label>
+                    <select id="f-area" name="area_id" class="input text-xs font-medium">
                         <option value="">All Areas</option>
                         @foreach($areas as $area)
                             <option value="{{ $area->id }}" {{ request('area_id') == $area->id ? 'selected' : '' }}>{{ $area->name }}</option>
@@ -83,10 +81,9 @@
                     </select>
                 </div>
 
-                {{-- Property Type --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Property Type</label>
-                    <select name="property_type_id" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-type">Property Type</label>
+                    <select id="f-type" name="property_type_id" class="input text-xs font-medium">
                         <option value="">All Types</option>
                         @foreach($propertyTypes as $type)
                             <option value="{{ $type->id }}" {{ request('property_type_id') == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
@@ -94,50 +91,46 @@
                     </select>
                 </div>
 
-                {{-- Bedrooms --}}
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Bedrooms</label>
-                    <select name="bedrooms" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                        <option value="">Any</option>
-                        @for($i = 1; $i <= 10; $i++)
-                            <option value="{{ $i }}" {{ request('bedrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
-                        @endfor
-                    </select>
-                </div>
-
-                {{-- Bathrooms --}}
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Bathrooms</label>
-                    <select name="bathrooms" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                        <option value="">Any</option>
-                        @for($i = 1; $i <= 6; $i++)
-                            <option value="{{ $i }}" {{ request('bathrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
-                        @endfor
-                    </select>
-                </div>
-
-                {{-- Price Range --}}
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Price Range (৳)</label>
-                    <div class="flex gap-2">
-                        <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" class="w-1/2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="w-1/2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="label" for="f-beds">Bedrooms</label>
+                        <select id="f-beds" name="bedrooms" class="input text-xs font-medium">
+                            <option value="">Any</option>
+                            @for($i = 1; $i <= 10; $i++)
+                                <option value="{{ $i }}" {{ request('bedrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label" for="f-baths">Bathrooms</label>
+                        <select id="f-baths" name="bathrooms" class="input text-xs font-medium">
+                            <option value="">Any</option>
+                            @for($i = 1; $i <= 6; $i++)
+                                <option value="{{ $i }}" {{ request('bathrooms') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                            @endfor
+                        </select>
                     </div>
                 </div>
 
-                {{-- Area (sqft) --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Area (sqft)</label>
+                    <label class="label">Price Range (&#2547;)</label>
                     <div class="flex gap-2">
-                        <input type="number" name="min_area" value="{{ request('min_area') }}" placeholder="Min" class="w-1/2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                        <input type="number" name="max_area" value="{{ request('max_area') }}" placeholder="Max" class="w-1/2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                        <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" class="input w-1/2 text-xs font-medium">
+                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="input w-1/2 text-xs font-medium">
                     </div>
                 </div>
 
-                {{-- Furnishing --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Furnishing</label>
-                    <select name="furnishing_status" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label">Area (sqft)</label>
+                    <div class="flex gap-2">
+                        <input type="number" name="min_area" value="{{ request('min_area') }}" placeholder="Min" class="input w-1/2 text-xs font-medium">
+                        <input type="number" name="max_area" value="{{ request('max_area') }}" placeholder="Max" class="input w-1/2 text-xs font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="f-furnish">Furnishing</label>
+                    <select id="f-furnish" name="furnishing_status" class="input text-xs font-medium">
                         <option value="">Any</option>
                         <option value="unfurnished" {{ request('furnishing_status') === 'unfurnished' ? 'selected' : '' }}>Unfurnished</option>
                         <option value="semi_furnished" {{ request('furnishing_status') === 'semi_furnished' ? 'selected' : '' }}>Semi Furnished</option>
@@ -145,36 +138,33 @@
                     </select>
                 </div>
 
-                {{-- Available From --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Available From</label>
-                    <input type="date" name="available_from" value="{{ request('available_from') }}" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    <label class="label" for="f-avail">Available From</label>
+                    <input id="f-avail" type="date" name="available_from" value="{{ request('available_from') }}" class="input text-xs font-medium">
                 </div>
 
-                {{-- Nearby / Radius --}}
                 <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Distance</label>
+                    <label class="label">Distance</label>
                     <input type="hidden" name="lat" id="nearbyLat" value="{{ request('lat') }}">
                     <input type="hidden" name="lng" id="nearbyLng" value="{{ request('lng') }}">
                     @if (request()->filled('lat') && request()->filled('lng'))
-                        <select name="radius" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                        <select name="radius" class="input text-xs font-medium">
                             @foreach ([1, 2, 5, 10, 25, 50, 100] as $km)
                                 <option value="{{ $km }}" {{ (int) request('radius', 5) === $km ? 'selected' : '' }}>Within {{ $km }} km</option>
                             @endforeach
                         </select>
-                        <p class="text-[10px] text-gray-400 mt-1.5 mb-0">Sorted by distance from your location.</p>
+                        <p class="field-helper">Sorted by distance from your location.</p>
                     @else
                         <button type="button" onclick="findPropertiesNearMe()"
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-gray-600 hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-1.5">
+                            class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#334155] hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-1.5">
                             <i class="material-icons text-[14px]">my_location</i> Use my location
                         </button>
                         <input type="hidden" name="radius" value="5">
                     @endif
                 </div>
 
-                {{-- Verified & Amenities --}}
-                <div class="pt-1 border-t border-gray-100 space-y-2">
-                    <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Amenities</label>
+                <div class="pt-1 border-t border-[#f1f5f9] space-y-2">
+                    <label class="label">Amenities</label>
                     <div class="grid grid-cols-2 gap-1.5">
                         @foreach ([
                             'parking' => 'Parking',
@@ -186,8 +176,8 @@
                             'security' => 'Security',
                             'furnished' => 'Furnished',
                         ] as $param => $label)
-                            <label class="flex items-center gap-1.5 cursor-pointer text-xs text-gray-600">
-                                <input type="checkbox" name="{{ $param }}" value="1" {{ request()->boolean($param) ? 'checked' : '' }} class="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary/20">
+                            <label class="flex items-center gap-1.5 cursor-pointer text-xs text-[#334155]">
+                                <input type="checkbox" name="{{ $param }}" value="1" {{ request()->boolean($param) ? 'checked' : '' }} class="w-3.5 h-3.5 rounded border-[#cbd5e1] accent-[#00a1ff]">
                                 <span>{{ $label }}</span>
                             </label>
                         @endforeach
@@ -205,11 +195,11 @@
                 @endif
 
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="verified_only" value="1" {{ request('verified_only') ? 'checked' : '' }} class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20">
-                    <span class="text-xs font-medium text-gray-600">Verified Only</span>
+                    <input type="checkbox" name="verified_only" value="1" {{ request('verified_only') ? 'checked' : '' }} class="w-4 h-4 rounded border-[#cbd5e1] accent-[#00a1ff]">
+                    <span class="text-xs font-medium text-[#334155]">Verified Only</span>
                 </label>
 
-                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:shadow-lg hover:shadow-primary/30">
+                <button type="submit" class="btn btn-primary btn-block py-3 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30">
                     <i class="material-icons text-[16px]">search</i> Search Properties
                 </button>
             </form>
@@ -217,24 +207,23 @@
 
         {{-- Results --}}
         <div class="flex-1 min-w-0">
-            {{-- Sort & Count --}}
-            <div class="flex items-center justify-between mb-5 bg-white border border-gray-100 rounded-2xl px-5 py-3">
-                <p class="text-xs text-gray-500">
-                    <span class="font-bold text-dark text-sm">{{ $listings->total() }}</span> properties found
+            <div class="flex items-center justify-between mb-4 bg-white border border-[#e2e8f0] rounded-2xl px-5 py-3">
+                <p class="text-xs text-[#64748b]">
+                    <span class="font-bold text-[#0f172a] text-sm">{{ $listings->total() }}</span> properties found
                 </p>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('search.map') }}" class="hidden sm:flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary-dark transition-colors px-3 py-1.5 bg-primary/5 rounded-lg">
+                    <a href="{{ route('search.map') }}" class="hidden sm:flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary-dark transition-colors px-3 py-1.5 bg-primary-light rounded-lg">
                         <i class="material-icons text-[13px]">map</i> Map View
                     </a>
                     <div class="flex items-center gap-1.5">
-                        <i class="material-icons text-gray-400 text-[14px]">sort</i>
+                        <i class="material-icons text-[#94a3b8] text-[14px]">sort</i>
                         @php $currentSort = request('sort', request()->filled('lat') && request()->filled('lng') ? 'distance' : 'newest'); @endphp
-                        <select onchange="window.location.href=this.value" class="bg-transparent border-none text-[11px] font-semibold text-gray-700 focus:outline-none cursor-pointer">
+                        <select onchange="window.location.href=this.value" class="bg-transparent border-none text-[11px] font-semibold text-[#334155] focus:outline-none cursor-pointer" aria-label="Sort results">
                             <option value="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}" {{ $currentSort === 'newest' ? 'selected' : '' }}>Newest</option>
                             <option value="{{ request()->fullUrlWithQuery(['sort' => 'oldest']) }}" {{ $currentSort === 'oldest' ? 'selected' : '' }}>Oldest</option>
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_low']) }}" {{ $currentSort === 'price_low' ? 'selected' : '' }}>Price ↑</option>
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_high']) }}" {{ $currentSort === 'price_high' ? 'selected' : '' }}>Price ↓</option>
-                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'popular']) }}" {{ $currentSort === 'popular' ? 'selected' : '' }}>Most viewed</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_low']) }}" {{ $currentSort === 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_high']) }}" {{ $currentSort === 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
+                            <option value="{{ request()->fullUrlWithQuery(['sort' => 'popular']) }}" {{ $currentSort === 'popular' ? 'selected' : '' }}>Most Viewed</option>
                             @if(request()->filled('lat') && request()->filled('lng'))
                                 <option value="{{ request()->fullUrlWithQuery(['sort' => 'distance']) }}" {{ $currentSort === 'distance' ? 'selected' : '' }}>Nearest</option>
                             @endif
@@ -243,26 +232,24 @@
                 </div>
             </div>
 
-            {{-- Listings Grid --}}
             @if($listings->count())
-                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="grid-listing xl:grid-cols-3 2xl:grid-cols-4">
                     @foreach($listings as $listing)
                         <x-listings.card :listing="$listing" />
                     @endforeach
                 </div>
 
-                {{-- Pagination --}}
-                <div class="mt-8">
+                <div class="mt-6">
                     {{ $listings->withQueryString()->links() }}
                 </div>
             @else
-                <div class="bg-white border border-gray-100 rounded-2xl p-12 text-center">
-                    <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <i class="material-icons text-gray-300 text-3xl">search_off</i>
+                <div class="bg-white border border-[#e2e8f0] rounded-2xl p-12 text-center">
+                    <div class="w-16 h-16 bg-primary-light rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="material-icons text-primary/40 text-3xl">search_off</i>
                     </div>
-                    <h3 class="text-lg font-bold text-dark">No properties found</h3>
-                    <p class="text-sm text-gray-400 mt-1.5 max-w-sm mx-auto">Try adjusting your filters or search criteria to find more results.</p>
-                    <a href="{{ route('search') }}" class="mt-5 inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md shadow-primary/20 transition-all">
+                    <h3 class="text-lg font-bold text-[#0f172a]">No properties found</h3>
+                    <p class="text-sm text-[#64748b] mt-1.5 max-w-sm mx-auto">Try adjusting your filters or search criteria to find more results.</p>
+                    <a href="{{ route('search') }}" class="btn btn-primary mt-5 shadow-md shadow-primary/20">
                         <i class="material-icons text-[16px]">refresh</i> Clear All Filters
                     </a>
                 </div>

@@ -33,6 +33,13 @@ class LoginController extends Controller
 
             ActivityLog::log('login', 'Signed in to the dashboard.', $request->user());
 
+            if ($request->user()->hasAnyRole(['Admin', 'Super Admin'])) {
+                $request->session()->forget('url.intended');
+
+                return redirect()->route('admin.dashboard')
+                    ->with('success', 'Welcome back!');
+            }
+
             return redirect()->intended(route('dashboard.index'))
                 ->with('success', 'Welcome back!');
         }

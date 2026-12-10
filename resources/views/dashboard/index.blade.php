@@ -129,7 +129,7 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         @if($listing->images->count())
-                                            <img src="{{ Storage::disk('public')->url($listing->images->first()->path) }}" alt="{{ $listing->title }}" class="h-10 w-10 rounded-lg object-cover">
+                                            <img src="{{ $listing->images->first()->getThumbnailUrl() }}" alt="{{ $listing->title }}" class="h-10 w-10 rounded-lg object-cover" loading="lazy" decoding="async">
                                         @else
                                             <div class="h-10 w-10 rounded-lg bg-primary/5 flex items-center justify-center">
                                                 <i class="material-icons text-primary/40 text-[18px]">apartment</i>
@@ -174,7 +174,7 @@
                         @if($listing)
                             <div class="flex items-center gap-3 px-4 py-3">
                                 @if($listing->primaryImage)
-                                    <img src="{{ Storage::disk('public')->url($listing->primaryImage->thumbnail_path ?: $listing->primaryImage->path) }}" alt="{{ $listing->title }}" class="h-12 w-12 rounded-lg object-cover">
+                                    <img src="{{ $listing->primaryImage->getThumbnailUrl() }}" alt="{{ $listing->title }}" class="h-12 w-12 rounded-lg object-cover" loading="lazy" decoding="async">
                                 @else
                                     <div class="h-12 w-12 rounded-lg bg-primary/5 flex items-center justify-center">
                                         <i class="material-icons text-primary/40 text-[18px]">apartment</i>

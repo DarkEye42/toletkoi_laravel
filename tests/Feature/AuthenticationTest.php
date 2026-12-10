@@ -14,8 +14,11 @@ class AuthenticationTest extends TestCase
 
     public function test_login_page_loads(): void
     {
-        $response = $this->get('/login');
-        $response->assertStatus(200);
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('<meta name="color-scheme" content="light dark">', false)
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('name="remember" value="1"', false);
     }
 
     public function test_register_page_loads(): void
@@ -66,6 +69,83 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_user_can_login_with_remember_me_enabled(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+        ]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+            'remember' => '1',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotNull($user->fresh()->remember_token);
+    }
+
+    public function test_user_dashboard_exposes_the_theme_selector(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('<meta name="color-scheme" content="light dark">', false)
+            ->assertSee('data-theme-toggle', false);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function privilegedLoginRoles(): array
+    {
+        return [
+            'admin' => ['Admin', 'admin'],
+            'super admin' => ['Super Admin', 'super-admin'],
+        ];
+    }
+
+    #[DataProvider('privilegedLoginRoles')]
+    public function test_privileged_user_is_redirected_to_admin_dashboard(string $roleName, string $roleSlug): void
+    {
+        $role = Role::create(['name' => $roleName, 'slug' => $roleSlug, 'guard_name' => 'web']);
+        $user = User::factory()->create([
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+        ]);
+        $user->assignRole($role);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    #[DataProvider('privilegedLoginRoles')]
+    public function test_privileged_login_does_not_follow_client_dashboard_intent(string $roleName, string $roleSlug): void
+    {
+        $role = Role::create(['name' => $roleName, 'slug' => $roleSlug, 'guard_name' => 'web']);
+        $user = User::factory()->create([
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+        ]);
+        $user->assignRole($role);
+
+        $this->get('/dashboard')->assertRedirect('/login');
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin');
+
         $this->assertAuthenticatedAs($user);
     }
 

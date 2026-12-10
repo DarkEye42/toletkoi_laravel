@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="light dark">
+    @include('components.theme-init')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Google Fonts: Material Icons + Plus Jakarta Sans + Noto Sans Bengali --}}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,6 +16,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full bg-light antialiased font-sans">
+    <div class="fixed top-3 right-3 z-20">
+        <x-theme-toggle />
+    </div>
     <div class="flex min-h-full items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div class="w-full max-w-md">
 

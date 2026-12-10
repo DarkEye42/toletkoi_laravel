@@ -80,7 +80,10 @@ class AdminPanelTest extends TestCase
     {
         $this->actingAs($this->makeAdmin());
 
-        $this->get('/admin')->assertOk()->assertSee('Admin Dashboard');
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('Admin Dashboard')
+            ->assertSee('data-theme-toggle', false);
     }
 
     public function test_admin_can_load_listing_queue(): void

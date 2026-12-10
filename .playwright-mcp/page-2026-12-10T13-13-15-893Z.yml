@@ -1,0 +1,568 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e3]:
+    - generic [ref=e5]:
+      - link [ref=e7] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001
+        - img "ToLetKoi" [ref=e8]
+      - generic [ref=e9]:
+        - 'button "Color theme: System. Activate to switch to Light." [ref=e10] [cursor=pointer]':
+          - generic [ref=e12]: System
+        - link "Login / Register" [ref=e15] [cursor=pointer]:
+          - /url: /register
+    - generic [ref=e17]:
+      - navigation [ref=e18]:
+        - link "Home" [ref=e20] [cursor=pointer]:
+          - /url: http://127.0.0.1:8001
+        - button "Property List" [ref=e23] [cursor=pointer]
+        - link "Pricing" [ref=e27] [cursor=pointer]:
+          - /url: http://127.0.0.1:8001/pricing
+        - link "Article" [ref=e30] [cursor=pointer]:
+          - /url: http://127.0.0.1:8001/blog
+        - link "About" [ref=e33] [cursor=pointer]:
+          - /url: http://127.0.0.1:8001/about
+        - link "Post Property" [ref=e36] [cursor=pointer]:
+          - /url: http://127.0.0.1:8001/login
+      - button "Search" [ref=e38]
+  - navigation "Property categories" [ref=e41]:
+    - generic [ref=e42]:
+      - link "Family" [ref=e43] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=family
+      - link "Bachelor" [ref=e45] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=bachelor
+      - link "Office" [ref=e47] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=office
+      - link "Sublet" [ref=e49] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=sublet
+      - link "Hostel" [ref=e51] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=hostel
+      - link "Shop" [ref=e53] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search?type=shop
+      - link "Map View" [ref=e55] [cursor=pointer]:
+        - /url: http://127.0.0.1:8001/search/map
+  - main [ref=e57]:
+    - generic [ref=e58]:
+      - generic [ref=e61]:
+        - generic [ref=e62]:
+          - generic [ref=e63]:
+            - generic [ref=e64]: verified
+            - text: 10,000+ Verified Listings
+          - heading "Find your next home in Bangladesh" [level=1] [ref=e65]
+          - paragraph [ref=e66]: Bangladesh’s most trusted rental marketplace. Apartments, houses, offices & shops — verified, transparent, and brokerage-free.
+          - generic [ref=e67]:
+            - textbox "Search by area, division or address" [ref=e69]
+            - link "search Search" [ref=e70] [cursor=pointer]:
+              - /url: http://127.0.0.1:8001/search
+              - generic [ref=e71]: search
+              - generic [ref=e72]: Search
+        - generic [ref=e76]:
+          - generic [ref=e77]: verified
+          - generic [ref=e79]:
+            - paragraph [ref=e80]: Verified Listings
+            - paragraph [ref=e81]: 100% Authentic
+      - generic [ref=e83]:
+        - generic [ref=e84]:
+          - generic [ref=e85]:
+            - heading "Featured Properties" [level=2] [ref=e86]
+            - paragraph [ref=e87]: Hand-picked verified homes ready to move in.
+          - link "View All Properties chevron_right" [ref=e88] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/search
+            - text: View All Properties
+            - generic [ref=e89]: chevron_right
+        - generic [ref=e90]:
+          - link "Bright 3 Bedroom Family Flat in Mirpur ৳ 28,000 Featured Bright 3 Bedroom Family Flat in Mirpur place Mirpur Model, Dhaka bed 3 Bed shower 2 Bath" [ref=e91] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/mirpur-model/apartment/3-bhk-apartment/demo-family-mirpur-3br
+            - generic [ref=e92]:
+              - img "Bright 3 Bedroom Family Flat in Mirpur" [ref=e93]
+              - generic [ref=e94]: ৳ 28,000
+              - generic [ref=e96]: Featured
+            - generic [ref=e99]:
+              - heading "Bright 3 Bedroom Family Flat in Mirpur" [level=3] [ref=e100]
+              - paragraph [ref=e101]:
+                - generic [ref=e102]: place
+                - generic [ref=e103]: Mirpur Model, Dhaka
+              - generic [ref=e104]:
+                - generic [ref=e105]:
+                  - generic [ref=e106]: bed
+                  - text: 3 Bed
+                - generic [ref=e107]:
+                  - generic [ref=e108]: shower
+                  - text: 2 Bath
+          - link "Well-Planned Family Apartment near Uttara Sector 7 ৳ 35,000 Featured Well-Planned Family Apartment near Uttara Sector 7 place Uttara, Dhaka bed 3 Bed shower 3 Bath" [ref=e109] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/uttara/apartment/3-bhk-apartment/demo-family-uttara-3br
+            - generic [ref=e110]:
+              - img "Well-Planned Family Apartment near Uttara Sector 7" [ref=e111]
+              - generic [ref=e112]: ৳ 35,000
+              - generic [ref=e114]: Featured
+            - generic [ref=e117]:
+              - heading "Well-Planned Family Apartment near Uttara Sector 7" [level=3] [ref=e118]
+              - paragraph [ref=e119]:
+                - generic [ref=e120]: place
+                - generic [ref=e121]: Uttara, Dhaka
+              - generic [ref=e122]:
+                - generic [ref=e123]:
+                  - generic [ref=e124]: bed
+                  - text: 3 Bed
+                - generic [ref=e125]:
+                  - generic [ref=e126]: shower
+                  - text: 3 Bath
+          - link "Quiet 2 Bedroom Family Home in Badda ৳ 22,000 Featured Quiet 2 Bedroom Family Home in Badda place Badda, Dhaka bed 2 Bed shower 2 Bath" [ref=e127] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/badda/apartment/2-bhk-apartment/demo-family-badda-2br
+            - generic [ref=e128]:
+              - img "Quiet 2 Bedroom Family Home in Badda" [ref=e129]
+              - generic [ref=e130]: ৳ 22,000
+              - generic [ref=e132]: Featured
+            - generic [ref=e135]:
+              - heading "Quiet 2 Bedroom Family Home in Badda" [level=3] [ref=e136]
+              - paragraph [ref=e137]:
+                - generic [ref=e138]: place
+                - generic [ref=e139]: Badda, Dhaka
+              - generic [ref=e140]:
+                - generic [ref=e141]:
+                  - generic [ref=e142]: bed
+                  - text: 2 Bed
+                - generic [ref=e143]:
+                  - generic [ref=e144]: shower
+                  - text: 2 Bath
+          - link "Family Flat with Lift Access in Rampura ৳ 18,000 Featured Family Flat with Lift Access in Rampura place Rampura, Dhaka bed 2 Bed shower 2 Bath" [ref=e145] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/rampura/apartment/2-bhk-apartment/demo-family-rampura-2br
+            - generic [ref=e146]:
+              - img "Family Flat with Lift Access in Rampura" [ref=e147]
+              - generic [ref=e148]: ৳ 18,000
+              - generic [ref=e150]: Featured
+            - generic [ref=e153]:
+              - heading "Family Flat with Lift Access in Rampura" [level=3] [ref=e154]
+              - paragraph [ref=e155]:
+                - generic [ref=e156]: place
+                - generic [ref=e157]: Rampura, Dhaka
+              - generic [ref=e158]:
+                - generic [ref=e159]:
+                  - generic [ref=e160]: bed
+                  - text: 2 Bed
+                - generic [ref=e161]:
+                  - generic [ref=e162]: shower
+                  - text: 2 Bath
+          - link "Sunlit 3 Bedroom Residence near Dhanmondi Lake ৳ 55,000 Featured Sunlit 3 Bedroom Residence near Dhanmondi Lake place Dhanmondi, Dhaka bed 3 Bed shower 3 Bath" [ref=e163] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/dhanmondi/apartment/3-bhk-apartment/demo-family-dhanmondi-3br
+            - generic [ref=e164]:
+              - img "Sunlit 3 Bedroom Residence near Dhanmondi Lake" [ref=e165]
+              - generic [ref=e166]: ৳ 55,000
+              - generic [ref=e168]: Featured
+            - generic [ref=e171]:
+              - heading "Sunlit 3 Bedroom Residence near Dhanmondi Lake" [level=3] [ref=e172]
+              - paragraph [ref=e173]:
+                - generic [ref=e174]: place
+                - generic [ref=e175]: Dhanmondi, Dhaka
+              - generic [ref=e176]:
+                - generic [ref=e177]:
+                  - generic [ref=e178]: bed
+                  - text: 3 Bed
+                - generic [ref=e179]:
+                  - generic [ref=e180]: shower
+                  - text: 3 Bath
+          - link "Family Home with Courtyard in Mohammadpur ৳ 26,000 Featured Family Home with Courtyard in Mohammadpur place Mohammadpur, Dhaka bed 2 Bed shower 2 Bath" [ref=e181] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/mohammadpur-dhaka-district/house/single-family-home/demo-family-mohammadpur-2br
+            - generic [ref=e182]:
+              - img "Family Home with Courtyard in Mohammadpur" [ref=e183]
+              - generic [ref=e184]: ৳ 26,000
+              - generic [ref=e186]: Featured
+            - generic [ref=e189]:
+              - heading "Family Home with Courtyard in Mohammadpur" [level=3] [ref=e190]
+              - paragraph [ref=e191]:
+                - generic [ref=e192]: place
+                - generic [ref=e193]: Mohammadpur, Dhaka
+              - generic [ref=e194]:
+                - generic [ref=e195]:
+                  - generic [ref=e196]: bed
+                  - text: 2 Bed
+                - generic [ref=e197]:
+                  - generic [ref=e198]: shower
+                  - text: 2 Bath
+      - generic [ref=e200]:
+        - generic [ref=e201]:
+          - heading "Family Homes" [level=2] [ref=e202]
+          - link "See More chevron_right" [ref=e203] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/search?type=family
+            - text: See More
+            - generic [ref=e204]: chevron_right
+        - generic [ref=e205]:
+          - link "Bright 3 Bedroom Family Flat in Mirpur ৳ 28,000 Featured Bright 3 Bedroom Family Flat in Mirpur place Mirpur Model, Dhaka bed 3 Bed shower 2 Bath" [ref=e206] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/mirpur-model/apartment/3-bhk-apartment/demo-family-mirpur-3br
+            - generic [ref=e207]:
+              - img "Bright 3 Bedroom Family Flat in Mirpur" [ref=e208]
+              - generic [ref=e209]: ৳ 28,000
+              - generic [ref=e211]: Featured
+            - generic [ref=e214]:
+              - heading "Bright 3 Bedroom Family Flat in Mirpur" [level=3] [ref=e215]
+              - paragraph [ref=e216]:
+                - generic [ref=e217]: place
+                - generic [ref=e218]: Mirpur Model, Dhaka
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - generic [ref=e221]: bed
+                  - text: 3 Bed
+                - generic [ref=e222]:
+                  - generic [ref=e223]: shower
+                  - text: 2 Bath
+          - link "Well-Planned Family Apartment near Uttara Sector 7 ৳ 35,000 Featured Well-Planned Family Apartment near Uttara Sector 7 place Uttara, Dhaka bed 3 Bed shower 3 Bath" [ref=e224] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/uttara/apartment/3-bhk-apartment/demo-family-uttara-3br
+            - generic [ref=e225]:
+              - img "Well-Planned Family Apartment near Uttara Sector 7" [ref=e226]
+              - generic [ref=e227]: ৳ 35,000
+              - generic [ref=e229]: Featured
+            - generic [ref=e232]:
+              - heading "Well-Planned Family Apartment near Uttara Sector 7" [level=3] [ref=e233]
+              - paragraph [ref=e234]:
+                - generic [ref=e235]: place
+                - generic [ref=e236]: Uttara, Dhaka
+              - generic [ref=e237]:
+                - generic [ref=e238]:
+                  - generic [ref=e239]: bed
+                  - text: 3 Bed
+                - generic [ref=e240]:
+                  - generic [ref=e241]: shower
+                  - text: 3 Bath
+          - link "Quiet 2 Bedroom Family Home in Badda ৳ 22,000 Featured Quiet 2 Bedroom Family Home in Badda place Badda, Dhaka bed 2 Bed shower 2 Bath" [ref=e242] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/badda/apartment/2-bhk-apartment/demo-family-badda-2br
+            - generic [ref=e243]:
+              - img "Quiet 2 Bedroom Family Home in Badda" [ref=e244]
+              - generic [ref=e245]: ৳ 22,000
+              - generic [ref=e247]: Featured
+            - generic [ref=e250]:
+              - heading "Quiet 2 Bedroom Family Home in Badda" [level=3] [ref=e251]
+              - paragraph [ref=e252]:
+                - generic [ref=e253]: place
+                - generic [ref=e254]: Badda, Dhaka
+              - generic [ref=e255]:
+                - generic [ref=e256]:
+                  - generic [ref=e257]: bed
+                  - text: 2 Bed
+                - generic [ref=e258]:
+                  - generic [ref=e259]: shower
+                  - text: 2 Bath
+          - link "Family Flat with Lift Access in Rampura ৳ 18,000 Featured Family Flat with Lift Access in Rampura place Rampura, Dhaka bed 2 Bed shower 2 Bath" [ref=e260] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/rampura/apartment/2-bhk-apartment/demo-family-rampura-2br
+            - generic [ref=e261]:
+              - img "Family Flat with Lift Access in Rampura" [ref=e262]
+              - generic [ref=e263]: ৳ 18,000
+              - generic [ref=e265]: Featured
+            - generic [ref=e268]:
+              - heading "Family Flat with Lift Access in Rampura" [level=3] [ref=e269]
+              - paragraph [ref=e270]:
+                - generic [ref=e271]: place
+                - generic [ref=e272]: Rampura, Dhaka
+              - generic [ref=e273]:
+                - generic [ref=e274]:
+                  - generic [ref=e275]: bed
+                  - text: 2 Bed
+                - generic [ref=e276]:
+                  - generic [ref=e277]: shower
+                  - text: 2 Bath
+          - link "Sunlit 3 Bedroom Residence near Dhanmondi Lake ৳ 55,000 Featured Sunlit 3 Bedroom Residence near Dhanmondi Lake place Dhanmondi, Dhaka bed 3 Bed shower 3 Bath" [ref=e278] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/dhanmondi/apartment/3-bhk-apartment/demo-family-dhanmondi-3br
+            - generic [ref=e279]:
+              - img "Sunlit 3 Bedroom Residence near Dhanmondi Lake" [ref=e280]
+              - generic [ref=e281]: ৳ 55,000
+              - generic [ref=e283]: Featured
+            - generic [ref=e286]:
+              - heading "Sunlit 3 Bedroom Residence near Dhanmondi Lake" [level=3] [ref=e287]
+              - paragraph [ref=e288]:
+                - generic [ref=e289]: place
+                - generic [ref=e290]: Dhanmondi, Dhaka
+              - generic [ref=e291]:
+                - generic [ref=e292]:
+                  - generic [ref=e293]: bed
+                  - text: 3 Bed
+                - generic [ref=e294]:
+                  - generic [ref=e295]: shower
+                  - text: 3 Bath
+          - link "Family Home with Courtyard in Mohammadpur ৳ 26,000 Featured Family Home with Courtyard in Mohammadpur place Mohammadpur, Dhaka bed 2 Bed shower 2 Bath" [ref=e296] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/mohammadpur-dhaka-district/house/single-family-home/demo-family-mohammadpur-2br
+            - generic [ref=e297]:
+              - img "Family Home with Courtyard in Mohammadpur" [ref=e298]
+              - generic [ref=e299]: ৳ 26,000
+              - generic [ref=e301]: Featured
+            - generic [ref=e304]:
+              - heading "Family Home with Courtyard in Mohammadpur" [level=3] [ref=e305]
+              - paragraph [ref=e306]:
+                - generic [ref=e307]: place
+                - generic [ref=e308]: Mohammadpur, Dhaka
+              - generic [ref=e309]:
+                - generic [ref=e310]:
+                  - generic [ref=e311]: bed
+                  - text: 2 Bed
+                - generic [ref=e312]:
+                  - generic [ref=e313]: shower
+                  - text: 2 Bath
+      - generic [ref=e315]:
+        - generic [ref=e316]:
+          - heading "Bachelor Rooms" [level=2] [ref=e317]
+          - link "See More chevron_right" [ref=e318] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/search?type=bachelor
+            - text: See More
+            - generic [ref=e319]: chevron_right
+        - generic [ref=e320]:
+          - link "Furnished Bachelor Seat near Tejgaon Metro ৳ 4,500 Furnished Bachelor Seat near Tejgaon Metro place Tejgaon, Dhaka bed 1 Bed shower 1 Bath" [ref=e321] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/tejgaon/room/shared-room/demo-bachelor-tejgaon-seat
+            - generic [ref=e322]:
+              - img "Furnished Bachelor Seat near Tejgaon Metro" [ref=e323]
+              - generic [ref=e324]: ৳ 4,500
+            - generic [ref=e326]:
+              - heading "Furnished Bachelor Seat near Tejgaon Metro" [level=3] [ref=e327]
+              - paragraph [ref=e328]:
+                - generic [ref=e329]: place
+                - generic [ref=e330]: Tejgaon, Dhaka
+              - generic [ref=e331]:
+                - generic [ref=e332]:
+                  - generic [ref=e333]: bed
+                  - text: 1 Bed
+                - generic [ref=e334]:
+                  - generic [ref=e335]: shower
+                  - text: 1 Bath
+          - link "Private Bachelor Room with Attached Bath in Badda ৳ 8,500 Private Bachelor Room with Attached Bath in Badda place Badda, Dhaka bed 1 Bed shower 1 Bath" [ref=e336] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/listing/dhaka-district/badda/room/single-room/demo-bachelor-badda-room
+            - generic [ref=e337]:
+              - img "Private Bachelor Room with Attached Bath in Badda" [ref=e338]
+              - generic [ref=e339]: ৳ 8,500
+            - generic [ref=e341]:
+              - heading "Private Bachelor Room with Attached Bath in Badda" [level=3] [ref=e342]
+              - paragraph [ref=e343]:
+                - generic [ref=e344]: place
+                - generic [ref=e345]: Badda, Dhaka
+              - generic [ref=e346]:
+                - generic [ref=e347]:
+                  - generic [ref=e348]: bed
+                  - text: 1 Bed
+                - generic [ref=e349]:
+                  - generic [ref=e350]: shower
+                  - text: 1 Bath
+      - generic [ref=e352]:
+        - heading "A Decade of Excellence in Real Estate" [level=2] [ref=e353]
+        - paragraph [ref=e354]: Trusted by thousands for transparent and reliable service.
+        - generic [ref=e355]:
+          - generic [ref=e356]:
+            - generic [ref=e357]: emoji_events
+            - generic [ref=e359]:
+              - generic [ref=e360]: 28+
+              - generic [ref=e361]: Happy Clients
+          - generic [ref=e362]:
+            - generic [ref=e363]: location_city
+            - generic [ref=e365]:
+              - generic [ref=e366]: 578+
+              - generic [ref=e367]: Locations
+          - generic [ref=e368]:
+            - generic [ref=e369]: apartment
+            - generic [ref=e371]:
+              - generic [ref=e372]: 28+
+              - generic [ref=e373]: Total Listings
+          - generic [ref=e374]:
+            - generic [ref=e375]: workspace_premium
+            - generic [ref=e377]:
+              - generic [ref=e378]: 8+
+              - generic [ref=e379]: Divisions
+      - generic [ref=e381]:
+        - generic [ref=e382]:
+          - generic [ref=e383]:
+            - heading "Recent Articles" [level=2] [ref=e384]
+            - paragraph [ref=e385]: Tips, guides and market insights.
+          - link "View All chevron_right" [ref=e386] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/blog
+            - text: View All
+            - generic [ref=e387]: chevron_right
+        - generic [ref=e388]:
+          - link [ref=e389] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/blog/choose-good-location-dhaka
+            - img "How to Choose a Good Location in Dhaka" [ref=e391]
+            - generic [ref=e392]:
+              - heading "How to Choose a Good Location in Dhaka" [level=3] [ref=e393]
+              - paragraph [ref=e394]: This original synthetic guide explains practical steps for a safer and more informed renta...
+          - link [ref=e395] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/blog/family-flat-or-bachelor-seat
+            - 'img "Family Flat vs Bachelor Seat: Which Is Right for You?" [ref=e397]'
+            - generic [ref=e398]:
+              - 'heading "Family Flat vs Bachelor Seat: Which Is Right for You?" [level=3] [ref=e399]'
+              - paragraph [ref=e400]: This original synthetic guide explains practical steps for a safer and more informed renta...
+          - link [ref=e401] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/blog/verify-rental-property-before-paying
+            - img "How to Verify a Rental Property Before Paying" [ref=e403]
+            - generic [ref=e404]:
+              - heading "How to Verify a Rental Property Before Paying" [level=3] [ref=e405]
+              - paragraph [ref=e406]: This original synthetic guide explains practical steps for a safer and more informed renta...
+      - generic [ref=e408]:
+        - generic [ref=e409]:
+          - heading "Get the ToLetKoi app" [level=2] [ref=e410]
+          - paragraph [ref=e411]: Property Listings • Rent • Buy • Sell • Verified • Easy & Safe Filters • Fast Support
+          - generic [ref=e412]:
+            - button "apple Download on the App Store" [ref=e413]:
+              - generic [ref=e414]: apple
+              - generic [ref=e415]:
+                - generic [ref=e416]: Download on the
+                - generic [ref=e417]: App Store
+            - button "android Get it on Google Play" [ref=e418]:
+              - generic [ref=e419]: android
+              - generic [ref=e420]:
+                - generic [ref=e421]: Get it on
+                - generic [ref=e422]: Google Play
+        - generic [ref=e424]:
+          - img "ToLetKoi App" [ref=e425]
+          - generic [ref=e426]: T
+      - generic [ref=e430]:
+        - generic [ref=e432]:
+          - heading "Customer Feedback" [level=2] [ref=e433]
+          - paragraph [ref=e434]: What our users say about us.
+        - generic [ref=e435]:
+          - generic [ref=e436]:
+            - generic [ref=e437]:
+              - generic [ref=e438]: star
+              - generic [ref=e439]: star
+              - generic [ref=e440]: star
+              - generic [ref=e441]: star
+              - generic [ref=e442]: star
+            - paragraph [ref=e443]: "???????? ????? ???? ?????? ???????? ???? ????????? ????? ????? ???? ????? ???????"
+            - generic [ref=e444]:
+              - generic [ref=e445]: "?"
+              - generic [ref=e446]:
+                - paragraph [ref=e447]: "???? ??????"
+                - paragraph [ref=e448]: Landlord
+          - generic [ref=e449]:
+            - generic [ref=e450]:
+              - generic [ref=e451]: star
+              - generic [ref=e452]: star
+              - generic [ref=e453]: star
+              - generic [ref=e454]: star
+              - generic [ref=e455]: star
+            - paragraph [ref=e456]: "??????? ?????? ???? ????? ???????? ???? ??????? ???????? ??????"
+            - generic [ref=e457]:
+              - generic [ref=e458]: "?"
+              - generic [ref=e459]:
+                - paragraph [ref=e460]: "?????? ??????"
+                - paragraph [ref=e461]: Tenant
+          - generic [ref=e462]:
+            - generic [ref=e463]:
+              - generic [ref=e464]: star
+              - generic [ref=e465]: star
+              - generic [ref=e466]: star
+              - generic [ref=e467]: star
+              - generic [ref=e468]: star
+            - paragraph [ref=e469]: "???? ??? ??? ???????? ???????????? ?????? ??????? ????"
+            - generic [ref=e470]:
+              - generic [ref=e471]: "?"
+              - generic [ref=e472]:
+                - paragraph [ref=e473]: "?????? ?????"
+                - paragraph [ref=e474]: User
+  - contentinfo [ref=e475]:
+    - generic [ref=e476]:
+      - generic [ref=e477]:
+        - generic [ref=e478]:
+          - img "ToLetKoi" [ref=e479]
+          - generic [ref=e480]: ToLetKoi
+        - paragraph [ref=e481]: Bangladesh’s most trusted rental marketplace — verified homes, transparent pricing, and zero brokerage hassle.
+      - generic [ref=e482]:
+        - generic [ref=e483]:
+          - heading "Popular Areas" [level=3] [ref=e484]
+          - list [ref=e485]:
+            - listitem [ref=e486]:
+              - link "Dhaka" [ref=e487] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/search
+            - listitem [ref=e488]:
+              - link "Chattogram" [ref=e489] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/search
+            - listitem [ref=e490]:
+              - link "Sylhet" [ref=e491] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/search
+            - listitem [ref=e492]:
+              - link "Khulna" [ref=e493] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/search
+        - generic [ref=e494]:
+          - heading "Platform" [level=3] [ref=e495]
+          - list [ref=e496]:
+            - listitem [ref=e497]:
+              - link "About Us" [ref=e498] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/about
+            - listitem [ref=e499]:
+              - link "Articles" [ref=e500] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/blog
+            - listitem [ref=e501]:
+              - link "Pricing" [ref=e502] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/pricing
+            - listitem [ref=e503]:
+              - link "FAQ" [ref=e504] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/faq
+        - generic [ref=e505]:
+          - heading "Legal" [level=3] [ref=e506]
+          - list [ref=e507]:
+            - listitem [ref=e508]:
+              - link "Privacy Policy" [ref=e509] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e510]:
+              - link "Terms & Condition" [ref=e511] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e512]:
+              - link "Refund Policy" [ref=e513] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e514]:
+              - link "Disclaimer" [ref=e515] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e516]:
+          - heading "Support" [level=3] [ref=e517]
+          - list [ref=e518]:
+            - listitem [ref=e519]:
+              - link "Contact Us" [ref=e520] [cursor=pointer]:
+                - /url: http://127.0.0.1:8001/contact
+            - listitem [ref=e521]:
+              - link "Help Center" [ref=e522] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e523]:
+              - link "Verify Listing" [ref=e524] [cursor=pointer]:
+                - /url: "#"
+      - generic [ref=e525]:
+        - generic [ref=e526]:
+          - link "About Us" [ref=e527] [cursor=pointer]:
+            - /url: /about
+          - link "Our Team" [ref=e528] [cursor=pointer]:
+            - /url: "#"
+          - link "News Coverage" [ref=e529] [cursor=pointer]:
+            - /url: "#"
+          - link "Affiliate Program" [ref=e530] [cursor=pointer]:
+            - /url: "#"
+          - link "FAQ" [ref=e531] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/faq
+          - link "Refund Policy" [ref=e532] [cursor=pointer]:
+            - /url: "#"
+          - link "Privacy Policy" [ref=e533] [cursor=pointer]:
+            - /url: "#"
+          - link "Terms & Condition" [ref=e534] [cursor=pointer]:
+            - /url: "#"
+          - link "Disclaimer" [ref=e535] [cursor=pointer]:
+            - /url: "#"
+          - link "Contact Us" [ref=e536] [cursor=pointer]:
+            - /url: http://127.0.0.1:8001/contact
+        - paragraph [ref=e537]: © 2026 ToLetKoi • Bangladesh’s Trusted House Rental Platform. All rights reserved.
+  - generic [ref=e540]:
+    - generic [ref=e541] [cursor=pointer]
+    - generic [ref=e542]:
+      - generic [ref=e543] [cursor=pointer]: Request
+      - generic [ref=e544] [cursor=pointer]:
+        - generic: Messages
+        - generic [ref=e545]: "1"
+      - generic [ref=e546] [cursor=pointer]: Timeline
+      - generic [ref=e547] [cursor=pointer]:
+        - generic: Views
+        - generic [ref=e548]: "20"
+      - generic [ref=e549] [cursor=pointer]:
+        - generic: Queries
+        - generic [ref=e550]: "56"
+      - generic [ref=e551] [cursor=pointer]:
+        - generic: Models
+        - generic [ref=e552]: "138"
+      - generic [ref=e553] [cursor=pointer]:
+        - generic: Cache
+        - generic [ref=e554]: "3"
+    - generic [ref=e555]:
+      - generic [ref=e556] [cursor=pointer]
+      - generic [ref=e557] [cursor=pointer]
+      - generic [ref=e558] [cursor=pointer]
+      - generic [ref=e560] [cursor=pointer]
+      - generic [ref=e561]: GET /
+      - generic [ref=e564] [cursor=pointer]: 1.14s
+      - generic [ref=e566] [cursor=pointer]: 30MB
+      - generic [ref=e568] [cursor=pointer]: 12.x

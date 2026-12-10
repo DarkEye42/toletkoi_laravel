@@ -50,12 +50,14 @@ class CreditController extends Controller
     {
         $data = $request->validate([
             'gateway' => ['required', 'string', Rule::in(array_keys($gateways->available()))],
+            'promo_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutCreditPackage(
             $request->user(),
             $package,
             $data['gateway'],
+            $data['promo_code'] ?? null,
             $request->ip(),
         );
 

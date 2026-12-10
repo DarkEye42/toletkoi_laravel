@@ -43,6 +43,10 @@
                                 <option value="{{ $key }}" @selected($key === $defaultGateway)>{{ $label }}</option>
                             @endforeach
                         </select>
+                        <input type="text" name="promo_code" value="{{ old('promo_code') }}" placeholder="Promo code (optional)" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                        @error('promo_code')
+                            <p class="text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                         <button type="submit" class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary-dark transition" @disabled(empty($availableGateways))>
                             Buy Now
                         </button>

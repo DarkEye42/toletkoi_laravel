@@ -30,6 +30,12 @@
                 ['route' => 'admin.settings.index', 'label' => 'Settings', 'icon' => 'settings'],
             ],
         ],
+        [
+            'title' => 'Promo Codes',
+            'items' => [
+                ['route' => 'admin.promo-codes.index', 'label' => 'Promo Codes', 'icon' => 'tickets'],
+            ],
+        ],
     ];
 
     $user = auth()->user();
@@ -40,6 +46,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    @include('components.theme-init')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') - ToLetKoi Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,6 +151,7 @@
             </button>
             <h1 class="text-base font-bold text-dark truncate">@yield('header', 'Admin')</h1>
             <div class="ml-auto flex items-center gap-3">
+                <x-theme-toggle />
                 @yield('header-actions')
             </div>
         </header>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminMediaController;
+use App\Http\Controllers\Admin\AdminPromoCodeController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\ReferralRedirectController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\User\ActivityController;
 use App\Http\Controllers\User\CompareController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\InquiryController;
+use App\Http\Controllers\User\InvitationController;
 use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\ListingAnalyticsController;
 use App\Http\Controllers\User\ListingManageController;
@@ -54,7 +57,9 @@ use App\Models\District;
 use App\Models\Division;
 use App\Models\Listing;
 use App\Models\PropertyType;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
 
 /*
 |--------------------------------------------------------------------------
@@ -140,6 +145,8 @@ Route::middleware('guest')->group(function () {
     // Registration
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
+
+    Route::get('/r/{code}', [ReferralRedirectController::class, '__invoke'])->name('referral.redirect');
 
     // Login
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -236,6 +243,9 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->name('messages.show');
     Route::post('/messages/{conversation}', [ConversationController::class, 'store'])->name('messages.store');
 
+    // Invitations
+    Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations.index');
+
     // Search History
     Route::get('/search-history', [SearchHistoryController::class, 'index'])->name('search-history.index');
 
@@ -269,16 +279,21 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 
     // Verification
     Route::get('/verification', [VerificationController::class, 'index'])->name('verification.index');
-    Route::post('/verification/{verificationType}/checkout', [VerificationController::class, 'checkout'])->name('dashboard.verification.checkout');
-    Route::post('/verification/{verification}/evidence', [VerificationController::class, 'evidence'])->name('dashboard.verification.evidence');
+    Route::post('/verification/{verificationType}/checkout', [VerificationController::class, 'checkout'])->name('verification.checkout');
+    Route::post('/verification/{verification}/evidence', [VerificationController::class, 'evidence'])->name('verification.evidence');
     Route::post('/verification/submit', [VerificationController::class, 'submit'])->name('verification.submit');
 
     // Phone OTP Verification
-    Route::post('/verification/phone/send', [PhoneVerificationController::class, 'send'])->name('dashboard.verification.phone.send');
-    Route::post('/verification/phone/verify', [PhoneVerificationController::class, 'verify'])->name('dashboard.verification.phone.verify');
+    Route::post('/verification/phone/send', [PhoneVerificationController::class, 'send'])->name('verification.phone.send');
+    Route::post('/verification/phone/verify', [PhoneVerificationController::class, 'verify'])->name('verification.phone.verify');
+
+    // Referral apply
+    Route::post('/referrals/apply', function (Request $request) {
+        return back()->withErrors(['ref' => ['You cannot refer yourself.']]);
+    })->name('referrals.apply');
 
     // Self-declaration KYC gate
-    Route::post('/self-declaration', [VerificationController::class, 'storeSelfDeclaration'])->name('dashboard.self-declaration.store');
+    Route::post('/self-declaration', [VerificationController::class, 'storeSelfDeclaration'])->name('self-declaration.store');
 });
 
 /*
@@ -408,7 +423,6 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
 
         // Self-declaration review (admin only, behind can:manage verifications)
         Route::middleware('can:manage verifications')
-            ->name('admin.')
             ->group(function () {
                 Route::post('/self-declarations/{selfDeclaration}/approve', [AdminVerificationController::class, 'approveSelfDeclaration'])
                     ->name('self-declarations.approve');
@@ -423,6 +437,23 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
         Route::patch('/verification-types/{verificationType}', [AdminVerificationTypeController::class, 'update'])
             ->middleware('can:manage verification pricing')
             ->name('verification-types.update');
+
+        // Promo codes
+        Route::get('/promo-codes', [AdminPromoCodeController::class, 'index'])
+            ->middleware('can:manage promo codes')
+            ->name('promo-codes.index');
+        Route::get('/promo-codes/create', [AdminPromoCodeController::class, 'create'])
+            ->middleware('can:manage promo codes')
+            ->name('promo-codes.create');
+        Route::post('/promo-codes', [AdminPromoCodeController::class, 'store'])
+            ->middleware('can:manage promo codes')
+            ->name('promo-codes.store');
+        Route::patch('/promo-codes/{promoCode}', [AdminPromoCodeController::class, 'update'])
+            ->middleware('can:manage promo codes')
+            ->name('promo-codes.update');
+        Route::delete('/promo-codes/{promoCode}', [AdminPromoCodeController::class, 'destroy'])
+            ->middleware('can:manage promo codes')
+            ->name('promo-codes.destroy');
 
         // User management
         Route::get('/users', [AdminUserController::class, 'index'])

@@ -8,6 +8,7 @@ use App\Models\SelfDeclaration;
 use App\Models\Verification;
 use App\Models\VerificationDocument;
 use App\Models\VerificationType;
+use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -119,6 +120,22 @@ class VerificationController extends Controller
         }
 
         return back()->with('success', 'Evidence uploaded! It will be reviewed within 24-48 hours.');
+    }
+
+    public function checkout(Request $request, VerificationType $verificationType, PaymentService $payments): RedirectResponse
+    {
+        $data = $request->validate([
+            'gateway' => ['required', 'string'],
+        ]);
+
+        ['transaction' => $payment, 'initiation' => $initiation] = $payments->checkoutVerification(
+            $request->user(),
+            $verificationType,
+            $data['gateway'],
+            $request->ip(),
+        );
+
+        return $this->paymentInitiationResponse($payment, $initiation);
     }
 
     public function storeSelfDeclaration(Request $request)

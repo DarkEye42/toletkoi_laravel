@@ -14,8 +14,8 @@ use Tests\TestCase;
 
 class VerificationCheckoutTest extends TestCase
 {
-    use RefreshDatabase;
     use CreatesDashboardFixtures;
+    use RefreshDatabase;
 
     protected function fakeCallbackUrl(PaymentTransaction $payment): string
     {

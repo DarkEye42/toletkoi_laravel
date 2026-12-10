@@ -104,6 +104,10 @@
                                         <option value="{{ $key }}" @selected($key === $defaultGateway)>{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                <input type="text" name="promo_code" value="{{ old('promo_code') }}" placeholder="Promo code (optional)" class="form-input w-full text-xs">
+                                @error('promo_code')
+                                    <p class="text-xs text-red-600">{{ $message }}</p>
+                                @enderror
                             @endunless
                             <button type="submit" class="w-full btn {{ $isFree ? 'btn-light' : 'btn-primary' }}">
                                 {{ $isFree ? 'Switch to Free' : 'Subscribe' }}

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="light dark">
+    @include('components.theme-init')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Google Fonts: Material Icons + Plus Jakarta Sans + Noto Sans Bengali --}}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +14,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>@yield('title', 'Dashboard') - ToLetKoi</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    @if (request()->routeIs('dashboard.listings.create') || request()->routeIs('dashboard.listings.edit'))
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    @endif
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="h-full bg-gray-50 antialiased font-sans" x-data="{ sidebarOpen: false }">
@@ -52,6 +56,7 @@
                                 ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'],
                                 ['route' => 'dashboard.inquiries.index', 'label' => 'My Inquiries', 'icon' => 'support_agent'],
                                 ['route' => 'dashboard.messages.index', 'label' => 'Messages', 'icon' => 'chat'],
+                                ['route' => 'dashboard.invitations.index', 'label' => 'Invitations', 'icon' => 'send'],
                                 ['route' => 'dashboard.search-history.index', 'label' => 'Search History', 'icon' => 'history'],
                                 ['route' => 'dashboard.activity.index', 'label' => 'Activity History', 'icon' => 'manage_history'],
                                 ['route' => 'dashboard.credits.index', 'label' => 'My Credits', 'icon' => 'payments'],
@@ -125,6 +130,7 @@
             </button>
             <h1 class="text-lg font-semibold text-gray-900">@yield('header', 'Dashboard')</h1>
             <div class="ml-auto flex items-center gap-4">
+                <x-theme-toggle />
                 @yield('header-actions')
             </div>
         </header>
@@ -162,15 +168,17 @@
         <i class="material-icons">menu</i>
     </button>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    @php
-        $dashboardMapConfig = is_array($barikoiConfig ?? null)
-            ? $barikoiConfig
-            : ['configured' => false, 'tile_url' => null, 'center' => ['lat' => 23.8103, 'lng' => 90.4125]];
-    @endphp
-    <script>
-        window.BARIKOI_CONFIG = @json($dashboardMapConfig);
-    </script>
+    @if (request()->routeIs('dashboard.listings.create') || request()->routeIs('dashboard.listings.edit'))
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+        @php
+            $dashboardMapConfig = is_array($barikoiConfig ?? null)
+                ? $barikoiConfig
+                : ['configured' => false, 'tile_url' => null, 'center' => ['lat' => 23.8103, 'lng' => 90.4125]];
+        @endphp
+        <script>
+            window.BARIKOI_CONFIG = @json($dashboardMapConfig);
+        </script>
+    @endif
     @stack('scripts')
 </body>
 </html>

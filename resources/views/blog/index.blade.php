@@ -22,7 +22,7 @@
                             <img src="{{ Storage::disk('public')->url($featured->featured_image) }}"
                                 alt="{{ $featured->title }}"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                loading="eager">
+                                loading="eager" fetchpriority="high" decoding="async">
                         @else
                             <div
                                 class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5">
@@ -57,7 +57,7 @@
                                 <img src="{{ Storage::disk('public')->url($post->featured_image) }}"
                                     alt="{{ $post->title }}"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                    loading="lazy">
+                                    loading="lazy" decoding="async">
                             @else
                                 <div
                                     class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5">

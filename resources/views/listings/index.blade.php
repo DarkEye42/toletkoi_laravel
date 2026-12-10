@@ -4,25 +4,31 @@
 @section('description', 'Browse all property listings on ToLetKoi - Bangladesh\'s trusted rental marketplace.')
 
 @section('content')
-<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900">All Properties</h1>
-        <p class="mt-3 text-gray-600">{{ $listings->total() }} properties available</p>
+<div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="page-head">
+        <h1 class="text-2xl font-extrabold text-[#0f172a]">All Properties</h1>
+        <p class="text-sm text-[#64748b]">{{ $listings->total() }} properties available</p>
     </div>
 
+    <x-listings.category-tabs all-route="listings.index" />
+
     @if($listings->count())
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid-listing">
             @foreach($listings as $listing)
-                @include('components.listings.card', ['listing' => $listing])
+                <x-listings.card :listing="$listing" />
             @endforeach
         </div>
-        <div class="mt-10">{{ $listings->links() }}</div>
+        <div class="mt-6">{{ $listings->links() }}</div>
     @else
-        <div class="rounded-2xl bg-white p-12 text-center shadow-sm ring-1 ring-gray-200">
-            <div class="text-5xl">🏠</div>
-            <h3 class="mt-4 text-xl font-bold text-gray-900">No properties found</h3>
-            <p class="mt-2 text-gray-500">Check back later or try searching with different filters.</p>
-            <a href="{{ route('search') }}" class="mt-6 inline-flex rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-700 transition">🔍 Search Properties</a>
+        <div class="rounded-2xl bg-white p-12 text-center border border-[#e2e8f0]">
+            <div class="w-16 h-16 bg-primary-light rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="material-icons text-primary/40 text-3xl">home_work</i>
+            </div>
+            <h3 class="text-lg font-bold text-[#0f172a]">No properties found</h3>
+            <p class="text-sm text-[#64748b] mt-1.5 max-w-sm mx-auto">Check back later or try searching with different filters.</p>
+            <a href="{{ route('search') }}" class="btn btn-primary mt-5 shadow-md shadow-primary/20">
+                <i class="material-icons text-[16px]">search</i> Search Properties
+            </a>
         </div>
     @endif
 </div>

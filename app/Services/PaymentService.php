@@ -3,12 +3,13 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidPaymentCallbackException;
-use App\Models\AuditLog;
 use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
 use App\Models\Listing;
 use App\Models\ListingPromotion;
 use App\Models\PaymentTransaction;
+use App\Models\PromoCode;
+use App\Models\PromoRedemption;
 use App\Models\RevenueEntry;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -29,27 +30,35 @@ class PaymentService
         protected GatewayManager $gateways,
     ) {}
 
-    public function checkoutCreditPackage(User $user, CreditPackage $package, string $gatewayKey, ?string $ip = null): array
+    public function checkoutCreditPackage(User $user, CreditPackage $package, string $gatewayKey, ?string $promoCode = null, ?string $ip = null): array
     {
         abort_unless($package->is_active, 404);
 
         $gateway = $this->availableGateway($gatewayKey);
 
-        $payment = PaymentTransaction::create([
-            'order_id' => (new PaymentTransaction)->generateOrderId(),
-            'user_id' => $user->id,
-            'type' => PaymentTransaction::TYPE_CREDIT,
-            'gateway' => $gatewayKey,
-            'amount' => $package->price,
-            'currency' => config('payments.currency', 'BDT'),
-            'status' => PaymentTransaction::PENDING,
-            'description' => $package->name.' credit package',
-            'payable_type' => CreditPackage::class,
-            'payable_id' => $package->id,
-            'payment_method' => $gatewayKey,
-            'ip_address' => $ip,
-            'metadata' => ['credits' => (int) $package->getTotalCredits()],
-        ]);
+        $amount = (float) $package->price;
+
+        $payment = DB::transaction(function () use ($user, $package, $gatewayKey, $promoCode, $ip, $amount) {
+            $payment = PaymentTransaction::create([
+                'order_id' => (new PaymentTransaction)->generateOrderId(),
+                'user_id' => $user->id,
+                'type' => PaymentTransaction::TYPE_CREDIT,
+                'gateway' => $gatewayKey,
+                'amount' => $amount,
+                'currency' => config('payments.currency', 'BDT'),
+                'status' => PaymentTransaction::PENDING,
+                'description' => $package->name.' credit package',
+                'payable_type' => CreditPackage::class,
+                'payable_id' => $package->id,
+                'payment_method' => $gatewayKey,
+                'ip_address' => $ip,
+                'metadata' => ['credits' => (int) $package->getTotalCredits(), 'original_amount' => $amount],
+            ]);
+
+            $this->reservePromoCode($payment, $promoCode, 'credit_package', $user, $amount);
+
+            return $payment;
+        });
 
         return [
             'transaction' => $payment,
@@ -57,7 +66,7 @@ class PaymentService
         ];
     }
 
-    public function checkoutSubscription(User $user, SubscriptionPlan $plan, string $billingCycle, string $gatewayKey, ?string $ip = null): array
+    public function checkoutSubscription(User $user, SubscriptionPlan $plan, string $billingCycle, string $gatewayKey, ?string $promoCode = null, ?string $ip = null): array
     {
         abort_unless($plan->is_active, 404);
 
@@ -65,9 +74,9 @@ class PaymentService
             throw ValidationException::withMessages(['billing_cycle' => 'Choose a valid billing cycle.']);
         }
 
-        $price = $billingCycle === 'yearly' ? $plan->price_yearly : $plan->price_monthly;
+        $price = (float) ($billingCycle === 'yearly' ? $plan->price_yearly : $plan->price_monthly);
 
-        if ((float) $price <= 0.0) {
+        if ($price <= 0.0) {
             throw ValidationException::withMessages([
                 'billing_cycle' => 'This billing cycle is not available for the selected plan.',
             ]);
@@ -75,30 +84,61 @@ class PaymentService
 
         $gateway = $this->availableGateway($gatewayKey);
 
-        $payment = PaymentTransaction::create([
-            'order_id' => (new PaymentTransaction)->generateOrderId(),
-            'user_id' => $user->id,
-            'type' => PaymentTransaction::TYPE_SUBSCRIPTION,
-            'gateway' => $gatewayKey,
-            'amount' => $price,
-            'currency' => config('payments.currency', 'BDT'),
-            'status' => PaymentTransaction::PENDING,
-            'description' => $plan->name.' '.$billingCycle.' subscription',
-            'payable_type' => SubscriptionPlan::class,
-            'payable_id' => $plan->id,
-            'payment_method' => $gatewayKey,
-            'ip_address' => $ip,
-            'metadata' => [
-                'plan_id' => $plan->id,
-                'billing_cycle' => $billingCycle,
-                'audience' => $plan->audience,
-            ],
-        ]);
+        $payment = DB::transaction(function () use ($user, $plan, $billingCycle, $gatewayKey, $promoCode, $ip, $price) {
+            $payment = PaymentTransaction::create([
+                'order_id' => (new PaymentTransaction)->generateOrderId(),
+                'user_id' => $user->id,
+                'type' => PaymentTransaction::TYPE_SUBSCRIPTION,
+                'gateway' => $gatewayKey,
+                'amount' => $price,
+                'currency' => config('payments.currency', 'BDT'),
+                'status' => PaymentTransaction::PENDING,
+                'description' => $plan->name.' '.$billingCycle.' subscription',
+                'payable_type' => SubscriptionPlan::class,
+                'payable_id' => $plan->id,
+                'payment_method' => $gatewayKey,
+                'ip_address' => $ip,
+                'metadata' => [
+                    'plan_id' => $plan->id,
+                    'billing_cycle' => $billingCycle,
+                    'audience' => $plan->audience,
+                    'original_amount' => $price,
+                ],
+            ]);
+
+            $this->reservePromoCode($payment, $promoCode, 'subscription', $user, $price);
+
+            return $payment;
+        });
 
         return [
             'transaction' => $payment,
             'initiation' => $gateway->initiate($payment),
         ];
+    }
+
+    protected function reservePromoCode(PaymentTransaction $payment, ?string $promoCode, string $product, User $user, float $originalAmount): void
+    {
+        if ($promoCode === null) {
+            return;
+        }
+
+        $code = PromoCode::where('code', strtoupper(trim($promoCode)))->lockForUpdate()->first();
+
+        if (! $code) {
+            throw ValidationException::withMessages(['promo_code' => 'Invalid promo code.']);
+        }
+
+        if (! $code->applicableTo($product)) {
+            throw ValidationException::withMessages(['promo_code' => 'This promo code is not applicable to this product.']);
+        }
+
+        $payment->update([
+            'amount' => $code->discountFor($originalAmount),
+            'metadata' => array_merge($payment->metadata ?? [], ['promo_code' => strtoupper(trim($promoCode))]),
+        ]);
+
+        PromoRedemption::reserve($code, $user, $payment);
     }
 
     public function checkoutPromotion(User $user, Listing $listing, string $type, int $days, string $gatewayKey, ?string $ip = null): array
@@ -213,6 +253,8 @@ class PaymentService
             if ($result->status === PaymentTransaction::SUCCESS) {
                 $this->fulfill($payment);
                 $this->recordRevenue($payment);
+            } elseif (in_array($result->status, [PaymentTransaction::FAILED, PaymentTransaction::CANCELLED], true)) {
+                PromoRedemption::release($payment);
             }
 
             return $payment->fresh();
@@ -297,6 +339,8 @@ class PaymentService
                     'metadata' => array_merge($metadata, ['refunds' => $refunds]),
                 ]);
             }
+
+            $this->revokePromotionForRefund($payment);
 
             $verification = Verification::whereJsonContains('metadata', [
                 'payment_order_id' => $payment->order_id,
@@ -406,6 +450,8 @@ class PaymentService
         }
 
         app(CreditService::class)->addPurchasedCredits($payment->user, $credits, $payment, $payment->description ?? 'Credit purchase');
+
+        PromoRedemption::apply($payment);
     }
 
     protected function fulfillSubscription(PaymentTransaction $payment): void
@@ -472,6 +518,8 @@ class PaymentService
                 'billing_cycle' => $billingCycle,
             ],
         ]);
+
+        PromoRedemption::apply($payment);
     }
 
     protected function fulfillPromotion(PaymentTransaction $payment): void

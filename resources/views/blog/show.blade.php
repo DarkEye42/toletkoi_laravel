@@ -69,7 +69,7 @@
                     @if ($post->featured_image)
                         <div class="h-64 md:h-80 bg-gray-100 overflow-hidden">
                             <img src="{{ Storage::disk('public')->url($post->featured_image) }}" alt="{{ $post->title }}"
-                                class="w-full h-full object-cover" loading="eager">
+                                class="w-full h-full object-cover" loading="eager" fetchpriority="high" decoding="async">
                         </div>
                     @endif
                     <div class="p-6 md:p-8">
@@ -135,7 +135,7 @@
                                             @if ($item->featured_image)
                                                 <img src="{{ Storage::disk('public')->url($item->featured_image) }}"
                                                     alt="{{ $item->title }}" class="w-full h-full object-cover"
-                                                    loading="lazy">
+                                                    loading="lazy" decoding="async">
                                             @else
                                                 <div class="w-full h-full flex items-center justify-center bg-primary/5">
                                                     <i class="material-icons text-primary/40 text-[18px]">article</i>
