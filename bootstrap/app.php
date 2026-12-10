@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\EnsureListingOwner;
 use App\Http\Middleware\ForceTunnelRoot;
+use App\Http\Middleware\RecordVisitor;
+use App\Http\Middleware\StoreCampaignAttributes;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -34,6 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Fixes Storage::disk('public')->url() + asset() emitting
         // http://localhost:8000 behind an https dev tunnel (mixed-content).
         $middleware->append(ForceTunnelRoot::class);
+        $middleware->append(StoreCampaignAttributes::class);
+        $middleware->append(RecordVisitor::class);
 
         // Spatie Permission middleware aliases.
         // NOTE: spatie/laravel-permission v6 moved these into the `Middleware`

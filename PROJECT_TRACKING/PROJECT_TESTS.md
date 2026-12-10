@@ -1,3 +1,26 @@
+## 2026-12-10 (Phase 05 growth/funnel/verification completion) — VERIFIED
+### Commands
+- `php artisan test` — **367 passed, 1215 assertions**.
+- `vendor\bin\pint --test` on touched Phase 05 files — passed.
+- `php artisan migrate --force` — migrations `000007`–`000015` applied.
+
+### New coverage
+- `VerificationPricingTest` (4): tier prices/kind/evidence, document-only form, tier-submit rejection.
+- `AdminVerificationTypeTest` (4): grouped pricing list, price updates, permission denial, existing verifications keep checkout amount.
+- `VerificationCheckoutTest` (6): paid tier pending transaction, signed callback idempotency, checkout-amount booking, free/document purchase rejection, refund expiry.
+- `PhoneOtpTest` (6): hashed code storage, fake-driver delivery, verify/invalidate, wrong-code attempts, expiry/cooldown/cap.
+- `VerificationEvidenceTest` (5): multi-file evidence, geolocation merge, authorization, document-tier compatibility.
+- `SelfDeclarationTest` (5): one declaration per user, approval badge tier, rejection clears badge, highest-tier precedence, non-admin review denial.
+- `ReferralFlowTest` (6): registration reward once/replay-safe, redirect click + session, unknown/inactive ignored, self-referral blocked, max uses.
+- `InvitationPageTest` (4): stats page, auth redirect, own-stats isolation, sidebar link.
+- `AdminPromoCodeTest` (4): CRUD, permission denial, uppercase/unique normalization, deactivate-on-delete with redemptions.
+- `PromoRedemptionTest` (7): percent/fixed discounts, apply on success, replay safety, release decrement, max/per-user limits.
+- `CampaignAttributionTest` (3): session capture, first-touch persistence/non-overwrite, untagged null attribution.
+- `FunnelEventTest` (5): stage enum, listing-view/registration/search instrumentation, recorder-failure isolation.
+- `FunnelAnalyticsTest` (5): per-stage counts, distinct users/conversion, dormant zero stages, range filter, auth redirect.
+- `ContributionMarginTest` (2): margin subtracts referral + applied promo costs; released redemptions excluded.
+- `ProfileCompletionTest` (2): fires once with durable marker; incomplete profile does not fire.
+
 ## 2026-12-10 (Phase 04 dashboard gap closure verification) — VERIFIED
 ### Commands
 - `php artisan test` — **293 passed, 952 assertions**.

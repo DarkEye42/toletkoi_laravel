@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Listing;
+use App\Services\FunnelRecorder;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
@@ -68,6 +69,11 @@ class ConversationController extends Controller
             'body' => $validated['body'],
         ]);
 
+        app(FunnelRecorder::class)->record('contact_attempt', [
+            'listing_id' => $listing->id,
+            'metadata' => ['conversation_id' => $conversation->id],
+        ]);
+
         $conversation->update(['last_message_at' => now()]);
 
         return redirect()
@@ -112,10 +118,20 @@ class ConversationController extends Controller
             'body' => ['required', 'string', 'max:2000'],
         ]);
 
+        $isFirstOwnerReply = $user->id === $conversation->listing->user_id
+            && ! $conversation->messages()->where('sender_id', $conversation->listing->user_id)->exists();
+
         $conversation->messages()->create([
             'sender_id' => $user->id,
             'body' => $validated['body'],
         ]);
+
+        if ($isFirstOwnerReply) {
+            app(FunnelRecorder::class)->record('owner_response', [
+                'listing_id' => $conversation->listing_id,
+                'metadata' => ['conversation_id' => $conversation->id],
+            ]);
+        }
 
         $conversation->update(['last_message_at' => now()]);
 

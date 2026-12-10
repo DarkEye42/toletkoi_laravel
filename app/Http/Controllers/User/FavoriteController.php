@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Favorite;
 use App\Models\Listing;
+use App\Services\FunnelRecorder;
 use Illuminate\Support\Facades\Auth;
 
 class FavoriteController extends Controller
@@ -46,6 +47,7 @@ class FavoriteController extends Controller
                 'user_id' => $user->id,
                 'listing_id' => $listing->id,
             ]);
+            app(FunnelRecorder::class)->record('favorite', ['listing_id' => $listing->id]);
             $isFavorited = true;
         }
 

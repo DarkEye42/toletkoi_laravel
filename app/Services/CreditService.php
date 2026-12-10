@@ -228,11 +228,15 @@ class CreditService
      */
     protected function createUnlockRecord(User $user, Listing $listing, int $creditsUsed): ContactUnlock
     {
-        return ContactUnlock::create([
+        $unlock = ContactUnlock::create([
             'user_id' => $user->id,
             'lead_id' => $listing->id,
             'credits_used' => $creditsUsed,
             'contact_type' => 'phone',
         ]);
+
+        app(FunnelRecorder::class)->record('contact_unlock', ['listing_id' => $listing->id]);
+
+        return $unlock;
     }
 }

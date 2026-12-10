@@ -13,6 +13,7 @@ use App\Models\UserProfile;
 use App\Models\UserRole;
 use App\Notifications\WelcomeNotification;
 use App\Services\CreditService;
+use App\Services\FunnelRecorder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -50,7 +51,10 @@ class RegisterController extends Controller
             }
         }
 
-        $user = DB::transaction(function () use ($validated, $referredById, $referralCode) {
+        $campaign = session('campaign', []);
+        $firstSeenAt = session('first_seen_at');
+
+        $user = DB::transaction(function () use ($validated, $referredById, $referralCode, $campaign, $firstSeenAt) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -58,6 +62,12 @@ class RegisterController extends Controller
                 'email_verification_token' => Str::random(60),
                 'referral_code_id' => $referralCode?->id,
                 'referred_by_id' => $referredById,
+                'utm_source' => $campaign['source'] ?? null,
+                'utm_medium' => $campaign['medium'] ?? null,
+                'utm_campaign' => $campaign['campaign'] ?? null,
+                'utm_term' => $campaign['term'] ?? null,
+                'utm_content' => $campaign['content'] ?? null,
+                'first_seen_at' => $firstSeenAt,
             ]);
 
             UserProfile::create([
@@ -111,6 +121,8 @@ class RegisterController extends Controller
 
         // Auto-login
         Auth::login($user);
+
+        app(FunnelRecorder::class)->record('registration');
 
         // Send welcome notification (queued)
         $user->notify(new WelcomeNotification($user));

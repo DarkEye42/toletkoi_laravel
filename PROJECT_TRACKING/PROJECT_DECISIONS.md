@@ -788,3 +788,12 @@ Architecture:
 - **Analytics uses live engagement:** favorites are counted from the `favorites` table rather than `listing_stats.favorite_count`, which no write path maintains. Views may use the maintained stat counter; inquiries and contact unlocks are counted per listing.
 - **Activity history is user-scoped:** `/dashboard/activity` only lists the authenticated user's entries; no admin audit data is exposed through the user feed.
 - **Rental panel is read-only:** Phase 04 exposes tenancy, rent and maintenance context only. Creating agreements, recording payments and managing maintenance remain Phase 06-07 workflows.
+
+---
+
+## DEC-019: Phase 05 Growth, Funnel and Paid Verification Architecture
+
+- **Date:** 2026-12-10
+- **Decision:** Deliver three independent modules on the existing payment spine: growth (referrals/promos/UTM), critical-funnel analytics (`funnel_events`), and paid KYC tiers. Promo redemption uses reserve -> confirm/apply -> release. KYC uses five tiers (phone BDT 0, tenant/owner BDT 149, property BDT 399, physical BDT 699) plus free documents; an approved self-declaration gates the verified badge. Contribution margin = net revenue - referral reward cost - applied promo discount cost.
+- **Context:** Free NID/document verification must remain bit-for-bit; funnel events include anonymous visitors so they cannot live in `activity_logs`; rewards/discounts must be idempotent and auditable.
+- **Status:** Active

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCmsPageController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFinanceController;
+use App\Http\Controllers\Admin\AdminFunnelAnalyticsController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminPromoCodeController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\User\ConversationController;
 use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\FavoriteController;
+use App\Http\Controllers\User\FunnelAnalyticsController;
 use App\Http\Controllers\User\InquiryController;
 use App\Http\Controllers\User\InvitationController;
 use App\Http\Controllers\User\KoiFindController;
@@ -246,6 +248,9 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Invitations
     Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations.index');
 
+    // Funnel analytics
+    Route::get('/analytics', [FunnelAnalyticsController::class, 'index'])->name('analytics.index');
+
     // Search History
     Route::get('/search-history', [SearchHistoryController::class, 'index'])->name('search-history.index');
 
@@ -380,6 +385,9 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('dashboard');
 
         // Finance
+        Route::get('/funnel', [AdminFunnelAnalyticsController::class, 'index'])
+            ->name('funnel.index');
+
         Route::get('/finance', [AdminFinanceController::class, 'index'])
             ->name('finance.index');
         Route::post('/finance/payments/{paymentTransaction}/mark-paid', [AdminFinanceController::class, 'markPaid'])

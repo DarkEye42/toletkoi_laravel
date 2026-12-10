@@ -59,6 +59,7 @@
                                 ['route' => 'dashboard.invitations.index', 'label' => 'Invitations', 'icon' => 'send'],
                                 ['route' => 'dashboard.search-history.index', 'label' => 'Search History', 'icon' => 'history'],
                                 ['route' => 'dashboard.activity.index', 'label' => 'Activity History', 'icon' => 'manage_history'],
+        ['route' => 'dashboard.analytics.index', 'label' => 'Analytics', 'icon' => 'analytics'],
                                 ['route' => 'dashboard.credits.index', 'label' => 'My Credits', 'icon' => 'payments'],
                                 ['route' => 'dashboard.payments.index', 'label' => 'Payment History', 'icon' => 'receipt_long'],
                                 ['route' => 'dashboard.subscription.index', 'label' => 'Subscription', 'icon' => 'subscriptions'],

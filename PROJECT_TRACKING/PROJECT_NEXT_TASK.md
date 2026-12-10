@@ -1,8 +1,24 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-12-10 (Phase 04 dashboard gap closure complete)
+**Last Updated:** 2026-12-10 (Phase 05 growth/funnel/verification remainder complete)
 
-## Latest: Phase 04 Dashboard Gap Closure [COMPLETE]
+## Latest: Phase 05 Growth/Funnel/Verification Remainder [COMPLETE]
+
+### Delivered
+- **Paid verification:** five tiers (phone ৳0, tenant/owner ৳149, property ৳399, physical ৳699), admin pricing, checkout fulfilment, evidence upload, SMS phone OTP, self-declaration KYC gate and verified badge.
+- **Growth:** referral codes/clicks/rewards, invitations dashboard, admin promo CRUD, transactional promo redemption lifecycle.
+- **Attribution/funnel:** first-touch UTM capture, `funnel_events` instrumentation, user/admin funnel analytics.
+- **Finance:** contribution-margin tiles (referral cost, promo cost, margin and margin %).
+- **Tests:** full suite **367 passed / 1215 assertions**; migrations `000007`–`000015` applied.
+
+### Next Tasks
+1. **Phase 06 — Trust, AI, KoiFind:** physical verification workflow, dormant visit/rental funnel stages, AI matching, KoiFind stabilization, rental applications/agreements.
+2. **Phase 07 — Property Management SaaS:** buildings, units, tenants, rent collection, maintenance workflows.
+3. **Phase 08 — Flutter/Dart app** after the web platform is locked.
+4. **Phase 09 — QA/security/deployment:** live gateway credentials/callback, production hardening.
+5. **Carry-over:** live SSLCommerz testing, social login credentials, curated commits for the locally completed Phase 05 remainder if not already committed.
+
+## Previous: Phase 04 Dashboard Gap Closure [COMPLETE]
 
 ### Delivered
 - **Messages:** `Conversation`/`Message` tables and models, inbox/detail views, listing contact composer, participant authorization, unread counts and read-on-open behavior.

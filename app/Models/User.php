@@ -30,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'utm_term',
         'utm_content',
         'first_seen_at',
+        'profile_completed_at',
     ];
 
     /**
@@ -51,6 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'profile_completed_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -318,6 +320,24 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $bestTier;
+    }
+
+    public function markProfileCompleteIfNeeded(): bool
+    {
+        if ($this->profile_completed_at) {
+            return false;
+        }
+
+        $profile = $this->profile()->first();
+
+        if (! $this->name || ! $profile || ! $profile->phone
+            || ! $profile->division_id || ! $profile->district_id || ! $profile->area_id) {
+            return false;
+        }
+
+        $this->forceFill(['profile_completed_at' => now()])->save();
+
+        return true;
     }
 
     /**

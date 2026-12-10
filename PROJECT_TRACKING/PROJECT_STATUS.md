@@ -1,8 +1,24 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-10 (Phase 04 dashboard gaps complete — messages, activity, compare, analytics, rental)
+**Last Updated:** 2026-12-10 (Phase 05 growth/funnel/verification remainder complete)
 
-## Latest: Phase 04 Dashboard Gap Closure Complete (2026-12-10)
+## Latest: Phase 05 Growth/Funnel/Verification Complete (2026-12-10)
+
+### Verified
+- `php artisan test` — **367 passed / 1215 assertions**.
+- `vendor\bin\pint --test` on touched Phase 05 files — passed.
+- `php artisan migrate --force` — migrations `000007`–`000015` applied with no errors.
+
+### Delivered
+- **Paid KYC tiers:** phone ৳0, tenant/owner ৳149, property ৳399, physical ৳699; document types remain free. Admin pricing, paid checkout on the existing payment spine, evidence multi-upload with geolocation, SMS phone OTP, and self-declaration gating for the verified badge.
+- **Growth:** referral codes/clicks/rewards (50 credits via `CreditService`), invitations dashboard, admin promo-code CRUD, and transactional promo reserve/apply/release at credit/subscription checkout.
+- **Attribution & funnel:** first-touch UTM capture, append-only funnel events for active stages (visitor, registration, search, listing view, favorite, contact attempt/unlock, owner response, repeat engagement), and user/admin funnel analytics with distinct-user conversion rates.
+- **Finance:** contribution margin = net revenue − referral reward cost − applied promo discount cost, with cost tiles on `/admin/finance`.
+
+### Scope decision
+- Dormant funnel stages `visit` and `rental` remain Phase 06/07. Physical-verification agent workflow stays Phase 06/07. Phase 06 remains next.
+
+## Previous: Phase 04 Dashboard Gap Closure Complete (2026-12-10)
 
 ### Verified
 - `php artisan test` — **293 passed / 952 assertions**.

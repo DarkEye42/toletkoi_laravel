@@ -58,6 +58,22 @@
     /* Card width drives the layout */
     .lc { container-type: inline-size; }
 
+    .material-icons {
+        font-family: 'Material Icons', 'Material Icons Outlined', 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 1rem !important;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
+
     /* Badges – slightly smaller & tighter */
     .lc-badge {
         display: inline-flex;
@@ -84,7 +100,10 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: .35rem .55rem;
+        gap: 0.35rem 0.55rem;
+        justify-content: space-between;
+        align-content: space-between;
+        flex-direction: row;
     }
     .lc-spec {
         display: inline-flex;

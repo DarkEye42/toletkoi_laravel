@@ -7,6 +7,7 @@ use App\Models\Area;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\PropertyType;
+use App\Services\FunnelRecorder;
 use App\Services\SearchService;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,8 @@ class SearchController extends Controller
      */
     public function index(SearchRequest $request)
     {
+        app(FunnelRecorder::class)->record('search');
+
         $listings = $this->searchService->search($request)->paginate(12)->withQueryString();
 
         // For filter sidebar

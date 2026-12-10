@@ -28,6 +28,9 @@
             ['label' => 'Net Revenue', 'value' => '৳'.number_format($net, 2), 'icon' => 'trending_up'],
             ['label' => 'Payments', 'value' => number_format($count), 'icon' => 'receipt_long'],
             ['label' => 'Gross Margin', 'value' => number_format($gpm, 1).'%', 'icon' => 'percent'],
+            ['label' => 'Referral cost', 'value' => '৳'.number_format($referral_cost, 2), 'icon' => 'group_add'],
+            ['label' => 'Promo discount cost', 'value' => '৳'.number_format($promo_cost, 2), 'icon' => 'sell'],
+            ['label' => 'Contribution Margin', 'value' => '৳'.number_format($contribution_margin, 2).' ('.number_format($contribution_margin_pct, 1).'%)', 'icon' => 'account_balance_wallet'],
         ] as $card)
             <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">

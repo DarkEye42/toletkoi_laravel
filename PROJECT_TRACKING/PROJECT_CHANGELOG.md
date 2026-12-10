@@ -1,4 +1,30 @@
 ## 2026-12-10
+### Phase 05 Growth/Funnel/Verification Remainder
+#### Added
+- Paid KYC tiers with admin pricing, payment-spine checkout, evidence uploads, SMS OTP, self-declaration gate and verified badge.
+- Referral codes/clicks/rewards, `/r/{code}` capture, invitations dashboard and stats.
+- Admin promo-code CRUD plus transactional reserve/apply/release redemption at credit and subscription checkout.
+- First-touch UTM attribution persisted on users at registration.
+- Append-only funnel events and user/admin analytics with distinct-session/user conversion rates.
+- Contribution-margin reporting on the admin finance dashboard.
+- Tests: `VerificationPricingTest`, `AdminVerificationTypeTest`, `VerificationCheckoutTest`, `PhoneOtpTest`, `VerificationEvidenceTest`, `SelfDeclarationTest`, `ReferralFlowTest`, `InvitationPageTest`, `AdminPromoCodeTest`, `PromoRedemptionTest`, `CampaignAttributionTest`, `FunnelEventTest`, `FunnelAnalyticsTest`, `ContributionMarginTest`, `ProfileCompletionTest`.
+
+#### Fixed
+- Missing `required_documents` column and tier leakage into the free document form.
+- Role slug handling in shared admin test helpers; both pricing routes permission-gated.
+- Restored refund promotion revocation and verification checkout after later edits dropped them.
+- Canonical referral migrations (removed duplicate `.bak` schemas), CreditService referral-reward ledger type, registration `ref` body handling and attribution persistence.
+- Dashboard route-name doubling and the accidental admin-group `manage promo codes` gate.
+- Promo model-binding authorization ordering and promo applicability/limit logic.
+
+#### Verified
+- `php artisan test` — **367 passed / 1215 assertions**.
+- Migrations `000007`–`000015` applied to the dev database.
+- Pint passed on touched Phase 05 files.
+
+#### Scope
+- Dormant `visit`/`rental` funnel stages and physical agent workflow remain Phase 06/07.
+
 ### Phase 04 Dashboard Gap Closure — Messages, Activity, Compare, Analytics & Tenant Rental
 #### Added
 - Conversations and messages: migration, `Conversation`/`Message` models, inbox/thread controller, listing-detail contact composer, unread counts, participant-only access and read-on-open behavior.

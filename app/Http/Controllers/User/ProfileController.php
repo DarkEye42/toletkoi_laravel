@@ -9,6 +9,7 @@ use App\Models\Area;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\User;
+use App\Services\FunnelRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -91,6 +92,10 @@ class ProfileController extends Controller
             $user->profile->update($profileData);
         } else {
             $user->profile()->create($profileData);
+        }
+
+        if ($user->markProfileCompleteIfNeeded()) {
+            app(FunnelRecorder::class)->record('profile_completion');
         }
 
         ActivityLog::log('profile_updated', 'Profile updated.', $user);

@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\CreditPackage;
 use App\Models\PaymentTransaction;
+use App\Models\PromoRedemption;
+use App\Models\Referral;
 use App\Models\RevenueEntry;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +36,17 @@ class AdminFinanceController extends Controller
         $count = (clone $entries)->count();
         $gpm = $gross > 0 ? round(($net / $gross) * 100, 1) : 0;
 
+        $promoCost = (float) PromoRedemption::where('status', 'applied')
+            ->whereBetween('created_at', [$from, now()])
+            ->sum('discount_amount');
+
+        $referralCost = Referral::whereNotNull('rewarded_at')
+            ->whereBetween('rewarded_at', [$from, now()])
+            ->count() * (int) config('referral.reward_credits', 50) * $this->effectiveCreditRate();
+
+        $contributionMargin = $net - $referralCost - $promoCost;
+        $contributionMarginPct = $gross > 0 ? round(($contributionMargin / $gross) * 100, 1) : 0;
+
         $bySource = (clone $entries)
             ->selectRaw('source, SUM(gross_amount) as gross, SUM(net_amount) as net')
             ->groupBy('source')
@@ -47,7 +61,7 @@ class AdminFinanceController extends Controller
 
         $recentPayments = PaymentTransaction::with('user')->latest()->limit(20)->get();
 
-        return view('admin.finance.index', compact(
+        return view('admin.finance.index', array_merge(compact(
             'range',
             'gross',
             'fees',
@@ -58,7 +72,24 @@ class AdminFinanceController extends Controller
             'bySource',
             'daily',
             'recentPayments',
-        ));
+        ), [
+            'referral_cost' => $referralCost,
+            'promo_cost' => $promoCost,
+            'contribution_margin' => $contributionMargin,
+            'contribution_margin_pct' => $contributionMarginPct,
+        ]));
+    }
+
+    protected function effectiveCreditRate(): float
+    {
+        $rates = CreditPackage::where('is_active', true)
+            ->get()
+            ->map(fn (CreditPackage $package) => $package->getTotalCredits() > 0
+                ? (float) $package->price / (float) $package->getTotalCredits()
+                : null)
+            ->filter(fn ($rate) => $rate !== null && $rate > 0);
+
+        return $rates->isNotEmpty() ? (float) $rates->min() : 0.0;
     }
 
     public function markPaid(Request $request, PaymentTransaction $paymentTransaction, PaymentService $payments): RedirectResponse

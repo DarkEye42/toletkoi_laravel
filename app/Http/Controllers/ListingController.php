@@ -11,6 +11,7 @@ use App\Models\ListingView;
 use App\Models\User;
 use App\Notifications\ContactUnlockedNotification;
 use App\Services\CreditService;
+use App\Services\FunnelRecorder;
 use App\Services\ListingService;
 use App\Services\SearchService;
 use Illuminate\Database\QueryException;
@@ -30,6 +31,8 @@ class ListingController extends Controller
      */
     public function index()
     {
+        app(FunnelRecorder::class)->record('search');
+
         $listings = $this->searchService->search(request())->paginate(12);
 
         return view('listings.index', compact('listings'));
@@ -79,6 +82,8 @@ class ListingController extends Controller
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);
+
+        app(FunnelRecorder::class)->record('listing_view', ['listing_id' => $listing->id]);
 
         $contactUnlocked = false;
         if (Auth::check()) {
