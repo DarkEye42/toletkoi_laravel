@@ -106,7 +106,7 @@
                             View All Properties <i class="material-icons text-[12px] align-middle">chevron_right</i>
                         </a>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+                    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
                         @php $featured = $featuredListings->take(16); @endphp
                         @foreach ($featured as $listing)
                             <x-listings.card :listing="$listing" />
@@ -174,7 +174,7 @@
                                 See More <i class="material-icons text-[12px] align-middle">chevron_right</i>
                             </a>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+                        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
                             @foreach ($section['listings'] as $listing)
                                 <x-listings.card :listing="$listing" />
                             @endforeach
@@ -227,7 +227,7 @@
                             View All <i class="material-icons text-[12px] align-middle">chevron_right</i>
                         </a>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         @foreach ($recentArticles as $article)
                             <a href="{{ route('blog.show', $article->slug ?? $article->id) }}"
                                 class="bg-white rounded-xl overflow-hidden border border-[#e2e8f0] hover:shadow-sm transition-all group flex flex-col h-full">

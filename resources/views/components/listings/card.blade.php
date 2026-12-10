@@ -17,7 +17,7 @@
 
     // Safe helpers: never throw if a column does not exist
     $raw = $listing->getAttributes();
-    $flag = fn (string $key) => array_key_exists($key, $raw) && (bool) $listing->getAttribute($key);
+    $flag = fn(string $key) => array_key_exists($key, $raw) && (bool) $listing->getAttribute($key);
     $pick = function (array $keys) use ($raw, $listing) {
         foreach ($keys as $key) {
             if (array_key_exists($key, $raw) && filled($raw[$key])) {
@@ -27,12 +27,12 @@
         return null;
     };
 
-    $isFeatured    = (bool) $listing->is_featured;
-    $isBoosted     = $flag('is_boosted');
+    $isFeatured = (bool) $listing->is_featured;
+    $isBoosted = $flag('is_boosted');
     $isRecommended = $flag('is_recommended');
 
     // >>> Change the column names here if yours are different <<<
-    $size  = $pick(['size', 'sqft', 'square_feet', 'area_sqft', 'size_sqft']);
+    $size = $pick(['size', 'sqft', 'square_feet', 'area_sqft', 'size_sqft']);
     $floor = $pick(['floor', 'floor_no', 'floor_number', 'floor_level', 'floor_num', 'level']);
 
     $floorLabel = null;
@@ -47,107 +47,143 @@
     }
 
     $specs = [];
-    if ($listing->bedrooms)  { $specs[] = ['icon' => 'king_bed',     'text' => $listing->bedrooms . ' Bed']; }
-    if ($listing->bathrooms) { $specs[] = ['icon' => 'bathtub',      'text' => $listing->bathrooms . ' Bath']; }
-    if ($size)               { $specs[] = ['icon' => 'aspect_ratio', 'text' => (is_numeric($size) ? number_format((float) $size) : $size) . ' ft²']; }
-    if ($floorLabel)         { $specs[] = ['icon' => 'apartment',    'text' => $floorLabel]; }
+    if ($listing->bedrooms) {
+        $specs[] = ['icon' => 'king_bed', 'text' => $listing->bedrooms . ' Bed'];
+    }
+    if ($listing->bathrooms) {
+        $specs[] = ['icon' => 'bathtub', 'text' => $listing->bathrooms . ' Bath'];
+    }
+    if ($size) {
+        $specs[] = ['icon' => 'aspect_ratio', 'text' => (is_numeric($size) ? number_format((float) $size) : $size) . ' ft²'];
+    }
+    if ($floorLabel) {
+        $specs[] = ['icon' => 'apartment', 'text' => $floorLabel];
+    }
 @endphp
 
 @once
-<style>
-    /* Card width drives the layout */
-    .lc { container-type: inline-size; }
+    <style>
+        /* Card width drives the layout */
+        .lc {
+            container-type: inline-size;
+        }
 
-    .material-icons {
-        font-family: 'Material Icons', 'Material Icons Outlined', 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 1rem !important;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-    }
+        .material-icons {
+            font-family: 'Material Icons', 'Material Icons Outlined', 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 1rem !important;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
 
-    /* Badges – slightly smaller & tighter */
-    .lc-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: .25rem;
-        height: 1.55rem;
-        min-width: 1.55rem;
-        padding: 0 .65rem 0 .4rem;
-        border-radius: 9999px;
-        font-size: .7rem;
-        font-weight: 600;
-        line-height: 1;
-        white-space: nowrap;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, .18);
-    }
-    .lc-badge .material-icons { font-size: 1rem; line-height: 1; }
-    .lc-badge--featured    { background: #fbbf24; color: #111827; }
-    .lc-badge--boosted     { background: #4f5bef; color: #fff; }
-    .lc-badge--recommended { background: #0e7c66; color: #fff; }
+        /* Badges – slightly smaller & tighter */
+        .lc-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .10rem;
+            height: 1.25rem;
+            min-width: 1.55rem;
+            padding: 0 .65rem 0 .4rem;
+            border-radius: 9999px;
+            font-size: .6rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .18);
+        }
 
-    /* Specs – compact by default */
-    .lc-specs {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.35rem 0.55rem;
-        justify-content: space-between;
-        align-content: space-between;
-        flex-direction: row;
-    }
-    .lc-spec {
-        display: inline-flex;
-        align-items: center;
-        gap: .28rem;
-        font-size: .72rem;
-        font-weight: 500;
-        color: #1e293b;
-        white-space: nowrap;
-    }
-    .lc-spec .material-icons {
-        flex: none;
-        font-size: .95rem;
-        line-height: 1;
-        color: #3b6fd8;
-    }
+        .lc-badge .material-icons {
+            font-size: 1rem;
+            line-height: 1;
+        }
 
-    /* Narrow cards: secondary badges become icon-only */
-    @@container (max-width: 339px) {
-        .lc-badge--secondary { padding: 0; }
-        .lc-badge--secondary .lc-badge-text {
-            position: absolute;
-            width: 1px; height: 1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
+        .lc-badge--featured {
+            background: #fbbf24;
+            color: #111827;
+        }
+
+        .lc-badge--boosted {
+            background: #4f5bef;
+            color: #fff;
+        }
+
+        .lc-badge--recommended {
+            background: #0e7c66;
+            color: #fff;
+        }
+
+        /* Specs – compact by default */
+        .lc-specs {
+            display: grid;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0.55rem;
+            justify-content: space-between;
+            align-content: space-between;
+            flex-direction: row;
+        }
+
+        .lc-spec {
+            display: inline-flex;
+            align-items: center;
+            gap: .28rem;
+            font-size: .72rem;
+            font-weight: 500;
+            color: #1e293b;
             white-space: nowrap;
         }
-    }
-    /* Very narrow cards: every badge is icon-only */
-    @@container (max-width: 189px) {
-        .lc-badge { padding: 0; }
-        .lc-badge .lc-badge-text {
-            position: absolute;
-            width: 1px; height: 1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
+
+        .lc-spec .material-icons {
+            flex: none;
+            font-size: .95rem;
+            line-height: 1;
+            color: #3b6fd8;
         }
-    }
-</style>
+
+        /* Narrow cards: secondary badges become icon-only */
+        @@container (max-width: 339px) {
+            .lc-badge--secondary {
+                padding: 0;
+            }
+
+            .lc-badge--secondary .lc-badge-text {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+            }
+        }
+
+        /* Very narrow cards: every badge is icon-only */
+        @@container (max-width: 189px) {
+            .lc-badge {
+                padding: 0;
+            }
+
+            .lc-badge .lc-badge-text {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+            }
+        }
+    </style>
 @endonce
 
-<a href="{{ $url }}"
-   class="lc group flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-[#e3ebf7]
+<a href="{{ $url }}" class="lc group flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-[#e3ebf7]
           bg-[linear-gradient(160deg,#ffffff_50%,#e8f1fb_100%)]
           shadow-[0_8px_22px_-10px_rgba(30,64,175,0.20)]
           transition duration-300 hover:-translate-y-0.5
@@ -157,14 +193,10 @@
 
     {{-- Photo – still dominant --}}
     <div class="relative aspect-5/4 shrink-0 overflow-hidden rounded-b-[18px] bg-slate-200">
-        <img src="{{ $image }}"
-             alt="{{ $listing->title }}"
-             @if ($listingImage?->width && $listingImage?->height)
-                 width="{{ $listingImage->width }}" height="{{ $listingImage->height }}"
-             @endif
-             class="h-full w-full object-cover transition-transform duration-500 ease-out
+        <img src="{{ $image }}" alt="{{ $listing->title }}" @if ($listingImage?->width && $listingImage?->height)
+        width="{{ $listingImage->width }}" height="{{ $listingImage->height }}" @endif class="h-full w-full object-cover transition-transform duration-500 ease-out
                     group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-             loading="lazy" decoding="async">
+            loading="lazy" decoding="async">
 
         {{-- Badges --}}
         @if ($isFeatured || $isBoosted || $isRecommended)
@@ -192,16 +224,15 @@
 
         {{-- Save heart --}}
         <span class="pointer-events-none absolute right-2.5 top-2.5 flex h-7.5 w-7.5
-                      items-center justify-center rounded-full bg-white text-[#111827] shadow-md"
-              aria-hidden="true">
+                      items-center justify-center rounded-full text-gray-600 bg-white shadow-md" aria-hidden="true">
             <i class="material-icons text-[18px] leading-none">favorite_border</i>
         </span>
 
         {{-- Photo counter --}}
         @if ($imageCount > 1)
             <span class="absolute bottom-2.5 left-2.5 flex items-center gap-1
-                          rounded-full bg-black/55 px-2 py-1 text-[11px] font-bold
-                          leading-none text-white backdrop-blur-sm">
+                              rounded-full bg-black/55 px-2 py-1 text-[11px] font-bold
+                              leading-none text-white backdrop-blur-sm">
                 <i class="material-icons text-[14px] leading-none" aria-hidden="true">image</i>
                 1 / {{ $imageCount }}
             </span>
@@ -227,13 +258,13 @@
         {{-- Location – tighter --}}
         <p class="mb-2 flex items-center gap-1 text-[11.5px] text-[#6b7280]">
             <i class="material-icons shrink-0 text-[15px] leading-none text-[#3b7ae0]"
-               aria-hidden="true">location_on</i>
+                aria-hidden="true">location_on</i>
             <span class="min-w-0 line-clamp-1">{{ $location }}</span>
         </p>
 
         {{-- Specs – compact single row --}}
         @if (count($specs))
-            <ul class="lc-specs mt-auto border-t border-[#e3ebf7] pt-2">
+            <ul class="grid-cols-2 lc-specs mt-auto border-t border-[#e3ebf7] pt-2">
                 @foreach ($specs as $spec)
                     <li class="lc-spec">
                         <i class="material-icons" aria-hidden="true">{{ $spec['icon'] }}</i>
