@@ -10,48 +10,41 @@ class MaintenanceRequest extends Model
     use HasFactory;
 
     protected $fillable = [
+        'tenant_id',
         'unit_id',
-        'reported_by',
-        'organization_id',
+        'building_id',
         'title',
         'description',
-        'category',
         'priority',
         'status',
         'estimated_cost',
         'actual_cost',
-        'vendor_name',
-        'vendor_phone',
-        'scheduled_date',
-        'completed_date',
+        'assigned_to',
+        'completed_at',
         'images',
-        'notes',
-        'tenant_satisfaction_rating',
     ];
 
     protected $casts = [
         'estimated_cost' => 'decimal:2',
         'actual_cost' => 'decimal:2',
-        'scheduled_date' => 'date',
-        'completed_date' => 'date',
+        'completed_at' => 'datetime',
         'images' => 'array',
-        'tenant_satisfaction_rating' => 'integer',
     ];
 
     // Relationships
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
     public function unit()
     {
         return $this->belongsTo(PropertyUnit::class);
     }
 
-    public function reporter()
+    public function building()
     {
-        return $this->belongsTo(User::class, 'reported_by');
-    }
-
-    public function organization()
-    {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(PropertyBuilding::class);
     }
 
     public function assignments()
@@ -62,7 +55,7 @@ class MaintenanceRequest extends Model
     // Scopes
     public function scopeOpen($query)
     {
-        return $query->whereIn('status', ['new', 'in_progress']);
+        return $query->whereIn('status', ['pending', 'assigned', 'in_progress']);
     }
 
     public function scopeByPriority($query, $priority)

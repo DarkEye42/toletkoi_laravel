@@ -1,6 +1,6 @@
 # ToLetKoi - Project Decisions
 
-**Last Updated:** 2026-09-15
+**Last Updated:** 2026-12-10
 
 ---
 
@@ -772,3 +772,19 @@ Architecture:
 - **Every money movement is auditable:** payment transactions, revenue entries, credit ledger entries and admin finance actions are retained with actor/time context.
 - **Callbacks are verified by the gateway driver, not CSRF;** SSLCommerz remains disabled unless credentials and a public HTTPS callback are configured.
 
+
+---
+
+## DEC-018: Phase 04 Dashboard Gap Closure
+
+- **Date:** 2026-12-10
+- **Decision:** Close the remaining Phase 04 dashboard gaps with in-app messages, activity history, property comparison, owner listing analytics and a read-only tenant rental panel. KoiFind, rental applications, agreement authoring, rent collection and maintenance workflows remain deferred to Phases 06-07.
+- **Status:** Active
+
+### Rules
+
+- **Messaging is listing-scoped and participant-only:** a user starts a conversation from a published listing they do not own; participants are stored sorted (`participant_one_id < participant_two_id`) with a unique key on `(listing_id, participant_one_id, participant_two_id)`. Only the two participants can view or reply, and opening a thread marks received messages read.
+- **Comparison is ephemeral:** the shortlist lives in the session (`dashboard.compare`), is capped at four currently published listings, and is re-validated on every render so unpublished or deleted listings never appear.
+- **Analytics uses live engagement:** favorites are counted from the `favorites` table rather than `listing_stats.favorite_count`, which no write path maintains. Views may use the maintained stat counter; inquiries and contact unlocks are counted per listing.
+- **Activity history is user-scoped:** `/dashboard/activity` only lists the authenticated user's entries; no admin audit data is exposed through the user feed.
+- **Rental panel is read-only:** Phase 04 exposes tenancy, rent and maintenance context only. Creating agreements, recording payments and managing maintenance remain Phase 06-07 workflows.

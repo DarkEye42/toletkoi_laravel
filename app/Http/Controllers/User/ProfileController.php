@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileRequest;
+use App\Models\ActivityLog;
 use App\Models\Area;
 use App\Models\District;
 use App\Models\Division;
@@ -58,7 +59,9 @@ class ProfileController extends Controller
         $validated = $request->validated();
 
         // Verify current password if changing password (already handled in FormRequest)
-        if ($request->filled('password')) {
+        $passwordChanged = $request->filled('password');
+
+        if ($passwordChanged) {
             $user->update(['password' => Hash::make($validated['password'])]);
         }
 
@@ -90,6 +93,12 @@ class ProfileController extends Controller
             $user->profile()->create($profileData);
         }
 
+        ActivityLog::log('profile_updated', 'Profile updated.', $user);
+
+        if ($passwordChanged) {
+            ActivityLog::log('password_changed', 'Account password changed.', $user);
+        }
+
         return back()->with('success', 'Profile updated successfully!');
     }
 
@@ -119,6 +128,8 @@ class ProfileController extends Controller
         } else {
             $user->preferences()->create($prefsData);
         }
+
+        ActivityLog::log('preferences_updated', 'Dashboard preferences updated.', $user);
 
         return back()->with('success', 'Preferences updated successfully!');
     }

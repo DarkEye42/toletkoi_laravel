@@ -1,8 +1,26 @@
 # ToLetKoi - Next Task
 
-**Last Updated:** 2026-12-10 (Phase 05 complete — payments, credits, subscriptions, promotions)
+**Last Updated:** 2026-12-10 (Phase 04 dashboard gap closure complete)
 
-## Latest: Phase 05 Completion [COMPLETE]
+## Latest: Phase 04 Dashboard Gap Closure [COMPLETE]
+
+### Delivered
+- **Messages:** `Conversation`/`Message` tables and models, inbox/detail views, listing contact composer, participant authorization, unread counts and read-on-open behavior.
+- **Activity history:** `/dashboard/activity` with a signed-in-user-only feed; events recorded for login/logout, profile/password/preferences changes, role switches and listing create/update/archive.
+- **Comparison:** session-backed shortlist of up to 4 published listings with add/remove/clear routes, comparison table, sidebar link, listing-detail button and favorites overlay.
+- **Listing analytics:** owner-only `/dashboard/listings/{listing}/analytics` with five live KPI tiles, 14-day views chart, active promotion and recent inquiries.
+- **Tenant rental panel:** read-only `/dashboard/rental` with active tenancy, monthly rent/deposit, upcoming and paid rent, maintenance requests and agreement history; rental models aligned to the real schema.
+- **Tests:** `ActivityHistoryTest` (3), `DashboardMessagingTest` (5), `ListingCompareTest` (4), `ListingAnalyticsTest` (3), `TenantDashboardTest` (3). Full suite **293 passed / 952 assertions**; Pint passed.
+- **QA:** Browser-verified activity, messages (empty, composed thread and owner inbox), compare, rental and analytics at 1440px with zero console/network errors.
+
+### Next Tasks
+1. **Phase 06 — Trust, AI, KoiFind:** verification polish, AI matching, KoiFind schema stabilization, rental applications and agreements.
+2. **Phase 07 — Property Management SaaS:** buildings, units, tenants, rent collection and maintenance workflows.
+3. **Phase 08 — Flutter/Dart app** after the web platform is locked.
+4. **Phase 09 — QA, security, deployment:** live gateway credentials/callback, production hardening.
+5. **Carry-over:** live SSLCommerz testing, social login credentials.
+
+## Previous: Phase 05 Completion [COMPLETE]
 
 ### Delivered
 - **Payments:** gateway abstraction (`manual`, `fake`, config-gated SSLCommerz), server-side product pricing, signed callbacks, idempotent fulfilment and revenue entries.
@@ -18,7 +36,7 @@
 2. **Phase 07 - Property Management SaaS:** buildings, units, tenants, maintenance, rent.
 3. **Phase 08 - Flutter/Dart app** after the web platform is locked.
 4. **Phase 09 - QA, security, deployment:** live gateway credentials/callback, production hardening.
-5. **Carry-over:** live SSLCommerz testing, activity-history UI, messages, social login credentials.
+5. **Carry-over:** live SSLCommerz testing, social login credentials.
 
 ## Previous: Phase 04 Completion [COMPLETE]
 

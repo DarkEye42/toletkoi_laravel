@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,6 +31,8 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
+            ActivityLog::log('login', 'Signed in to the dashboard.', $request->user());
+
             return redirect()->intended(route('dashboard.index'))
                 ->with('success', 'Welcome back!');
         }
@@ -44,6 +47,10 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        if ($request->user()) {
+            ActivityLog::log('logout', 'Signed out of the dashboard.', $request->user());
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

@@ -1,4 +1,27 @@
 ## 2026-12-10
+### Phase 04 Dashboard Gap Closure — Messages, Activity, Compare, Analytics & Tenant Rental
+#### Added
+- Conversations and messages: migration, `Conversation`/`Message` models, inbox/thread controller, listing-detail contact composer, unread counts, participant-only access and read-on-open behavior.
+- Activity history: `/dashboard/activity` feed with signed-in-user filtering; events for auth, profile/password/preferences, role switches and listing create/update/archive.
+- Property comparison: session-backed shortlist (max 4 published listings), add/remove/clear routes, comparison table, sidebar link, listing-detail action and favorites overlay button.
+- Owner listing analytics: `/dashboard/listings/{listing}/analytics` with views, unique viewers, live favorites, inquiries, contact unlocks, 14-day chart, promotion status and recent inquiries.
+- Read-only tenant rental dashboard: active tenancy/move-in, rent due/paid, maintenance requests and agreement history.
+- Tests: `ActivityHistoryTest` (3), `DashboardMessagingTest` (5), `ListingCompareTest` (4), `ListingAnalyticsTest` (3), `TenantDashboardTest` (3) plus shared dashboard fixtures.
+- Dashboard sidebar entries for Messages, Compare Properties, Activity History and My Rental.
+
+#### Fixed
+- `ActivityLog` schema drift (`description`, `user_agent`) via a forward migration.
+- Rental models aligned to the existing rental schema (`monthly_rent`/`start_date`/`end_date`, `rental_agreement_id`, `paid_at`, `MaintenanceRequest.tenant_id`) instead of forward-designed columns.
+- Analytics favorited counts now read the `favorites` table; `listing_stats.favorite_count` was never updated by `FavoriteController`.
+
+#### Verified
+- `php artisan test` — **293 passed / 952 assertions**.
+- `vendor\bin\pint --test` — passed.
+- Browser QA at 1440px: activity, messages (empty, renter thread and landlord unread inbox), compare, rental and analytics render 200 with zero console/network errors; screenshots reviewed.
+
+#### Scope
+- KoiFind, rental applications, agreement authoring, rent collection and maintenance workflows remain deferred to Phases 06–07.
+
 ### Phase 05 Completion - Payments, Credits, Subscriptions & Promotions
 #### Added
 - Gateway abstraction with `manual`, local `fake`, and config-gated SSLCommerz drivers; signed fake callbacks, CSRF exemption verified per driver.

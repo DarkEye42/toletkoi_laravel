@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\RoleChangeLog;
 use App\Models\UserRole;
 use Illuminate\Http\JsonResponse;
@@ -86,6 +87,13 @@ class RoleSwitchController extends Controller
                 'user_agent' => (string) $request->userAgent(),
             ]);
         });
+
+        ActivityLog::log(
+            'role_switch',
+            "Account mode switched from {$currentRole->name} to {$targetRole->name}.",
+            $user,
+            ['from' => $currentRole->slug, 'to' => $targetRole->slug]
+        );
 
         $message = "Account mode switched to {$targetRole->name}.";
 

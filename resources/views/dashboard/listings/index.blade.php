@@ -61,6 +61,9 @@
                                 <a href="{{ route('dashboard.listings.show', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-dark transition" title="Preview">
                                     <i class="material-icons text-[18px]">preview</i>
                                 </a>
+                                <a href="{{ route('dashboard.listings.analytics', $listing) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 transition" title="Analytics">
+                                    <i class="material-icons text-[18px]">insights</i>
+                                </a>
                                 @if($listing->status === 'active')
                                     <a href="{{ $listing->getUrl() }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-dark transition" title="Public Page">
                                         <i class="material-icons text-[18px]">open_in_new</i>

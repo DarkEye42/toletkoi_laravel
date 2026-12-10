@@ -26,11 +26,15 @@ use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\User\ActivityController;
+use App\Http\Controllers\User\CompareController;
+use App\Http\Controllers\User\ConversationController;
 use App\Http\Controllers\User\CreditController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\InquiryController;
 use App\Http\Controllers\User\KoiFindController;
+use App\Http\Controllers\User\ListingAnalyticsController;
 use App\Http\Controllers\User\ListingManageController;
 use App\Http\Controllers\User\ListingPromotionController;
 use App\Http\Controllers\User\NotificationController;
@@ -41,6 +45,7 @@ use App\Http\Controllers\User\SavedSearchController;
 use App\Http\Controllers\User\SearchHistoryController;
 use App\Http\Controllers\User\SubscriptionController;
 use App\Http\Controllers\User\SupportController;
+use App\Http\Controllers\User\TenantRentalController;
 use App\Http\Controllers\User\VerificationController;
 use App\Models\Area;
 use App\Models\District;
@@ -185,6 +190,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::get('/listings/create', [ListingManageController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingManageController::class, 'store'])->name('listings.store');
     Route::get('/listings/{listing}', [ListingManageController::class, 'show'])->name('listings.show')->middleware('listing.owner');
+    Route::get('/listings/{listing}/analytics', [ListingAnalyticsController::class, 'show'])->name('listings.analytics')->middleware('listing.owner');
     Route::get('/listings/{listing}/edit', [ListingManageController::class, 'edit'])->name('listings.edit')->middleware('listing.owner');
     Route::put('/listings/{listing}', [ListingManageController::class, 'update'])->name('listings.update')->middleware('listing.owner');
     Route::delete('/listings/{listing}', [ListingManageController::class, 'destroy'])->name('listings.destroy')->middleware('listing.owner');
@@ -208,6 +214,12 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::post('/favorites/{listing}', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
     Route::delete('/favorites/{listing}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
 
+    // Property Comparison
+    Route::get('/compare', [CompareController::class, 'index'])->name('compare.index');
+    Route::delete('/compare', [CompareController::class, 'clear'])->name('compare.clear');
+    Route::post('/compare/{listing}', [CompareController::class, 'add'])->name('compare.add');
+    Route::delete('/compare/{listing}', [CompareController::class, 'remove'])->name('compare.remove');
+
     // Saved Searches
     Route::get('/saved-searches', [SavedSearchController::class, 'index'])->name('saved-searches.index');
     Route::post('/saved-searches', [SavedSearchController::class, 'store'])->name('saved-searches.store');
@@ -216,8 +228,20 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Inquiries & Contacts
     Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
 
+    // Messages
+    Route::get('/messages', [ConversationController::class, 'index'])->name('messages.index');
+    Route::post('/messages/{listing}/start', [ConversationController::class, 'start'])->name('messages.start');
+    Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{conversation}', [ConversationController::class, 'store'])->name('messages.store');
+
     // Search History
     Route::get('/search-history', [SearchHistoryController::class, 'index'])->name('search-history.index');
+
+    // Activity History
+    Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
+
+    // Tenant Rental
+    Route::get('/rental', [TenantRentalController::class, 'index'])->name('rental.index');
 
     // Payment History
     Route::get('/payments', [PaymentHistoryController::class, 'index'])->name('payments.index');

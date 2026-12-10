@@ -397,6 +397,32 @@
                             <span x-text="favorited ? 'Saved to Favorites' : 'Save to Favorites'">{{ $isFavorited ? 'Saved to Favorites' : 'Save to Favorites' }}</span>
                         </button>
                     @endauth
+                    @auth
+                        @if(auth()->id() !== $listing->user_id)
+                            <form method="POST" action="{{ route('dashboard.messages.start', $listing) }}" class="space-y-2 pt-1">
+                                @csrf
+                                <textarea name="body" rows="2" required maxlength="2000" placeholder="Ask the owner about this property..."
+                                          class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs text-gray-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"></textarea>
+                                @error('message')
+                                    <p class="text-[11px] text-red-600 mb-0">{{ $message }}</p>
+                                @enderror
+                                @error('body')
+                                    <p class="text-[11px] text-red-600 mb-0">{{ $message }}</p>
+                                @enderror
+                                <button type="submit" class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                                    <i class="material-icons text-[16px]">chat</i> Message Owner
+                                </button>
+                            </form>
+                        @endif
+                    @endauth
+                    @auth
+                        <form method="POST" action="{{ route('dashboard.compare.add', $listing) }}">
+                            @csrf
+                            <button type="submit" class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                                <i class="material-icons text-[16px]">compare_arrows</i> Add to Compare
+                            </button>
+                        </form>
+                    @endauth
                     <button
                         @click="shareListing()"
                         class="w-full border border-gray-200 hover:border-primary/30 hover:bg-primary/5 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all"

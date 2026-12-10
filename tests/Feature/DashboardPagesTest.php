@@ -189,6 +189,10 @@ class DashboardPagesTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('My Inquiries')
+            ->assertSee('Messages')
+            ->assertSee('Compare Properties')
+            ->assertSee('Activity History')
+            ->assertSee('My Rental')
             ->assertSee('Payment History')
             ->assertSee('Search History')
             ->assertSee('Help');

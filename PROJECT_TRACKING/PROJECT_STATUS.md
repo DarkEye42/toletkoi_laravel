@@ -1,8 +1,26 @@
 # ToLetKoi - Project Status
 
-**Last Updated:** 2026-12-10 (Phase 05 complete — payments, credits, subscriptions, promotions)
+**Last Updated:** 2026-12-10 (Phase 04 dashboard gaps complete — messages, activity, compare, analytics, rental)
 
-## Latest: Phase 05 Complete (2026-12-10)
+## Latest: Phase 04 Dashboard Gap Closure Complete (2026-12-10)
+
+### Verified
+- `php artisan test` — **293 passed / 952 assertions**.
+- `vendor\bin\pint --test` — passed.
+- `php artisan migrate --force` — activity-log metadata and conversations/messages migrations applied.
+- Browser QA (headless Chromium, 1440px) as demo landlord/renter: activity history, empty and populated messages, comparison, tenant rental, and per-listing analytics all render 200 with zero console errors and zero failed requests; screenshot review shows correct sidebar, empty states, thread bubbles and analytics tiles.
+
+### Delivered
+- **Messages:** inbox, listing-to-owner conversation start, threaded replies, participant-only access, unread counts and read receipts.
+- **Activity history:** paginated security/account feed plus `ActivityLog` events for login/logout, profile/password/preferences updates, role switches, and listing create/update/archive.
+- **Compare properties:** session-backed comparison of up to 4 published listings with add/remove/clear actions and nav, listing-detail and favorites entry points.
+- **Listing analytics:** owner-only per-listing views, unique viewers, live favorites, inquiries, contact unlocks, a 14-day view chart, active promotion and recent inquiries.
+- **Tenant rental dashboard:** read-only current home/move-in, rent schedule and payments, maintenance requests and agreement history, with defensive empty states.
+
+### Scope decision
+- This closes the remaining Phase 04 dashboard gaps only. KoiFind, rental applications, agreement authoring, rent collection and maintenance workflows stay deferred to Phases 06–07.
+
+## Previous: Phase 05 Complete (2026-12-10)
 
 ### Verified
 - `php artisan test` — **275 passed / 887 assertions**.
@@ -21,7 +39,7 @@
 ### Deferred
 - Live SSLCommerz/mobile-wallet credentials and public HTTPS callback verification.
 - Growth features (referrals, promo codes, campaigns, UTM/funnel) and paid verification remain out of Phase 05 scope.
-- Messages/activity history remain deferred from Phase 04.
+- Messages and activity history were completed in the Phase 04 gap closure above.
 
 ## Previous: Phase 04 Complete (2026-12-10)
 
@@ -42,9 +60,9 @@
 - Profile role switcher is database-driven and hidden for fixed roles.
 
 ### Deferred to later phases
-- Messages, gateway checkout/subscription billing (Phase 05).
-- AI/KoiFind, rental agreements, rent/maintenance/move-in (Phases 06–07).
-- Activity history UI (ActivityLog schema drift) remains open.
+- Gateway checkout/subscription billing was delivered in Phase 05.
+- AI/KoiFind, rental applications/agreement authoring, rent collection and maintenance workflows remain in Phases 06–07.
+- Messages and activity history were completed in the Phase 04 gap closure above.
 
 ## Previous: Phase 04 Dashboard Perspectives (2026-12-08)
 
@@ -260,7 +278,7 @@ GET https://barikoi.xyz/v2/api/search/reverse/geocode?api_key=&longitude=&latitu
 | Phase 08 - Flutter/Dart App | ⬜ NOT STARTED | 0% |
 | Phase 09 - QA, Security, Deploy | ⬜ NOT STARTED | 0% |
 
-## Current Phase: Phase 05 - Monetization & Payments ✅ COMPLETE
+## Current Phase: Phase 04 gap closure and Phase 05 complete — Phase 06 next
 
 ### ✅ Phase 02 + UI Redesign Completed Items
 - **87+ routes** registered and verified (81 original + 6 Barikoi proxy routes)

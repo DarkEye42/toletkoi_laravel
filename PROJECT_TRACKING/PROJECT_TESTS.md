@@ -1,3 +1,27 @@
+## 2026-12-10 (Phase 04 dashboard gap closure verification) — VERIFIED
+### Commands
+- `php artisan test` — **293 passed, 952 assertions**.
+- `vendor\bin\pint --test` — passed.
+- `php artisan migrate --force` — applied `2026_12_10_000005_add_description_and_user_agent_to_activity_logs` and `2026_12_10_000006_create_conversations_and_messages_tables`.
+- Browser QA (headless Chromium, 1440px): activity, messages (empty inbox, renter-composed thread, landlord unread inbox), compare, rental and per-listing analytics all 200 with zero console errors and zero failed requests; screenshots reviewed.
+
+### New coverage
+- `ActivityHistoryTest` (3): feed is scoped to the authenticated user, profile update recorded, login recorded.
+- `DashboardMessagingTest` (5): renter starts from listing, owner cannot message own listing, participant reply/outsider 403, index only lists own conversations, opening marks received messages read.
+- `ListingCompareTest` (4): add published listing, 4-listing cap, remove, comparison page excludes unpublished/saved stale entries.
+- `ListingAnalyticsTest` (3): owner KPIs/chart data, non-owner 403, no-stats empty state; favorites now assert **live** `favorites` rows (2) rather than stale `listing_stats.favorite_count` (5).
+- `TenantDashboardTest` (3): active tenancy/rent/maintenance visibility, cross-tenant isolation, empty state.
+- `DashboardPagesTest` nav test updated for Messages, Compare Properties, Activity History and My Rental.
+
+### Changes
+- `ListingAnalyticsController` now counts favorites from the `favorites` table; `listing_stats.favorite_count` was never maintained by `FavoriteController`.
+- Rental models (`RentalAgreement`, `RentPayment`, `MaintenanceRequest`, `Tenant`) aligned to the existing rental migration columns instead of introducing forward-designed fields.
+- Conversation uniqueness is `(listing_id, participant_one_id, participant_two_id)` with participant IDs sorted min/max.
+
+### Not Verified
+- No live gateway/SSLCommerz work is involved in this gap closure.
+- Messaging email/push notifications are not implemented; the in-app inbox is the delivery channel.
+
 ## 2026-12-10 (Phase 04 completion verification) — VERIFIED
 ### Commands
 - `php artisan test --filter="RoleSwitchTest|AuthenticationTest|DashboardPerspectiveTest|DashboardPagesTest"` — **47 passed, 193 assertions**.

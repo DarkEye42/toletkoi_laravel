@@ -6,7 +6,10 @@
 @section('header-actions')
     <div class="flex items-center gap-2">
         <a href="{{ route('dashboard.listings.index') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-primary hover:text-primary transition">
-            ← My Listings
+            My Listings
+        </a>
+        <a href="{{ route('dashboard.listings.analytics', $listing) }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-primary hover:text-primary transition">
+            Analytics
         </a>
         @if($listing->status !== 'archived')
             <a href="{{ route('dashboard.listings.edit', $listing) }}" class="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark transition">

@@ -9,10 +9,16 @@
             @if($fav->listing)
             <div class="relative">
                 <x-listings.card :listing="$fav->listing" />
+                <form action="{{ route('dashboard.compare.add', $fav->listing) }}" method="POST" class="absolute left-3 top-3">
+                    @csrf
+                    <button type="submit" class="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-primary shadow hover:bg-white transition" title="Add to Compare">
+                        Compare
+                    </button>
+                </form>
                 <form action="{{ route('dashboard.favorites.destroy', $fav->listing) }}" method="POST" class="absolute top-3 right-3">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="rounded-full bg-red-500 p-1.5 text-white shadow hover:bg-red-600 transition" title="Remove">✕</button>
+                    <button type="submit" class="rounded-full bg-red-500 p-1.5 text-white shadow hover:bg-red-600 transition" title="Remove">&times;</button>
                 </form>
             </div>
             @endif

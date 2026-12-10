@@ -10,46 +10,38 @@ class RentPayment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'agreement_id',
-        'user_id',
+        'rental_agreement_id',
+        'tenant_id',
+        'landlord_id',
         'amount',
-        'due_date',
-        'paid_date',
         'status',
+        'due_date',
+        'paid_at',
         'payment_method',
         'transaction_id',
-        'late_fee',
-        'late_fee_waived',
-        'late_fee_waived_reason',
-        'receipt_path',
         'notes',
-        'confirmed_by',
-        'confirmed_at',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'due_date' => 'date',
-        'paid_date' => 'date',
-        'late_fee' => 'decimal:2',
-        'late_fee_waived' => 'boolean',
-        'confirmed_at' => 'datetime',
+        'paid_at' => 'datetime',
     ];
 
     // Relationships
     public function agreement()
     {
-        return $this->belongsTo(RentalAgreement::class);
+        return $this->belongsTo(RentalAgreement::class, 'rental_agreement_id');
     }
 
-    public function user()
+    public function tenant()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'tenant_id');
     }
 
-    public function confirmedBy()
+    public function landlord()
     {
-        return $this->belongsTo(User::class, 'confirmed_by');
+        return $this->belongsTo(User::class, 'landlord_id');
     }
 
     // Scopes
@@ -65,11 +57,13 @@ class RentPayment extends Model
 
     public function scopeOverdue($query)
     {
-        return $query->where('status', 'overdue')
-            ->orWhere(function ($q) {
-                $q->where('status', 'pending')
-                    ->where('due_date', '<', now());
-            });
+        return $query->where(function ($query) {
+            $query->where('status', 'late')
+                ->orWhere(function ($query) {
+                    $query->where('status', 'pending')
+                        ->where('due_date', '<', now()->toDateString());
+                });
+        });
     }
 
     // Helpers
@@ -84,6 +78,6 @@ class RentPayment extends Model
             return null;
         }
 
-        return max(0, now()->diffInDays($this->due_date, false));
+        return max(0, (int) now()->diffInDays($this->due_date, false));
     }
 }

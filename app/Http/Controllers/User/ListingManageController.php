@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListingRequest;
+use App\Models\ActivityLog;
 use App\Models\Division;
 use App\Models\Listing;
 use App\Models\PropertyImage;
@@ -67,6 +68,8 @@ class ListingManageController extends Controller
         $validated['images'] = $this->uploadedImages($request);
 
         $listing = $this->listingService->createListing(Auth::user(), $validated);
+
+        ActivityLog::log('listing_created', "Listing created: {$listing->title}.", $listing);
 
         return redirect()->route('dashboard.listings.index')
             ->with('success', $listing->status === 'active'
@@ -146,6 +149,8 @@ class ListingManageController extends Controller
             $this->lifecycleService->submitForReview($listing->refresh(), Auth::user(), 'owner_edit');
         }
 
+        ActivityLog::log('listing_updated', "Listing updated: {$listing->title}.", $listing);
+
         return redirect()->route('dashboard.listings.index')
             ->with('success', $needsReview
                 ? 'Listing updated and submitted for moderation.'
@@ -159,7 +164,10 @@ class ListingManageController extends Controller
     {
         $this->authorize('delete', $listing);
 
+        $title = $listing->title;
         $this->listingService->deleteListing($listing);
+
+        ActivityLog::log('listing_archived', "Listing archived: {$title}.", $listing);
 
         return redirect()->route('dashboard.listings.index')
             ->with('success', 'Listing deleted successfully!');

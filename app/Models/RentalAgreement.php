@@ -13,37 +13,20 @@ class RentalAgreement extends Model
         'listing_id',
         'tenant_id',
         'landlord_id',
-        'application_id',
-        'rent_amount',
-        'security_deposit',
-        'lease_start',
-        'lease_end',
-        'payment_day',
-        'late_fee_amount',
-        'late_fee_grace_days',
-        'terms_conditions',
-        'special_conditions',
-        'document_path',
         'status',
-        'signed_by_tenant_at',
-        'signed_by_landlord_at',
-        'terminated_at',
-        'termination_reason',
-        'notice_date',
+        'monthly_rent',
+        'security_deposit',
+        'start_date',
+        'end_date',
+        'terms',
+        'document_path',
     ];
 
     protected $casts = [
-        'rent_amount' => 'decimal:2',
+        'monthly_rent' => 'decimal:2',
         'security_deposit' => 'decimal:2',
-        'lease_start' => 'date',
-        'lease_end' => 'date',
-        'payment_day' => 'integer',
-        'late_fee_amount' => 'decimal:2',
-        'late_fee_grace_days' => 'integer',
-        'signed_by_tenant_at' => 'datetime',
-        'signed_by_landlord_at' => 'datetime',
-        'terminated_at' => 'datetime',
-        'notice_date' => 'date',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     // Relationships
@@ -62,35 +45,39 @@ class RentalAgreement extends Model
         return $this->belongsTo(User::class, 'landlord_id');
     }
 
-    public function application()
-    {
-        return $this->belongsTo(RentalApplication::class, 'application_id');
-    }
-
     public function rentPayments()
     {
-        return $this->hasMany(RentPayment::class);
+        return $this->hasMany(RentPayment::class, 'rental_agreement_id');
     }
 
     // Scopes
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
+        return $query->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('end_date')
+                    ->orWhere('end_date', '>=', now()->toDateString());
+            });
     }
 
     public function scopeExpired($query)
     {
-        return $query->where('lease_end', '<', now());
+        return $query->where('end_date', '<', now()->toDateString());
     }
 
     // Helpers
     public function isActive()
     {
-        return $this->status === 'active' && $this->lease_end > now();
+        return $this->status === 'active'
+            && ($this->end_date === null || $this->end_date->isFuture() || $this->end_date->isToday());
     }
 
     public function monthsRemaining()
     {
-        return now()->diffInMonths($this->lease_end);
+        if (! $this->end_date) {
+            return null;
+        }
+
+        return max(0, (int) now()->diffInMonths($this->end_date, false));
     }
 }
