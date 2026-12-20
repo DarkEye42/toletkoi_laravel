@@ -14,3 +14,4 @@ Schedule::command('listings:send-expiry-reminders')->dailyAt('09:00');
 Schedule::command('listings:expire')->dailyAt('00:05');
 Schedule::command('listings:archive-expired')->dailyAt('02:30');
 Schedule::command('promotions:expire')->dailyAt('00:15');
+Schedule::command('koifind:auto-cancel-overdue')->dailyAt('00:10');
