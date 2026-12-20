@@ -9,6 +9,8 @@ use App\Models\KoifindRequest;
 use App\Models\KoifindShortlist;
 use App\Models\PropertyType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\CreatesDashboardFixtures;
 use Tests\TestCase;
 
@@ -771,5 +773,581 @@ class KoiFindTest extends TestCase
     public function test_guest_is_redirected_from_admin_koifind(): void
     {
         $this->get(route('admin.koifind.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_index_shows_bounty_and_applications_count_and_show_displays_workflow_data(): void
+    {
+        $admin = $this->makeAdminWithPermission('manage koifind requests');
+        $seeker = $this->verifiedUser(['name' => 'Workflow Seeker']);
+        $hunterOne = $this->verifiedUser(['name' => 'Hunter One']);
+        $hunterTwo = $this->verifiedUser(['name' => 'Hunter Two']);
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner);
+
+        $koifind = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => 1500,
+            'bounty_negotiable' => false,
+            'criteria' => ['title' => 'Admin Workflow Job', 'listing_type' => 'rent'],
+        ]);
+
+        KoifindApplication::create([
+            'koifind_request_id' => $koifind->id,
+            'user_id' => $hunterOne->id,
+            'message' => 'I can find a great flat.',
+            'offered_bounty' => 2000,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        KoifindApplication::create([
+            'koifind_request_id' => $koifind->id,
+            'user_id' => $hunterTwo->id,
+            'message' => 'Another pitch.',
+            'offered_bounty' => null,
+            'completion_date' => '2026-12-28',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $koifind->id,
+            'listing_id' => $listing->id,
+            'description' => 'Admin candidate listing',
+        ]);
+        KoifindShortlist::create([
+            'koifind_request_id' => $koifind->id,
+            'user_id' => $seeker->id,
+            'name' => 'Admin shortlist',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.index'))
+            ->assertOk()
+            ->assertSee('Admin Workflow Job')
+            ->assertSee('Bounty')
+            ->assertSee('1,500')
+            ->assertSee('Applications')
+            ->assertSee('2');
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.show', $koifind))
+            ->assertOk()
+            ->assertSee('Applications / Offers')
+            ->assertSee('Hunter One')
+            ->assertSee('I can find a great flat.')
+            ->assertSee('2,000')
+            ->assertSee('25 Dec 2026')
+            ->assertSee('Admin candidate listing')
+            ->assertSee('Unpaid')
+            ->assertSee('Assign Hunter')
+            ->assertSee('Update Status')
+            ->assertSee('Update Bounty')
+            ->assertSee('Delete Request');
+    }
+
+    public function test_admin_can_accept_and_reject_pending_applications(): void
+    {
+        $admin = $this->makeAdminWithPermission('manage koifind requests');
+        $seeker = $this->verifiedUser();
+        $hunterOne = $this->verifiedUser(['name' => 'Accept Hunter']);
+        $hunterTwo = $this->verifiedUser(['name' => 'Reject Hunter']);
+
+        $negotiableJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+
+        $acceptedApplication = KoifindApplication::create([
+            'koifind_request_id' => $negotiableJob->id,
+            'user_id' => $hunterOne->id,
+            'message' => 'Accept me',
+            'offered_bounty' => 2000,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $otherApplication = KoifindApplication::create([
+            'koifind_request_id' => $negotiableJob->id,
+            'user_id' => $hunterTwo->id,
+            'message' => 'Not me',
+            'offered_bounty' => 1800,
+            'completion_date' => '2026-12-26',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.koifind.applications.accept', [$negotiableJob, $acceptedApplication]))
+            ->assertRedirect(route('admin.koifind.show', $negotiableJob))
+            ->assertSessionHas('success');
+
+        $negotiableJob->refresh();
+        $this->assertSame(KoifindRequest::STATUS_ASSIGNED, $negotiableJob->status);
+        $this->assertSame($hunterOne->id, $negotiableJob->agent_id);
+        $this->assertSame(2000.0, (float) $negotiableJob->bounty);
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $acceptedApplication->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $otherApplication->fresh()->status);
+
+        $rejectJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => 1500,
+        ]);
+        $pendingApplication = KoifindApplication::create([
+            'koifind_request_id' => $rejectJob->id,
+            'user_id' => $hunterTwo->id,
+            'message' => 'Reject me',
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.koifind.applications.reject', [$rejectJob, $pendingApplication]))
+            ->assertRedirect(route('admin.koifind.show', $rejectJob))
+            ->assertSessionHas('success');
+
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $pendingApplication->fresh()->status);
+        $this->assertSame(KoifindRequest::STATUS_PENDING, $rejectJob->fresh()->status);
+    }
+
+    public function test_admin_application_actions_enforce_permissions_ownership_and_state(): void
+    {
+        $adminWithoutPermission = $this->makeAdmin();
+        $admin = $this->makeAdmin();
+        $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'manage koifind requests', 'guard_name' => 'web']));
+        $nonAdmin = $this->verifiedUser();
+        $seeker = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $otherSeeker = $this->verifiedUser();
+
+        $job = $this->makeRequest($seeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+        $otherJob = $this->makeRequest($otherSeeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+
+        $application = KoifindApplication::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $hunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $foreignApplication = KoifindApplication::create([
+            'koifind_request_id' => $otherJob->id,
+            'user_id' => $hunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($adminWithoutPermission)
+            ->post(route('admin.koifind.applications.accept', [$job, $application]))
+            ->assertForbidden();
+        $this->actingAs($adminWithoutPermission)
+            ->post(route('admin.koifind.applications.reject', [$job, $application]))
+            ->assertForbidden();
+        $this->actingAs($nonAdmin)
+            ->post(route('admin.koifind.applications.accept', [$job, $application]))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post(route('admin.koifind.applications.accept', [$job, $foreignApplication]))
+            ->assertNotFound();
+
+        $acceptedApplication = KoifindApplication::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $this->verifiedUser()->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_ACCEPTED,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.applications.accept', [$job, $acceptedApplication]))
+            ->assertSessionHasErrors('application');
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.applications.reject', [$job, $acceptedApplication]))
+            ->assertSessionHasErrors('application');
+
+        $this->assertSame(KoifindApplication::STATUS_PENDING, $application->fresh()->status);
+    }
+
+    public function test_admin_can_assign_applicant_or_agent_role_user(): void
+    {
+        $admin = $this->makeAdminWithPermission('assign agents');
+        $seeker = $this->verifiedUser();
+        $hunterOne = $this->verifiedUser(['name' => 'Applicant Hunter']);
+        $hunterTwo = $this->verifiedUser(['name' => 'Other Hunter']);
+
+        $applicantJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+
+        $application = KoifindApplication::create([
+            'koifind_request_id' => $applicantJob->id,
+            'user_id' => $hunterOne->id,
+            'offered_bounty' => 2500,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $otherApplication = KoifindApplication::create([
+            'koifind_request_id' => $applicantJob->id,
+            'user_id' => $hunterTwo->id,
+            'offered_bounty' => 2200,
+            'completion_date' => '2026-12-26',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.koifind.assign', $applicantJob), [
+                'agent_id' => $hunterOne->id,
+                'application_id' => $application->id,
+            ])
+            ->assertRedirect(route('admin.koifind.show', $applicantJob))
+            ->assertSessionHas('success');
+
+        $applicantJob->refresh();
+        $this->assertSame(KoifindRequest::STATUS_ASSIGNED, $applicantJob->status);
+        $this->assertSame($hunterOne->id, $applicantJob->agent_id);
+        $this->assertSame(2500.0, (float) $applicantJob->bounty);
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $application->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $otherApplication->fresh()->status);
+
+        $role = Role::firstOrCreate(['name' => 'Agent', 'guard_name' => 'web'], ['slug' => 'agent']);
+        $agentUser = $this->verifiedUser(['name' => 'Agent Role User']);
+        $agentUser->assignRole($role);
+
+        $agentJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => 1500,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.koifind.assign', $agentJob), ['agent_id' => $agentUser->id])
+            ->assertRedirect(route('admin.koifind.show', $agentJob))
+            ->assertSessionHas('success');
+
+        $agentJob->refresh();
+        $this->assertSame(KoifindRequest::STATUS_ASSIGNED, $agentJob->status);
+        $this->assertSame($agentUser->id, $agentJob->agent_id);
+        $this->assertSame(0, $agentJob->applications()->where('status', KoifindApplication::STATUS_ACCEPTED)->count());
+    }
+
+    public function test_admin_assign_validates_mismatch_owner_status_and_permission(): void
+    {
+        $adminWithManageOnly = $this->makeAdmin();
+        $adminWithManageOnly->givePermissionTo(Permission::firstOrCreate(['name' => 'manage koifind requests', 'guard_name' => 'web']));
+        $admin = $this->makeAdmin();
+        $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'assign agents', 'guard_name' => 'web']));
+        $nonAdmin = $this->verifiedUser();
+        $seeker = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $otherHunter = $this->verifiedUser();
+
+        $job = $this->makeRequest($seeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+        $otherJob = $this->makeRequest($seeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+
+        $application = KoifindApplication::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $hunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $foreignApplication = KoifindApplication::create([
+            'koifind_request_id' => $otherJob->id,
+            'user_id' => $hunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($adminWithManageOnly)
+            ->post(route('admin.koifind.assign', $job), ['agent_id' => $hunter->id])
+            ->assertForbidden();
+        $this->actingAs($nonAdmin)
+            ->post(route('admin.koifind.assign', $job), ['agent_id' => $hunter->id])
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.assign', $job), [
+                'agent_id' => $otherHunter->id,
+                'application_id' => $application->id,
+            ])
+            ->assertSessionHasErrors('application_id');
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.assign', $job), [
+                'agent_id' => $hunter->id,
+                'application_id' => $foreignApplication->id,
+            ])
+            ->assertSessionHasErrors('application_id');
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.assign', $job), ['agent_id' => $seeker->id])
+            ->assertSessionHasErrors('agent_id');
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->post(route('admin.koifind.assign', $job), ['agent_id' => 999999])
+            ->assertSessionHasErrors('agent_id');
+
+        $completedJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_COMPLETED,
+            'completed_at' => now(),
+            'bounty' => 1500,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $completedJob))
+            ->post(route('admin.koifind.assign', $completedJob), ['agent_id' => $hunter->id])
+            ->assertSessionHasErrors('agent_id');
+
+        $cancelledJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_CANCELLED,
+            'cancelled_at' => now(),
+            'bounty' => 1500,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $cancelledJob))
+            ->post(route('admin.koifind.assign', $cancelledJob), ['agent_id' => $hunter->id])
+            ->assertSessionHasErrors('agent_id');
+
+        $this->assertSame(KoifindRequest::STATUS_PENDING, $job->fresh()->status);
+        $this->assertNull($job->fresh()->agent_id);
+    }
+
+    public function test_admin_can_update_request_status_with_workflow_side_effects(): void
+    {
+        $admin = $this->makeAdminWithPermission('manage koifind requests');
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $otherHunter = $this->verifiedUser();
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now()->subDay(),
+            'bounty' => 1500,
+        ]);
+        $accepted = KoifindApplication::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $agent->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_ACCEPTED,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.koifind.status', $job), ['status' => KoifindRequest::STATUS_PENDING])
+            ->assertRedirect(route('admin.koifind.show', $job))
+            ->assertSessionHas('success');
+
+        $job->refresh();
+        $this->assertSame(KoifindRequest::STATUS_PENDING, $job->status);
+        $this->assertNull($job->agent_id);
+        $this->assertNull($job->assigned_at);
+        $this->assertNull($job->completed_at);
+        $this->assertNull($job->cancelled_at);
+        $this->assertSame(KoifindApplication::STATUS_PENDING, $accepted->fresh()->status);
+
+        $completeJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_IN_PROGRESS,
+            'agent_id' => $agent->id,
+            'assigned_at' => now()->subDay(),
+            'bounty' => 1500,
+        ]);
+        $acceptedApp = KoifindApplication::create([
+            'koifind_request_id' => $completeJob->id,
+            'user_id' => $agent->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_ACCEPTED,
+        ]);
+        $pendingApp = KoifindApplication::create([
+            'koifind_request_id' => $completeJob->id,
+            'user_id' => $otherHunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.koifind.status', $completeJob), ['status' => KoifindRequest::STATUS_COMPLETED])
+            ->assertRedirect(route('admin.koifind.show', $completeJob))
+            ->assertSessionHas('success');
+
+        $completeJob->refresh();
+        $this->assertSame(KoifindRequest::STATUS_COMPLETED, $completeJob->status);
+        $this->assertNotNull($completeJob->completed_at);
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $acceptedApp->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $pendingApp->fresh()->status);
+
+        $inProgressJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now()->subDay(),
+            'bounty' => 1500,
+        ]);
+        $agentPending = KoifindApplication::create([
+            'koifind_request_id' => $inProgressJob->id,
+            'user_id' => $agent->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $otherPending = KoifindApplication::create([
+            'koifind_request_id' => $inProgressJob->id,
+            'user_id' => $otherHunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.koifind.status', $inProgressJob), ['status' => KoifindRequest::STATUS_IN_PROGRESS])
+            ->assertRedirect(route('admin.koifind.show', $inProgressJob))
+            ->assertSessionHas('success');
+
+        $this->assertSame(KoifindRequest::STATUS_IN_PROGRESS, $inProgressJob->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $agentPending->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $otherPending->fresh()->status);
+    }
+
+    public function test_admin_status_update_validates_agent_invalid_status_and_permission(): void
+    {
+        $adminWithoutPermission = $this->makeAdmin();
+        $admin = $this->makeAdmin();
+        $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'manage koifind requests', 'guard_name' => 'web']));
+        $nonAdmin = $this->verifiedUser();
+        $seeker = $this->verifiedUser();
+
+        $job = $this->makeRequest($seeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+
+        $this->actingAs($adminWithoutPermission)
+            ->patch(route('admin.koifind.status', $job), ['status' => KoifindRequest::STATUS_COMPLETED])
+            ->assertForbidden();
+        $this->actingAs($nonAdmin)
+            ->patch(route('admin.koifind.status', $job), ['status' => KoifindRequest::STATUS_COMPLETED])
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->patch(route('admin.koifind.status', $job), ['status' => KoifindRequest::STATUS_ASSIGNED])
+            ->assertSessionHasErrors('status');
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $job))
+            ->patch(route('admin.koifind.status', $job), ['status' => 'bogus'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(KoifindRequest::STATUS_PENDING, $job->fresh()->status);
+    }
+
+    public function test_admin_can_update_bounty_with_negotiable_and_fixed_bounds(): void
+    {
+        $admin = $this->makeAdmin();
+        $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'manage koifind requests', 'guard_name' => 'web']));
+        $seeker = $this->verifiedUser();
+
+        $fixedJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => 1500,
+            'bounty_negotiable' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.koifind.bounty', $fixedJob), ['bounty' => 1500])
+            ->assertRedirect(route('admin.koifind.show', $fixedJob))
+            ->assertSessionHas('success');
+        $this->assertSame(1500.0, (float) $fixedJob->fresh()->bounty);
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $fixedJob))
+            ->patch(route('admin.koifind.bounty', $fixedJob), ['bounty' => 500])
+            ->assertSessionHasErrors('bounty');
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $fixedJob))
+            ->patch(route('admin.koifind.bounty', $fixedJob), ['bounty' => 1000001])
+            ->assertSessionHasErrors('bounty');
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $fixedJob))
+            ->patch(route('admin.koifind.bounty', $fixedJob), [])
+            ->assertSessionHasErrors('bounty');
+
+        $negotiableJob = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.koifind.bounty', $negotiableJob), ['bounty' => 10000])
+            ->assertRedirect(route('admin.koifind.show', $negotiableJob))
+            ->assertSessionHas('success');
+        $this->assertSame(10000.0, (float) $negotiableJob->fresh()->bounty);
+
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $negotiableJob))
+            ->patch(route('admin.koifind.bounty', $negotiableJob), ['bounty' => 10001])
+            ->assertSessionHasErrors('bounty');
+        $this->actingAs($admin)
+            ->from(route('admin.koifind.show', $negotiableJob))
+            ->patch(route('admin.koifind.bounty', $negotiableJob), ['bounty' => 599])
+            ->assertSessionHasErrors('bounty');
+
+        $adminWithoutPermission = $this->makeAdmin();
+        $nonAdmin = $this->verifiedUser();
+
+        $this->actingAs($adminWithoutPermission)
+            ->patch(route('admin.koifind.bounty', $fixedJob), ['bounty' => 2000])
+            ->assertForbidden();
+        $this->actingAs($nonAdmin)
+            ->patch(route('admin.koifind.bounty', $fixedJob), ['bounty' => 2000])
+            ->assertForbidden();
+        $this->assertSame(1500.0, (float) $fixedJob->fresh()->bounty);
+    }
+
+    public function test_admin_can_delete_request_with_related_records(): void
+    {
+        $admin = $this->makeAdmin();
+        $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'manage koifind requests', 'guard_name' => 'web']));
+        $seeker = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner);
+
+        $job = $this->makeRequest($seeker->id, ['status' => KoifindRequest::STATUS_PENDING, 'bounty' => 1500]);
+
+        $application = KoifindApplication::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $hunter->id,
+            'completion_date' => '2026-12-25',
+            'status' => KoifindApplication::STATUS_PENDING,
+        ]);
+        $candidate = KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Delete candidate',
+        ]);
+        $shortlist = KoifindShortlist::create([
+            'koifind_request_id' => $job->id,
+            'user_id' => $seeker->id,
+            'name' => 'Delete shortlist',
+        ]);
+
+        $adminWithoutPermission = $this->makeAdmin();
+        $nonAdmin = $this->verifiedUser();
+
+        $this->actingAs($adminWithoutPermission)
+            ->delete(route('admin.koifind.destroy', $job))
+            ->assertForbidden();
+        $this->actingAs($nonAdmin)
+            ->delete(route('admin.koifind.destroy', $job))
+            ->assertForbidden();
+        $this->assertDatabaseHas('koifind_requests', ['id' => $job->id]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.koifind.destroy', $job))
+            ->assertRedirect(route('admin.koifind.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('koifind_requests', ['id' => $job->id]);
+        $this->assertDatabaseMissing('koifind_applications', ['id' => $application->id]);
+        $this->assertDatabaseMissing('koifind_candidates', ['id' => $candidate->id]);
+        $this->assertDatabaseMissing('koifind_shortlists', ['id' => $shortlist->id]);
     }
 }

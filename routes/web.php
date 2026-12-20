@@ -535,6 +535,24 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->name('koifind.index');
         Route::get('/koifind/{koifindRequest}', [AdminKoiFindController::class, 'show'])
             ->name('koifind.show');
+        Route::post('/koifind/{koifindRequest}/applications/{application}/accept', [AdminKoiFindController::class, 'acceptApplication'])
+            ->middleware('can:manage koifind requests')
+            ->name('koifind.applications.accept');
+        Route::post('/koifind/{koifindRequest}/applications/{application}/reject', [AdminKoiFindController::class, 'rejectApplication'])
+            ->middleware('can:manage koifind requests')
+            ->name('koifind.applications.reject');
+        Route::post('/koifind/{koifindRequest}/assign', [AdminKoiFindController::class, 'assign'])
+            ->middleware('can:assign agents')
+            ->name('koifind.assign');
+        Route::patch('/koifind/{koifindRequest}/status', [AdminKoiFindController::class, 'updateStatus'])
+            ->middleware('can:manage koifind requests')
+            ->name('koifind.status');
+        Route::patch('/koifind/{koifindRequest}/bounty', [AdminKoiFindController::class, 'updateBounty'])
+            ->middleware('can:manage koifind requests')
+            ->name('koifind.bounty');
+        Route::delete('/koifind/{koifindRequest}', [AdminKoiFindController::class, 'destroy'])
+            ->middleware('can:manage koifind requests')
+            ->name('koifind.destroy');
 
         // User management
         Route::get('/users', [AdminUserController::class, 'index'])

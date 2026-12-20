@@ -83,7 +83,9 @@
                             <th>Request</th>
                             <th>Seeker</th>
                             <th>Budget</th>
+                            <th>Bounty</th>
                             <th>Candidates</th>
+                            <th>Applications</th>
                             <th>Status</th>
                             <th>Submitted</th>
                             <th></th>
@@ -114,7 +116,21 @@
                                     –
                                     {{ $koifind->budget_max ? '৳' . number_format((float) $koifind->budget_max) : 'Any' }}
                                 </td>
+                                <td class="text-xs whitespace-nowrap">
+                                    @if ($koifind->bounty_paid_at)
+                                        <span class="font-bold text-dark">৳{{ number_format((float) ($koifind->paid_bounty_amount ?? $koifind->bounty)) }}</span>
+                                        <span class="badge badge-success ml-1">Paid</span>
+                                    @elseif ($koifind->bounty !== null)
+                                        <span class="font-semibold text-dark">৳{{ number_format((float) $koifind->bounty) }}</span>
+                                        @if ($koifind->bounty_negotiable)
+                                            <div class="text-[10px] text-muted">Negotiable</div>
+                                        @endif
+                                    @else
+                                        <span class="text-muted">Negotiable</span>
+                                    @endif
+                                </td>
                                 <td class="text-xs text-muted">{{ $koifind->candidates_count }}</td>
+                                <td class="text-xs text-muted">{{ $koifind->applications_count }}</td>
                                 <td>
                                     <span class="badge {{ $statusBadges[$koifind->status] ?? 'badge-secondary' }}">
                                         {{ ucwords(str_replace('_', ' ', $koifind->status)) }}
@@ -130,7 +146,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-xs text-muted py-8">
+                                <td colspan="9" class="text-center text-xs text-muted py-8">
                                     @if (request()->filled('q') || $currentStatus !== '')
                                         No KoiFind requests match these filters.
                                     @else
