@@ -1,29 +1,32 @@
 @extends('layouts.dashboard')
-@section('title', 'KoiFind')
-@section('header', 'KoiFind')
+@section('title', 'Post Request')
+@section('header', 'Post Request')
 
 @section('content')
-<div class="space-y-8">
-    @if(session('success'))
-        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
+<div class="mx-auto max-w-3xl space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h3 class="text-xl font-bold text-dark">Post a New Request</h3>
+            <p class="mt-1 text-sm text-muted">Tell hunters what you're looking for. They will apply with a completion date and, for negotiable jobs, their bounty offer.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('dashboard.koifind.posts') }}" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">My Posts</a>
+            <a href="{{ route('dashboard.koifind.offers') }}" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Manage Offers</a>
+        </div>
+    </div>
+
+    @if($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <ul class="list-disc space-y-1 pl-5">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
-    {{-- Create New Request --}}
-    <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-        <h3 class="text-lg font-semibold text-dark">Create KoiFind Request</h3>
-        <p class="mt-1 text-sm text-muted">Tell us what you're looking for and agents will contact you with matching properties.</p>
-
-        @if($errors->any())
-            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                <ul class="list-disc pl-5 space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <form action="{{ route('dashboard.koifind.store') }}" method="POST" class="mt-4 space-y-4">
+    <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <form action="{{ route('dashboard.koifind.store') }}" method="POST" class="space-y-4">
             @csrf
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
@@ -71,41 +74,27 @@
                     <textarea name="description" rows="3" placeholder="Any specific requirements..." class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">{{ old('description') }}</textarea>
                 </div>
             </div>
-            <button type="submit" class="rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary-dark transition">Submit Request</button>
+
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4" x-data="{ negotiable: @js((string) old('bounty_negotiable', '0') === '1') }">
+                <h4 class="text-sm font-semibold text-dark">Bounty</h4>
+                <p class="mt-1 text-xs text-muted">A fixed bounty must be at least ৳600. If negotiable, hunters offer ৳600–৳10,000 with their application.</p>
+                <input type="hidden" name="bounty_negotiable" value="0">
+                <label class="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
+                    <input type="checkbox" name="bounty_negotiable" value="1" x-model="negotiable" class="rounded border-gray-300 text-primary focus:ring-primary/20" @checked(old('bounty_negotiable'))>
+                    Negotiable bounty
+                </label>
+
+                <div class="mt-3" x-show="!negotiable">
+                    <label class="block text-sm font-medium text-gray-700">Fixed Bounty (৳) *</label>
+                    <input type="number" name="bounty" value="{{ old('bounty') }}" min="600" max="1000000" step="1" :required="!negotiable" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary focus:ring-primary/20">
+                    <p class="mt-1 text-xs text-muted">Minimum ৳600.</p>
+                </div>
+
+                <p class="mt-2 text-xs text-primary" x-show="negotiable" style="display: none;">Hunters will offer ৳600–৳10,000 with their application. You can accept the offer you prefer.</p>
+            </div>
+
+            <button type="submit" class="rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-dark">Post a New Request</button>
         </form>
     </div>
-
-    {{-- Previous Requests --}}
-    @if($requests->count())
-        <div>
-            <h3 class="text-lg font-semibold text-dark mb-4">Previous Requests</h3>
-            <div class="space-y-4">
-                @foreach($requests as $req)
-                    @php
-                        $statusStyles = [
-                            'pending' => 'bg-amber-50 text-amber-700',
-                            'assigned' => 'bg-blue-50 text-blue-700',
-                            'in_progress' => 'bg-indigo-50 text-indigo-700',
-                            'completed' => 'bg-green-50 text-green-700',
-                            'cancelled' => 'bg-gray-100 text-gray-600',
-                        ];
-                    @endphp
-                    <a href="{{ route('dashboard.koifind.show', $req) }}" class="block rounded-2xl bg-white p-4 shadow-sm border border-gray-100 hover:border-primary/30 transition">
-                        <div class="flex items-center justify-between gap-4">
-                            <div>
-                                <h4 class="font-medium text-dark">{{ $req->title }}</h4>
-                                <p class="text-sm text-muted mt-1">
-                                    {{ ucfirst($req->listing_type) }} · {{ $req->budget_min ? '৳'.number_format((float) $req->budget_min) : 'Any' }} – {{ $req->budget_max ? '৳'.number_format((float) $req->budget_max) : 'Any' }}
-                                    · {{ $req->candidates_count ?? $req->candidates->count() }} candidates
-                                </p>
-                            </div>
-                            <span class="inline-flex shrink-0 rounded-full px-2 py-1 text-xs font-medium {{ $statusStyles[$req->status] ?? 'bg-gray-50 text-gray-700' }}">{{ ucwords(str_replace('_', ' ', $req->status)) }}</span>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-            <div class="mt-4">{{ $requests->links() }}</div>
-        </div>
-    @endif
 </div>
 @endsection

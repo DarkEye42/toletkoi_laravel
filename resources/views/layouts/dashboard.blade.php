@@ -52,7 +52,11 @@
                                 ['route' => 'dashboard.index', 'label' => 'Dashboard', 'icon' => 'dashboard'],
                                 ['route' => 'dashboard.profile.edit', 'label' => 'Profile', 'icon' => 'person'],
                                 ['route' => 'dashboard.rental.index', 'label' => 'My Rental', 'icon' => 'home_work'],
-                                ['route' => 'dashboard.koifind.index', 'label' => 'KoiFind', 'icon' => 'travel_explore', 'active' => 'dashboard.koifind.*'],
+                                ['route' => 'dashboard.koifind.posts', 'label' => 'KoiFind', 'icon' => 'travel_explore', 'active' => 'dashboard.koifind.*', 'children' => [
+                                    ['route' => 'dashboard.koifind.create', 'label' => 'Post Request', 'icon' => 'add_circle_outline'],
+                                    ['route' => 'dashboard.koifind.posts', 'label' => 'My Posts', 'icon' => 'list_alt'],
+                                    ['route' => 'dashboard.koifind.offers', 'label' => 'Manage Offers', 'icon' => 'inbox'],
+                                ]],
                                 ['route' => 'dashboard.favorites.index', 'label' => 'Saved Properties', 'icon' => 'favorite'],
                                 ['route' => 'dashboard.compare.index', 'label' => 'Compare Properties', 'icon' => 'compare_arrows'],
                                 ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'],
@@ -99,6 +103,21 @@
                                         <span>{{ $item['label'] }}</span>
                                     </a>
                                 </li>
+                                @if(!empty($item['children']))
+                                    @foreach($item['children'] as $child)
+                                        @php
+                                            $childActive = request()->routeIs($child['route']);
+                                        @endphp
+                                        <li>
+                                            <a href="{{ route($child['route']) }}"
+                                               class="flex items-center gap-3 py-2 pl-12 pr-6 text-xs font-medium transition-colors
+                                                   {{ $childActive ? 'text-primary bg-blue-50/70 border-r-4 border-primary' : 'text-gray-500 hover:bg-gray-50 hover:text-primary' }}">
+                                                <i class="material-icons text-base {{ $childActive ? 'text-primary' : 'text-gray-400' }}">{{ $child['icon'] }}</i>
+                                                <span>{{ $child['label'] }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                @endif
                             @endforeach
                         </ul>
                     </div>

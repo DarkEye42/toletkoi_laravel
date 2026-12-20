@@ -276,14 +276,14 @@
                         ['label' => 'Years of Market Experience', 'val' => ($stats['years_experience'] ?? 10) . '+', 'icon' => 'trending_up'],
                         ['label' => 'Registered & Verified Users', 'val' => $compact($stats['registered_users'] ?? 0) . '+', 'icon' => 'group'],
                         ['label' => 'Verified Property Listings', 'val' => $compact($stats['verified_listings'] ?? 0) . '+', 'icon' => 'home_work'],
-                        ['label' => 'Dedicated Industry Experts', 'val' => $compact($stats['industry_experts'] ?? 0) . '+', 'icon' => 'person_check'],
+                        ['label' => 'Dedicated Industry Experts', 'val' => $compact($stats['industry_experts'] ?? 0) . '+', 'icon' => 'how_to_reg'],
                     ];
                 @endphp
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     @foreach ($statsItems as $stat)
                         <div class="bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center gap-3">
                             <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                <i class="material-icons text-[18px]">{{ $stat['icon'] }}</i>
+                                <i class="material-icons" style="font-size: 1.5rem !important;">{{ $stat['icon'] }}</i>
                             </span>
                             <div class="text-left leading-tight">
                                 <p class="font-bold text-[#0f172a]">{{ $stat['val'] }}</p>

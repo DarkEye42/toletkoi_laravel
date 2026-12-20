@@ -30,7 +30,7 @@
         : [
             ['route' => 'listings.index', 'icon' => 'search', 'title' => 'Browse Listings', 'desc' => 'Find your next home'],
             ['route' => 'dashboard.favorites.index', 'icon' => 'favorite', 'title' => 'Saved Properties', 'desc' => 'Review your shortlist'],
-            ['route' => 'dashboard.koifind.index', 'icon' => 'travel_explore', 'title' => 'KoiFind', 'desc' => 'Let agents find properties for you'],
+            ['route' => 'dashboard.koifind.create', 'icon' => 'travel_explore', 'title' => 'Post Request', 'desc' => 'Let hunters find properties for you'],
         ];
 
     if (!$isHost && $stats['owned_listings_count'] > 0) {

@@ -293,7 +293,10 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
 
     // KoiFind
     Route::get('/koifind', [KoiFindController::class, 'index'])->name('koifind.index');
+    Route::get('/koifind/post', [KoiFindController::class, 'create'])->name('koifind.create');
     Route::post('/koifind', [KoiFindController::class, 'store'])->name('koifind.store');
+    Route::get('/koifind/posts', [KoiFindController::class, 'posts'])->name('koifind.posts');
+    Route::get('/koifind/offers', [KoiFindController::class, 'offers'])->name('koifind.offers');
     Route::get('/koifind/{koifindRequest}', [KoiFindController::class, 'show'])->name('koifind.show');
 
     // Verification
