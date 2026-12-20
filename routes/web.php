@@ -1,18 +1,19 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminBlogController;
+use App\Http\Controllers\Admin\AdminCareerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCmsPageController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminFunnelAnalyticsController;
+use App\Http\Controllers\Admin\AdminKoiFindController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminMediaController;
-use App\Http\Controllers\Admin\AdminCareerController;
 use App\Http\Controllers\Admin\AdminPromoCodeController;
-use App\Http\Controllers\Admin\AdminTestimonialController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\AdminTestimonialController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminVerificationController;
 use App\Http\Controllers\Admin\AdminVerificationTypeController;
@@ -501,6 +502,12 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
             ->middleware('can:manage careers')->name('careers.update');
         Route::delete('/careers/{opening}', [AdminCareerController::class, 'destroy'])
             ->middleware('can:manage careers')->name('careers.destroy');
+
+        // KoiFind assisted-search requests
+        Route::get('/koifind', [AdminKoiFindController::class, 'index'])
+            ->name('koifind.index');
+        Route::get('/koifind/{koifindRequest}', [AdminKoiFindController::class, 'show'])
+            ->name('koifind.show');
 
         // User management
         Route::get('/users', [AdminUserController::class, 'index'])

@@ -54,14 +54,15 @@
 - Verification/KYC: paid tiers (phone ৳0, tenant/owner ৳149, property ৳399, physical ৳699), document upload, evidence with geolocation, phone OTP, self-declaration gate, verified badge.
 - Invitations/referral stats; funnel analytics; notifications center; activity history; support/help.
 - Read-only tenant rental panel (current home, rent schedule/payments, maintenance history, agreements).
-- KoiFind (Order Home): create request, list own requests, view detail with agent candidates — aligned to the canonical `koifind_*` schema and covered by `tests/Feature/KoiFindTest.php` (9 tests, 40 assertions).
+- KoiFind (Order Home): user dashboard sidebar link, create request, list own requests, view detail with agent candidates; admin sidebar link, dashboard card, filterable/searchable request queue, and request detail with candidates + shortlists — aligned to the canonical `koifind_*` schema and covered by `tests/Feature/KoiFindTest.php` (15 tests, 70 assertions).
 
 ### 2.3 Admin Panel
-- Dashboard stats + 14-day series; funnel analytics.
+- Dashboard stats + 14-day series; KoiFind requests card (recent 5 + pending count); funnel analytics.
 - Listing moderation: queue filters, review, approve, reject-with-reason, feature toggle, delete, lifecycle history; bulk approve/reject/feature/delete.
 - Media library: grid/search/owner filter, delete with file cleanup, storage stats, orphan cleanup.
 - Verification review: approve/reject, private document download, self-declaration approve/reject, verification pricing management.
 - Users: list/create/edit/show, role change, verified toggle, delete (guards last Super Admin/self-delete).
+- KoiFind requests: browse with status tabs + search (title/area/requirements/seeker), view request detail with agent candidates and shortlists.
 - Content: blog CRUD + publish toggle + comment moderation; CMS pages CRUD + active toggle.
 - Finance: revenue windows (7/30/90 days), manual mark-paid, refunds, contribution margin (referral/promo costs).
 - Promo codes CRUD; Testimonials CRUD; Careers openings + application status management.
@@ -177,6 +178,7 @@ Database-channel notifications for: welcome, listing submitted/approved/rejected
 | Promo codes | CRUD (`can:manage promo codes`) |
 | Testimonials | CRUD (`can:manage testimonials`) |
 | Careers | openings CRUD + applications + status update (`can:manage careers`) |
+| KoiFind | `admin.koifind.index`, `admin.koifind.show` (role-only; sidebar under Moderation) |
 | Users | CRUD, role change, verified toggle |
 | Blog/CMS | blog CRUD + publish toggle, comments approve/delete; CMS CRUD + active toggle |
 | Reports | `admin.reports.index` |
@@ -193,6 +195,7 @@ Database-channel notifications for: welcome, listing submitted/approved/rejected
 - Financial operations: revenue views, manual payment confirmation, refunds, margin analysis.
 - Content management: blog, comments, CMS pages, media library.
 - Growth controls: promo codes, testimonials, careers/applications.
+- KoiFind oversight: dashboard request card, status/search queue, candidate and shortlist detail view.
 - Catalog controls: property types/subtypes.
 - Platform settings and reports/funnel analytics.
 
@@ -217,7 +220,7 @@ Database-channel notifications for: welcome, listing submitted/approved/rejected
 ### 7.1 Broken / High Priority
 | # | Item | Status | Details |
 |---|---|---|---|
-| 1 | **KoiFind (Order Home)** | **FIXED (2026-12-20)** | Models/controller/form/views aligned to canonical `koifind_*` schema: `criteria` JSON, enum statuses (`pending/assigned/in_progress/completed/cancelled`), `budget_min/max`, `preferred_area`, `preferred_date`, `notes`; candidates use `description/price/address/lat/lng/images/status`; shortlists use `name/notes`. Ownership enforced (403), conditional `budget_max >= budget_min` rule, schema guard. `tests/Feature/KoiFindTest.php` = 9 passed / 40 assertions. Remaining Phase 06 work: agent submission + status transitions. |
+| 1 | **KoiFind (Order Home)** | **FIXED (2026-12-20)** | Models/controller/form/views aligned to canonical `koifind_*` schema: `criteria` JSON, enum statuses (`pending/assigned/in_progress/completed/cancelled`), `budget_min/max`, `preferred_area`, `preferred_date`, `notes`; candidates use `description/price/address/lat/lng/images/status`; shortlists use `name/notes`. Ownership enforced (403), conditional `budget_max >= budget_min` rule, schema guard. `tests/Feature/KoiFindTest.php` = 15 passed / 70 assertions. Remaining Phase 06 work: agent submission + status transitions. |
 | 2 | **Social login** | **NOT FUNCTIONAL** | `SocialLoginController` exists but `laravel/socialite` is not installed; Google/Facebook credentials absent. |
 | 3 | **Live payment gateway** | **UNVERIFIED** | SSLCommerz is config-gated and force-disabled in production unless `SSLCOMMERZ_VERIFIED=true` and `SSLCOMMERZ_SANDBOX=false` (`SslCommerzGateway::isAvailable()`). Only manual and signed fake flows are verified. Mobile wallets (bKash/Nagad) not integrated. |
 
@@ -250,7 +253,7 @@ Database-channel notifications for: welcome, listing submitted/approved/rejected
 
 ## 8. Known Risks & Recommendations
 
-1. **Fix KoiFind first** — **DONE (2026-12-20).** Models/controller/form/views aligned to the `koifind_*` schema; `tests/Feature/KoiFindTest.php` passes (9 tests, 40 assertions). Remaining Phase 06 workflow (agent candidate submission + status transitions) is tracked in the roadmap.
+1. **Fix KoiFind first** — **DONE (2026-12-20).** Models/controller/form/views aligned to the `koifind_*` schema; `tests/Feature/KoiFindTest.php` passes (15 tests, 70 assertions). Remaining Phase 06 workflow (agent candidate submission + status transitions) is tracked in the roadmap.
 2. **Guard schema-dependent queries** — **DONE.** Homepage `testimonials` + `koifind_requests` guards retained; added `Schema::hasTable` guards to `CareerController` (public index/show/apply), `AdminCareerController` (openings/applications), `AdminTestimonialController`, and `KoiFindController`.
 3. **Complete Phase 06 before Phase 07** — **ENFORCED.** `PROJECT_TRACKING/REMAINING_PHASES_ROADMAP.md` now marks Phase 07 as blocked until the Phase 06 exit-criteria checklist is fully checked.
 4. **Do not enable SSLCommerz in production** — **GUARDED.** `SslCommerzGateway::isAvailable()` returns false in production unless `SSLCOMMERZ_VERIFIED=true` and `SSLCOMMERZ_SANDBOX=false`; `.env.example` documents all `SSLCOMMERZ_*` keys; `PaymentGatewayTest` covers unverified, verified-live, and sandbox-in-production cases. Real credential round-trip remains Phase 09.

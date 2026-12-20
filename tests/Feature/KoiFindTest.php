@@ -223,4 +223,125 @@ class KoiFindTest extends TestCase
         ]);
         $this->assertSame('Family shortlist', $koifind->fresh()->shortlists->first()->name);
     }
+
+    public function test_user_dashboard_sidebar_lists_koifind(): void
+    {
+        $user = $this->verifiedUser();
+
+        $this->actingAs($user)
+            ->get(route('dashboard.profile.edit'))
+            ->assertOk()
+            ->assertSee('KoiFind')
+            ->assertSee(route('dashboard.koifind.index'), false);
+    }
+
+    public function test_admin_dashboard_shows_koifind_requests(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = $this->verifiedUser();
+
+        $this->makeRequest($user->id, [
+            'criteria' => ['title' => 'Admin Visible KoiFind', 'listing_type' => 'rent'],
+            'status' => KoifindRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('KoiFind Requests')
+            ->assertSee('Admin Visible KoiFind')
+            ->assertSee(route('admin.koifind.index'), false);
+    }
+
+    public function test_admin_can_browse_and_filter_koifind_requests(): void
+    {
+        $admin = $this->makeAdmin();
+        $alice = $this->verifiedUser(['name' => 'Alice Seeker']);
+        $bob = $this->verifiedUser(['name' => 'Bob Seeker']);
+
+        $this->makeRequest($alice->id, [
+            'criteria' => ['title' => 'Dhanmondi Family Flat', 'listing_type' => 'rent'],
+            'status' => KoifindRequest::STATUS_PENDING,
+            'preferred_area' => 'Dhanmondi',
+        ]);
+        $this->makeRequest($bob->id, [
+            'criteria' => ['title' => 'Uttara Office Space', 'listing_type' => 'rent'],
+            'status' => KoifindRequest::STATUS_COMPLETED,
+            'preferred_area' => 'Uttara',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.index'))
+            ->assertOk()
+            ->assertSee('Dhanmondi Family Flat')
+            ->assertSee('Uttara Office Space')
+            ->assertSee('Alice Seeker')
+            ->assertSee('Bob Seeker');
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.index', ['status' => 'completed']))
+            ->assertOk()
+            ->assertSee('Uttara Office Space')
+            ->assertDontSee('Dhanmondi Family Flat');
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.index', ['q' => 'Uttara']))
+            ->assertOk()
+            ->assertSee('Uttara Office Space')
+            ->assertDontSee('Dhanmondi Family Flat');
+    }
+
+    public function test_admin_can_view_koifind_request_detail(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = $this->verifiedUser(['name' => 'Detail Seeker']);
+        $owner = $this->verifiedUser();
+        $listing = $this->publishedListing($owner);
+
+        $koifind = $this->makeRequest($user->id, [
+            'criteria' => ['title' => 'Detail KoiFind', 'listing_type' => 'rent', 'bedrooms' => 3],
+            'notes' => 'Need parking',
+        ]);
+
+        KoifindCandidate::create([
+            'koifind_request_id' => $koifind->id,
+            'listing_id' => $listing->id,
+            'description' => 'Lake view flat',
+            'price' => 21000,
+            'address' => 'Road 7',
+            'status' => KoifindCandidate::STATUS_SHORTLISTED,
+        ]);
+
+        KoifindShortlist::create([
+            'koifind_request_id' => $koifind->id,
+            'user_id' => $user->id,
+            'name' => 'Top picks',
+            'notes' => 'Close to office',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.koifind.show', $koifind))
+            ->assertOk()
+            ->assertSee('Detail KoiFind')
+            ->assertSee('Detail Seeker')
+            ->assertSee('Need parking')
+            ->assertSee('Lake view flat')
+            ->assertSee('Road 7')
+            ->assertSee('Top picks')
+            ->assertSee('21,000');
+    }
+
+    public function test_non_admin_cannot_access_koifind_management(): void
+    {
+        $user = $this->verifiedUser();
+        $koifind = $this->makeRequest($user->id);
+
+        $this->actingAs($user)->get(route('admin.koifind.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.koifind.show', $koifind))->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_from_admin_koifind(): void
+    {
+        $this->get(route('admin.koifind.index'))->assertRedirect(route('login'));
+    }
 }

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ContactUnlock;
 use App\Models\CreditTransaction;
+use App\Models\KoifindRequest;
 use App\Models\Listing;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
@@ -55,12 +57,29 @@ class AdminDashboardController extends Controller
             ->map->count()
             ->sortDesc();
 
+        $koifindEnabled = Schema::hasTable('koifind_requests');
+
+        $recentKoifind = $koifindEnabled
+            ? KoifindRequest::query()
+                ->with('user')
+                ->withCount('candidates')
+                ->latest()
+                ->limit(5)
+                ->get()
+            : collect();
+
+        $koifindPending = $koifindEnabled
+            ? KoifindRequest::where('status', KoifindRequest::STATUS_PENDING)->count()
+            : 0;
+
         return view('admin.dashboard', compact(
             'stats',
             'registrationSeries',
             'recentListings',
             'recentUsers',
-            'pendingByType'
+            'pendingByType',
+            'recentKoifind',
+            'koifindPending'
         ));
     }
 }

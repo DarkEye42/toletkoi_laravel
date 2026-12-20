@@ -209,6 +209,71 @@
             </div>
         </div>
 
+        {{-- KoiFind requests --}}
+        <div class="card">
+            <div class="card-header flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <h5 class="text-base font-bold text-dark mb-0">KoiFind Requests</h5>
+                    @if ($koifindPending > 0)
+                        <span class="badge badge-warning">{{ $koifindPending }} pending</span>
+                    @endif
+                </div>
+                <a href="{{ route('admin.koifind.index') }}"
+                    class="text-primary text-xs font-semibold hover:text-primary-dark transition-colors">View all</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Request</th>
+                            <th>Seeker</th>
+                            <th>Budget</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentKoifind as $koifind)
+                            @php
+                                $koifindBadge = [
+                                    'pending' => 'badge-warning',
+                                    'assigned' => 'badge-primary',
+                                    'in_progress' => 'badge-info',
+                                    'completed' => 'badge-success',
+                                    'cancelled' => 'badge-secondary',
+                                ][$koifind->status] ?? 'badge-secondary';
+                            @endphp
+                            <tr>
+                                <td>
+                                    <a href="{{ route('admin.koifind.show', $koifind) }}"
+                                        class="font-semibold text-dark text-xs hover:text-primary transition-colors line-clamp-1">
+                                        {{ Str::limit($koifind->title, 38) }}
+                                    </a>
+                                    <div class="text-[10px] text-muted">
+                                        {{ $koifind->preferred_area ?: 'Any area' }} · {{ $koifind->candidates_count }}
+                                        candidate{{ $koifind->candidates_count == 1 ? '' : 's' }}
+                                    </div>
+                                </td>
+                                <td class="text-muted text-xs">{{ Str::limit($koifind->user->name ?? '—', 16) }}</td>
+                                <td class="text-muted text-xs">
+                                    {{ $koifind->budget_min ? '৳' . number_format((float) $koifind->budget_min) : 'Any' }} –
+                                    {{ $koifind->budget_max ? '৳' . number_format((float) $koifind->budget_max) : 'Any' }}
+                                </td>
+                                <td>
+                                    <span class="badge {{ $koifindBadge }}">
+                                        {{ ucwords(str_replace('_', ' ', $koifind->status)) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-xs text-muted py-6">No KoiFind requests yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         {{-- Revenue summary --}}
         <div class="card">
             <div class="card-body p-6 flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -52,6 +52,7 @@
                                 ['route' => 'dashboard.index', 'label' => 'Dashboard', 'icon' => 'dashboard'],
                                 ['route' => 'dashboard.profile.edit', 'label' => 'Profile', 'icon' => 'person'],
                                 ['route' => 'dashboard.rental.index', 'label' => 'My Rental', 'icon' => 'home_work'],
+                                ['route' => 'dashboard.koifind.index', 'label' => 'KoiFind', 'icon' => 'travel_explore', 'active' => 'dashboard.koifind.*'],
                                 ['route' => 'dashboard.favorites.index', 'label' => 'Saved Properties', 'icon' => 'favorite'],
                                 ['route' => 'dashboard.compare.index', 'label' => 'Compare Properties', 'icon' => 'compare_arrows'],
                                 ['route' => 'dashboard.saved-searches.index', 'label' => 'Saved Searches', 'icon' => 'saved_search'],
@@ -87,7 +88,7 @@
                         <ul>
                             @foreach($section['items'] as $item)
                                 @php
-                                    $active = request()->routeIs($item['route'] ?? '') || request()->is($item['route'] ?? '');
+                                    $active = request()->routeIs($item['active'] ?? $item['route'] ?? '') || request()->is($item['route'] ?? '');
                                     $href = $item['route'] === '#' ? '#' : route($item['route']);
                                 @endphp
                                 <li>
