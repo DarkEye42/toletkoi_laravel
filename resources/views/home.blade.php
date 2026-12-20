@@ -174,8 +174,7 @@
                         <span
                             class="inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-[11px] font-bold"><span
                                 class="w-2 h-2 rounded-full bg-green-400"></span> Order Home Service</span>
-                        <h2 class="text-2xl md:text-3xl font-bold leading-tight mt-4 text-white">Can't Find Your Desired
-                            Home?<br>We Find It for You in 7 Days!</h2>
+                        <h2 class="text-2xl md:text-3xl font-bold leading-tight mt-4 text-white">Can't Find Your Desired Home?<br>We Find It for You in 7 Days!</h2>
                         <p class="text-white/80 text-sm leading-relaxed mt-3 max-w-md">Too busy to search or couldn't find a
                             match in our listings? Tell us your preferred location and budget. Our own dedicated agents will
                             physically scout the neighborhood, verify room quality, gas, and water, and connect you directly
@@ -362,7 +361,7 @@
         @endif
 
         {{-- 9. TESTIMONIALS (dynamic, admin-managed, auto-scroll carousel right-to-left) --}}
-        @if ($testimonials->count())
+        @if (count($testimonials))
             <section class="bg-[#f8fafc] py-10 section-dense overflow-hidden">
                 <div class="max-w-6xl mx-auto px-4">
                     <div class="section-head justify-center text-center">
@@ -377,7 +376,7 @@
                         @foreach ($testimonials as $t)
                             @include('components.testimonial-card', ['t' => $t])
                         @endforeach
-                        @if ($testimonials->count() > 1)
+                        @if (count($testimonials) > 1)
                             @foreach ($testimonials as $t)
                                 @include('components.testimonial-card', ['t' => $t])
                             @endforeach
