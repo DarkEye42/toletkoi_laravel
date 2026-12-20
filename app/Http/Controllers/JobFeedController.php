@@ -92,7 +92,7 @@ class JobFeedController extends Controller
             default => $query->latest('id'),
         };
 
-        $jobs = $query->paginate(12)->withQueryString();
+        $jobs = $query->paginate(10)->withQueryString();
 
         $hasFilters = collect($filters)
             ->except('sort')

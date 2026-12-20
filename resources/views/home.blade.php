@@ -233,7 +233,7 @@
                             <p class="section-subtitle">FILL RENTAL REQUESTS &amp; GET PAID QUICKLY [EARN ৳600+ PER JOB]</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
                         @foreach ($jobFeed as $job)
                             <x-jobs.card :job="$job" />
                         @endforeach

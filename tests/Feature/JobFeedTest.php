@@ -533,6 +533,25 @@ class JobFeedTest extends TestCase
             ->assertSee($job->getUrl(), false);
     }
 
+    public function test_homepage_job_feed_shows_ten_latest_requests(): void
+    {
+        $owner = $this->verifiedUser();
+
+        for ($i = 1; $i <= 11; $i++) {
+            $this->makeRequest($owner->id, [
+                'criteria' => ['title' => sprintf('Home Feed Job %02d', $i), 'listing_type' => 'rent', 'bedrooms' => 2],
+            ]);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertViewHas('jobFeed', function ($jobs) {
+                return $jobs->count() === 10
+                    && $jobs->first()->title === 'Home Feed Job 11'
+                    && ! $jobs->contains(fn ($job) => $job->title === 'Home Feed Job 01');
+            });
+    }
+
     public function test_public_jobs_index_lists_only_pending_jobs_with_guest_links(): void
     {
         $owner = $this->verifiedUser();
@@ -700,7 +719,7 @@ class JobFeedTest extends TestCase
             ->assertDontSee('Notes Match Job');
     }
 
-    public function test_public_jobs_index_paginates_twelve_and_preserves_query_string(): void
+    public function test_public_jobs_index_paginates_ten_and_preserves_query_string(): void
     {
         $owner = $this->verifiedUser();
 
@@ -715,9 +734,9 @@ class JobFeedTest extends TestCase
         $response = $this->get(route('jobs.index', ['area' => 'Dhanmondi']));
 
         $response->assertOk()->assertViewHas('jobs', function ($jobs) {
-            return $jobs->count() === 12
+            return $jobs->count() === 10
                 && $jobs->total() === 13
-                && $jobs->perPage() === 12;
+                && $jobs->perPage() === 10;
         });
 
         $this->get(route('jobs.index', ['area' => 'Dhanmondi', 'page' => 2]))

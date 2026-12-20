@@ -54,12 +54,6 @@
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    {{-- Google Fonts: Material Icons + Plus Jakarta Sans + Noto Sans Bengali --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined|Material+Icons|Material+Symbols+Outlined" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
     {{-- Tailwind CSS via Vite (includes all styles: Tailwind, components, map CSS) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -96,7 +90,7 @@
                     {{ $category['name'] }}
                 </a>
             @endforeach
-            <a href="{{ route('search.map') }}"
+            <a href="{{ auth()->check() ? route('search.map') : route('login') }}"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:border-primary hover:text-primary hover:bg-primary/5 transition-colors whitespace-nowrap">
                 <i class="fa-solid fa-map text-[14px] opacity-70" aria-hidden="true"></i>
                 Map View

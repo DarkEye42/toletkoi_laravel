@@ -86,7 +86,7 @@
     <nav class="mb-5 text-xs text-[#64748b] flex items-center gap-1 flex-wrap" aria-label="Breadcrumb">
         <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Home</a>
         <i class="material-icons text-[12px]">chevron_right</i>
-        <a href="{{ route('search') }}" class="hover:text-primary transition-colors">Search</a>
+        <a href="{{ route('listings.index') }}" class="hover:text-primary transition-colors">Properties</a>
         @if($listing->area)
             <i class="material-icons text-[12px]">chevron_right</i>
             <a href="{{ route('area.show', [$listing->area->district->division->slug, $listing->area->district->slug, $listing->area->slug]) }}" class="hover:text-primary transition-colors">{{ $listing->area->name }}</a>

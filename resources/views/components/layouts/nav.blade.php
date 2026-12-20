@@ -22,9 +22,9 @@
             ])->prepend(['name' => 'All Properties', 'href' => route('listings.index')])->values()->toArray(),
         ],
         ['name' => 'Article', 'href' => route('blog.index'), 'icon' => 'fa-newspaper'],
-        ['name' => 'Earn Money', 'href' => route('login'), 'icon' => 'fa-money-bill-wave'],
-        ['name' => 'Post Property', 'href' => auth()->check() ? route('dashboard.listings.create') : route('login'), 'icon' => 'fa-house-chimney'],
-        ['name' => 'Career', 'href' => route('contact'), 'icon' => 'fa-suitcase'],
+        ['name' => 'Earn Money', 'href' => route('jobs.index'), 'icon' => 'fa-money-bill-wave'],
+        ['name' => 'Add Property', 'href' => auth()->check() ? route('dashboard.listings.create') : route('login'), 'icon' => 'fa-house-chimney'],
+        ['name' => 'Career', 'href' => route('careers.index'), 'icon' => 'fa-suitcase'],
     ];
 
     $divisionsData = $navDivisions ?? collect();
@@ -77,7 +77,7 @@
 
     <header class="relative bg-white w-full">
 
-        {{-- ROW 1: Top Bar � Branding & Actions --}}
+        {{-- ROW 1: Top Bar - Branding & Actions --}}
         <div class="border-b border-[#e2e8f0]">
             <div class="max-w-6xl mx-auto px-4 h-[52px] flex items-center justify-between">
                 <div class="flex min-w-0 items-center gap-3">

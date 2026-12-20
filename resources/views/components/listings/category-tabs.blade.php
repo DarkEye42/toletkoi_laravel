@@ -31,7 +31,7 @@
             <i class="material-icons text-[14px] align-middle mr-1" aria-hidden="true">{{ $category['icon'] }}</i>{{ $category['name'] }}
         </a>
     @endforeach
-    <a href="{{ route('search.map', $baseFilters) }}" class="cat-tab">
+    <a href="{{ auth()->check() ? route('search.map', $baseFilters) : route('login') }}" class="cat-tab">
         <i class="material-icons text-[14px] align-middle mr-1" aria-hidden="true">map</i>Map
     </a>
 </nav>

@@ -69,7 +69,7 @@ class HomeController extends Controller
             $jobFeed = KoifindRequest::query()
                 ->where('status', KoifindRequest::STATUS_PENDING)
                 ->latest('id')
-                ->limit(12)
+                ->limit(10)
                 ->get();
         }
 
