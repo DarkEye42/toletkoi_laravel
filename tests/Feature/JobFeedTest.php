@@ -720,4 +720,409 @@ class JobFeedTest extends TestCase
             ->assertSee('Job 01')
             ->assertDontSee('Job 13');
     }
+
+    public function test_job_detail_requires_auth_and_valid_slug_and_is_not_cancelled(): void
+    {
+        $owner = $this->verifiedUser();
+        $viewer = $this->verifiedUser();
+        $job = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Detail Test Job', 'listing_type' => 'rent', 'bedrooms' => 3],
+            'preferred_area' => 'Dhanmondi',
+            'notes' => 'Needs gas and water.',
+            'bounty' => 1500,
+        ]);
+
+        $this->get($job->getUrl())->assertRedirect(route('login'));
+
+        $this->actingAs($viewer)
+            ->get(route('jobs.show', ['slug' => 'wrong-slug', 'koifindRequest' => $job->id]))
+            ->assertNotFound();
+
+        $cancelled = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_CANCELLED,
+        ]);
+        $this->actingAs($viewer)->get($cancelled->getUrl())->assertNotFound();
+
+        $this->actingAs($viewer)
+            ->get($job->getUrl())
+            ->assertOk()
+            ->assertSee('Detail Test Job')
+            ->assertSee('Dhanmondi')
+            ->assertSee('10,000')
+            ->assertSee('20,000')
+            ->assertSee('1,500')
+            ->assertSee('Pending')
+            ->assertSee('Needs gas and water.')
+            ->assertSee('Apply for this Job');
+    }
+
+    public function test_job_detail_shows_similar_jobs_same_area_first_and_hides_applicants_from_other_users(): void
+    {
+        $owner = $this->verifiedUser(['email' => 'seeker@example.com']);
+        $hunter = $this->verifiedUser(['name' => 'Hidden Hunter', 'email' => 'hunter@example.com']);
+        $viewer = $this->verifiedUser();
+
+        $job = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Main Detail Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Dhanmondi',
+        ]);
+        $this->makeApplication($job, $hunter->id, ['message' => 'Secret pitch text']);
+
+        $otherArea = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Other Area Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Mirpur',
+        ]);
+        $sameArea = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Same Area Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Dhanmondi',
+        ]);
+        $sameArea2 = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Same Area Job 2', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Dhanmondi',
+        ]);
+        $sameArea3 = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Same Area Job 3', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Dhanmondi',
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Fifth Pending Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Banani',
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Completed Not Similar', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'preferred_area' => 'Dhanmondi',
+            'status' => KoifindRequest::STATUS_COMPLETED,
+        ]);
+
+        $response = $this->actingAs($viewer)->get($job->getUrl());
+
+        $response->assertOk()
+            ->assertSee('Similar Job Posts')
+            ->assertSee('Same Area Job')
+            ->assertDontSee('Hidden Hunter')
+            ->assertDontSee('hunter@example.com')
+            ->assertDontSee('Secret pitch text')
+            ->assertDontSee('seeker@example.com');
+
+        $response->assertViewHas('relatedJobs', function ($relatedJobs) use ($job, $sameArea, $sameArea2, $sameArea3, $otherArea) {
+            return $relatedJobs->count() === 4
+                && $relatedJobs->take(3)->pluck('id')->all() === [$sameArea3->id, $sameArea2->id, $sameArea->id]
+                && $relatedJobs->pluck('id')->doesntContain($job->id)
+                && $relatedJobs->pluck('id')->doesntContain($otherArea->id);
+        });
+
+        $this->assertNotNull($otherArea->id);
+        $this->assertNotNull($sameArea2->id);
+        $this->assertNotNull($sameArea3->id);
+    }
+
+    public function test_job_detail_shows_owner_and_assigned_hunter_controls(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser(['name' => 'Assigned Detail Hunter']);
+        $otherHunter = $this->verifiedUser(['name' => 'Applicant Person']);
+        $unrelated = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner);
+
+        $job = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Assigned Detail Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'bounty' => 1800,
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+        $this->makeApplication($job, $otherHunter->id, ['message' => 'Applicant pitch']);
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Owner visible candidate description',
+        ]);
+
+        $this->actingAs($owner)
+            ->get($job->getUrl())
+            ->assertOk()
+            ->assertSee('Assigned Detail Hunter')
+            ->assertSee('Applicant Person')
+            ->assertSee('Applicant pitch')
+            ->assertSee('Owner visible candidate description')
+            ->assertSee('Pay Bounty')
+            ->assertSee('Message Hunter');
+
+        $this->actingAs($agent)
+            ->get($job->getUrl())
+            ->assertOk()
+            ->assertSee('Owner visible candidate description')
+            ->assertSee('Submit Candidate')
+            ->assertDontSee('Applicant pitch')
+            ->assertDontSee('Pay Bounty');
+
+        $this->actingAs($unrelated)
+            ->get($job->getUrl())
+            ->assertOk()
+            ->assertSee('This job has been assigned to another hunter.')
+            ->assertDontSee('Applicant Person')
+            ->assertDontSee('Applicant pitch')
+            ->assertDontSee('Owner visible candidate description');
+    }
+
+    public function test_hunter_can_apply_to_fixed_bounty_job_and_offer_is_ignored(): void
+    {
+        $owner = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $job = $this->makeRequest($owner->id, ['bounty' => 1500, 'bounty_negotiable' => false]);
+
+        $this->post(route('jobs.apply', $job), [
+            'message' => 'I can help.',
+            'completion_date' => now()->addDays(5)->toDateString(),
+        ])->assertRedirect(route('login'));
+
+        $this->actingAs($owner)
+            ->post(route('jobs.apply', $job), [
+                'message' => 'Owner applying.',
+                'completion_date' => now()->addDays(5)->toDateString(),
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($hunter)
+            ->post(route('jobs.apply', $job), [
+                'message' => 'I can help.',
+                'completion_date' => now()->addDays(5)->toDateString(),
+                'offered_bounty' => 2500,
+            ])
+            ->assertRedirect($job->getUrl())
+            ->assertSessionHas('success');
+
+        $application = KoifindApplication::firstOrFail();
+        $this->assertSame($hunter->id, $application->user_id);
+        $this->assertSame('I can help.', $application->message);
+        $this->assertNull($application->offered_bounty);
+        $this->assertSame(now()->addDays(5)->toDateString(), $application->completion_date->toDateString());
+        $this->assertSame(KoifindApplication::STATUS_PENDING, $application->status);
+    }
+
+    public function test_negotiable_and_legacy_jobs_require_valid_offered_bounty(): void
+    {
+        $owner = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $job = $this->makeRequest($owner->id, [
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+
+        $this->actingAs($hunter)
+            ->from($job->getUrl())
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->addDays(5)->toDateString(),
+            ])
+            ->assertSessionHasErrors('offered_bounty');
+
+        foreach ([599, 10001] as $invalidBounty) {
+            $this->actingAs($hunter)
+                ->from($job->getUrl())
+                ->post(route('jobs.apply', $job), [
+                    'completion_date' => now()->addDays(5)->toDateString(),
+                    'offered_bounty' => $invalidBounty,
+                ])
+                ->assertSessionHasErrors('offered_bounty');
+        }
+
+        $this->assertSame(0, KoifindApplication::count());
+
+        $this->actingAs($hunter)
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->addDays(5)->toDateString(),
+                'offered_bounty' => 600,
+            ])
+            ->assertRedirect($job->getUrl());
+
+        $this->assertSame('600.00', KoifindApplication::firstOrFail()->offered_bounty);
+
+        $secondHunter = $this->verifiedUser();
+        $this->actingAs($secondHunter)
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->addDays(5)->toDateString(),
+                'offered_bounty' => 10000,
+            ])
+            ->assertRedirect($job->getUrl());
+
+        $this->assertDatabaseHas('koifind_applications', [
+            'koifind_request_id' => $job->id,
+            'user_id' => $secondHunter->id,
+            'offered_bounty' => 10000,
+        ]);
+
+        $legacy = $this->makeRequest($owner->id, [
+            'bounty' => null,
+            'bounty_negotiable' => false,
+        ]);
+        $thirdHunter = $this->verifiedUser();
+
+        $this->actingAs($thirdHunter)
+            ->from($legacy->getUrl())
+            ->post(route('jobs.apply', $legacy), [
+                'completion_date' => now()->addDays(5)->toDateString(),
+            ])
+            ->assertSessionHasErrors('offered_bounty');
+
+        $this->actingAs($thirdHunter)
+            ->post(route('jobs.apply', $legacy), [
+                'completion_date' => now()->addDays(5)->toDateString(),
+                'offered_bounty' => 700,
+            ])
+            ->assertRedirect($legacy->getUrl());
+
+        $this->assertDatabaseHas('koifind_applications', [
+            'koifind_request_id' => $legacy->id,
+            'user_id' => $thirdHunter->id,
+            'offered_bounty' => 700,
+        ]);
+    }
+
+    public function test_apply_validates_completion_date_duplicate_and_non_pending_jobs(): void
+    {
+        $owner = $this->verifiedUser();
+        $hunter = $this->verifiedUser();
+        $job = $this->makeRequest($owner->id);
+
+        $this->actingAs($hunter)
+            ->from($job->getUrl())
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->subDay()->toDateString(),
+            ])
+            ->assertSessionHasErrors('completion_date');
+
+        $this->actingAs($hunter)
+            ->from($job->getUrl())
+            ->post(route('jobs.apply', $job), [])
+            ->assertSessionHasErrors('completion_date');
+
+        $this->actingAs($hunter)
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->toDateString(),
+            ])
+            ->assertRedirect($job->getUrl());
+
+        $this->actingAs($hunter)
+            ->from($job->getUrl())
+            ->post(route('jobs.apply', $job), [
+                'completion_date' => now()->addDays(2)->toDateString(),
+            ])
+            ->assertSessionHasErrors('application');
+        $this->assertSame(1, KoifindApplication::count());
+
+        $assigned = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $this->verifiedUser()->id,
+            'assigned_at' => now(),
+        ]);
+        $lateHunter = $this->verifiedUser();
+
+        $this->actingAs($lateHunter)
+            ->from($assigned->getUrl())
+            ->post(route('jobs.apply', $assigned), [
+                'completion_date' => now()->addDays(2)->toDateString(),
+            ])
+            ->assertSessionHasErrors('application');
+
+        $this->assertDatabaseMissing('koifind_applications', ['user_id' => $lateHunter->id]);
+    }
+
+    public function test_assigned_hunter_can_submit_candidate_listing(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listing = $this->publishedListing($agent);
+        $job = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->post(route('jobs.candidates.store', $job), [
+            'description' => 'Guest candidate',
+        ])->assertRedirect(route('login'));
+
+        $this->actingAs($this->verifiedUser())
+            ->post(route('jobs.candidates.store', $job), [
+                'description' => 'Unrelated candidate',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($agent)
+            ->post(route('jobs.candidates.store', $job), [
+                'description' => 'Great candidate flat',
+                'price' => 15000,
+                'address' => 'House 5, Road 3',
+                'listing_id' => $listing->id,
+            ])
+            ->assertRedirect($job->getUrl())
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('koifind_candidates', [
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Great candidate flat',
+            'price' => 15000,
+            'address' => 'House 5, Road 3',
+        ]);
+        $this->assertSame(KoifindRequest::STATUS_IN_PROGRESS, $job->fresh()->status);
+    }
+
+    public function test_candidate_submission_validates_ownership_status_and_description(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $otherListingOwner = $this->verifiedUser();
+        $foreignListing = $this->publishedListing($otherListingOwner);
+        $ownInactiveListing = $this->publishedListing($agent);
+        $ownInactiveListing->update(['status' => 'pending']);
+        $job = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($agent)
+            ->from($job->getUrl())
+            ->post(route('jobs.candidates.store', $job), [
+                'description' => 'Foreign listing candidate',
+                'listing_id' => $foreignListing->id,
+            ])
+            ->assertSessionHasErrors('listing_id');
+
+        $this->actingAs($agent)
+            ->from($job->getUrl())
+            ->post(route('jobs.candidates.store', $job), [
+                'description' => 'Inactive listing candidate',
+                'listing_id' => $ownInactiveListing->id,
+            ])
+            ->assertSessionHasErrors('listing_id');
+
+        $this->actingAs($agent)
+            ->from($job->getUrl())
+            ->post(route('jobs.candidates.store', $job), [
+                'description' => str_repeat('a', 2001),
+            ])
+            ->assertSessionHasErrors('description');
+
+        $this->actingAs($agent)
+            ->from($job->getUrl())
+            ->post(route('jobs.candidates.store', $job), [])
+            ->assertSessionHasErrors('description');
+
+        $pendingJob = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_PENDING,
+            'agent_id' => $agent->id,
+        ]);
+
+        $this->actingAs($agent)
+            ->from($pendingJob->getUrl())
+            ->post(route('jobs.candidates.store', $pendingJob), [
+                'description' => 'Too early candidate',
+            ])
+            ->assertSessionHasErrors('candidate');
+
+        $this->assertSame(0, KoifindCandidate::count());
+    }
 }

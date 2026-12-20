@@ -88,10 +88,13 @@ Route::get('/listing/{district:slug}/{area:slug}/{propertyType:slug}/{propertySu
 // KoiFind Job Feed
 Route::get('/jobs', [JobFeedController::class, 'index'])->name('jobs.index');
 
-// KoiFind job detail (login required)
-Route::get('/jobs/{slug}/{koifindRequest}', [JobFeedController::class, 'show'])
-    ->middleware(['auth', 'verified'])
-    ->name('jobs.show');
+// KoiFind job detail and hunter actions (login required)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/jobs/{slug}/{koifindRequest}', [JobFeedController::class, 'show'])->name('jobs.show');
+    Route::post('/jobs/{koifindRequest}/apply', [JobFeedController::class, 'apply'])->name('jobs.apply');
+    Route::post('/jobs/{koifindRequest}/candidates', [JobFeedController::class, 'storeCandidate'])
+        ->name('jobs.candidates.store');
+});
 
 // Area-based pages (SEO)
 Route::get('/division/{division:slug}', [HomeController::class, 'division'])->name('division.show');
