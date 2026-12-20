@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KoifindShortlist extends Model
 {
@@ -12,37 +13,17 @@ class KoifindShortlist extends Model
     protected $fillable = [
         'koifind_request_id',
         'user_id',
-        'candidate_id',
-        'listing_id',
-        'rank',
+        'name',
         'notes',
-        'status',
     ];
 
-    // Relationships
-    public function koifindRequest()
+    public function koifindRequest(): BelongsTo
     {
         return $this->belongsTo(KoifindRequest::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function candidate()
-    {
-        return $this->belongsTo(KoifindCandidate::class);
-    }
-
-    public function listing()
-    {
-        return $this->belongsTo(Listing::class);
-    }
-
-    // Scopes
-    public function scopeOrdered($query)
-    {
-        return $query->orderBy('rank');
     }
 }

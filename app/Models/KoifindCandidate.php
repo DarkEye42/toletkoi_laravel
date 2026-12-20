@@ -2,63 +2,81 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KoifindCandidate extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_SHORTLISTED = 'shortlisted';
+
+    public const STATUS_SELECTED = 'selected';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_SHORTLISTED,
+        self::STATUS_SELECTED,
+        self::STATUS_REJECTED,
+    ];
+
     protected $fillable = [
         'koifind_request_id',
         'listing_id',
-        'ai_score',
-        'ai_reasons',
-        'ai_features_match',
-        'ai_location_match',
-        'ai_price_match',
-        'user_feedback',
-        'shortlisted',
-        'viewed_at',
-        'contacted_at',
-        'notes',
+        'description',
+        'price',
+        'address',
+        'lat',
+        'lng',
+        'images',
+        'status',
     ];
 
     protected $casts = [
-        'ai_score' => 'decimal:2',
-        'ai_reasons' => 'array',
-        'ai_features_match' => 'decimal:2',
-        'ai_location_match' => 'decimal:2',
-        'ai_price_match' => 'decimal:2',
-        'shortlisted' => 'boolean',
-        'viewed_at' => 'datetime',
-        'contacted_at' => 'datetime',
+        'price' => 'decimal:2',
+        'lat' => 'decimal:8',
+        'lng' => 'decimal:8',
+        'images' => 'array',
     ];
 
-    // Relationships
-    public function koifindRequest()
+    public function koifindRequest(): BelongsTo
     {
         return $this->belongsTo(KoifindRequest::class);
     }
 
-    public function listing()
+    public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);
     }
 
-    // Scopes
-    public function scopeShortlisted($query)
+    public function scopePending(Builder $query): Builder
     {
-        return $query->where('shortlisted', true);
+        return $query->where('status', self::STATUS_PENDING);
     }
 
-    public function scopeHighScored($query, $minScore = 70)
+    public function scopeShortlisted(Builder $query): Builder
     {
-        return $query->where('ai_score', '>=', $minScore);
+        return $query->where('status', self::STATUS_SHORTLISTED);
     }
 
-    public function scopeOrdered($query)
+    public function scopeSelected(Builder $query): Builder
     {
-        return $query->orderBy('ai_score', 'desc');
+        return $query->where('status', self::STATUS_SELECTED);
+    }
+
+    public function scopeRejected(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_REJECTED);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderByDesc('id');
     }
 }

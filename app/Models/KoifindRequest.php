@@ -2,146 +2,120 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KoifindRequest extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_ASSIGNED = 'assigned';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_ASSIGNED,
+        self::STATUS_IN_PROGRESS,
+        self::STATUS_COMPLETED,
+        self::STATUS_CANCELLED,
+    ];
+
     protected $fillable = [
         'user_id',
-        'title',
-        'description',
-        'listing_type',
-        'property_type_id',
-        'property_subtype_id',
-        'division_id',
-        'district_id',
-        'area_id',
-        'min_budget',
-        'max_budget',
-        'min_bedrooms',
-        'max_bedrooms',
-        'required_features',
-        'preferred_areas',
-        'urgency',
-        'status',
-        'ai_analysis',
-        'ai_confidence_score',
-        'ai_recommendations',
-        'ai_analysis_at',
-        'shortlisted_count',
-        'contacted_count',
-        'total_matches_found',
-        'search_radius_km',
-        'location_lat',
-        'location_lng',
-        'expires_at',
-        'completed_at',
-        'cancelled_at',
-        'cancel_reason',
-        'agent_notes',
         'agent_id',
+        'status',
+        'criteria',
+        'notes',
+        'budget_min',
+        'budget_max',
+        'preferred_area',
+        'preferred_date',
+        'assigned_at',
+        'completed_at',
     ];
 
     protected $casts = [
-        'min_budget' => 'decimal:2',
-        'max_budget' => 'decimal:2',
-        'min_bedrooms' => 'integer',
-        'max_bedrooms' => 'integer',
-        'required_features' => 'array',
-        'preferred_areas' => 'array',
-        'ai_analysis' => 'array',
-        'ai_confidence_score' => 'decimal:2',
-        'ai_recommendations' => 'array',
-        'ai_analysis_at' => 'datetime',
-        'shortlisted_count' => 'integer',
-        'contacted_count' => 'integer',
-        'total_matches_found' => 'integer',
-        'search_radius_km' => 'decimal:2',
-        'location_lat' => 'decimal:8',
-        'location_lng' => 'decimal:8',
-        'expires_at' => 'datetime',
+        'criteria' => 'array',
+        'budget_min' => 'decimal:2',
+        'budget_max' => 'decimal:2',
+        'preferred_date' => 'date',
+        'assigned_at' => 'datetime',
         'completed_at' => 'datetime',
-        'cancelled_at' => 'datetime',
     ];
 
-    // Relationships
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function propertyType()
-    {
-        return $this->belongsTo(PropertyType::class);
-    }
-
-    public function propertySubtype()
-    {
-        return $this->belongsTo(PropertySubtype::class);
-    }
-
-    public function division()
-    {
-        return $this->belongsTo(Division::class);
-    }
-
-    public function district()
-    {
-        return $this->belongsTo(District::class);
-    }
-
-    public function area()
-    {
-        return $this->belongsTo(Area::class);
-    }
-
-    public function agent()
+    public function agent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'agent_id');
     }
 
-    public function candidates()
+    public function candidates(): HasMany
     {
         return $this->hasMany(KoifindCandidate::class);
     }
 
-    public function shortlists()
+    public function shortlists(): HasMany
     {
         return $this->hasMany(KoifindShortlist::class);
     }
 
-    // Scopes
-    public function scopePending($query)
+    public function scopePending(Builder $query): Builder
     {
-        return $query->where('status', 'pending');
+        return $query->where('status', self::STATUS_PENDING);
     }
 
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', 'active');
+        return $query->whereIn('status', [
+            self::STATUS_PENDING,
+            self::STATUS_ASSIGNED,
+            self::STATUS_IN_PROGRESS,
+        ]);
     }
 
-    public function scopeExpired($query)
+    public function scopeCompleted(Builder $query): Builder
     {
-        return $query->where('expires_at', '<', now());
+        return $query->where('status', self::STATUS_COMPLETED);
     }
 
-    public function scopeWithAiAnalysis($query)
+    public function scopeCancelled(Builder $query): Builder
     {
-        return $query->whereNotNull('ai_analysis');
+        return $query->where('status', self::STATUS_CANCELLED);
     }
 
-    // Helpers
-    public function isExpired()
+    public function getTitleAttribute(): string
     {
-        return $this->expires_at && $this->expires_at->isPast();
+        return (string) ($this->criteria['title'] ?? 'KoiFind Request');
     }
 
-    public function hasAiAnalysis()
+    public function getListingTypeAttribute(): string
     {
-        return ! empty($this->ai_analysis);
+        return (string) ($this->criteria['listing_type'] ?? 'rent');
+    }
+
+    public function getBedroomsAttribute(): ?int
+    {
+        $bedrooms = $this->criteria['bedrooms'] ?? null;
+
+        return $bedrooms === null || $bedrooms === '' ? null : (int) $bedrooms;
+    }
+
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->notes;
     }
 }
