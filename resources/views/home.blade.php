@@ -70,7 +70,7 @@
                             </div>
                             <a href="{{ route('search') }}"
                                 class="btn btn-primary btn-sm px-3 py-2 whitespace-nowrap shadow-sm shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transition-all">
-                                <i class="material-icons text-sm" style="font-size: 1.45rem !important;">search</i> <span
+                                <i class="material-icons text-lg">search</i> <span
                                     class="hidden sm:inline">Search</span>
                             </a>
                         </div>
