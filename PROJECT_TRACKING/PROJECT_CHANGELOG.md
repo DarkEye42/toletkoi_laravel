@@ -1,4 +1,11 @@
 ## 2026-12-10
+### Full-project audit hardening
+- Removed tracked debug scripts, DB dumps, test-output dumps and `.env.bak` from the repo root; moved `home.html`/`dash.html` snapshots to `design_ref/`.
+- Added global security headers (`nosniff`, frame, referrer, permissions policies) via middleware.
+- Added `noindex, nofollow` to guest/dashboard/admin layouts and JSON-LD Organization/WebSite structured data to the public layout.
+- Updated PHP dependencies for security advisories (`52 → 0` composer advisories; Laravel 12.77.0).
+- Verified: frontend build passes; full suite **373 passed / 1245 assertions**; composer audit clean.
+
 ### Phase 05 Growth/Funnel/Verification Remainder
 #### Added
 - Paid KYC tiers with admin pricing, payment-spine checkout, evidence uploads, SMS OTP, self-declaration gate and verified badge.
@@ -18,7 +25,7 @@
 - Promo model-binding authorization ordering and promo applicability/limit logic.
 
 #### Verified
-- `php artisan test` — **367 passed / 1215 assertions**.
+- `php artisan test` — **373 passed / 1245 assertions**.
 - Migrations `000007`–`000015` applied to the dev database.
 - Pint passed on touched Phase 05 files.
 

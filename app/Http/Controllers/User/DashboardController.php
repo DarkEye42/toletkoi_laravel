@@ -9,6 +9,8 @@ use App\Models\Favorite;
 use App\Models\Listing;
 use App\Models\ListingStat;
 use App\Models\SavedSearch;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
@@ -28,6 +30,7 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        /** @var User $user */
         $user = Auth::user();
         if (Schema::hasTable('user_profiles')) {
             $user->load('profile');
@@ -37,7 +40,7 @@ class DashboardController extends Controller
         }
 
         $primaryRole = $user->getPrimaryRole();
-        $perspective = in_array($primaryRole?->slug, self::HOST_SLUGS, true) ? 'host' : 'seeker';
+        $perspective = \in_array($primaryRole?->slug, self::HOST_SLUGS, true) ? 'host' : 'seeker';
 
         if ($perspective === 'host') {
             $myListingIds = $this->getMyListingIds($user);
@@ -88,7 +91,7 @@ class DashboardController extends Controller
         ));
     }
 
-    private function getMyListingIds($user): Collection
+    private function getMyListingIds(User $user): Collection
     {
         if (! Schema::hasTable('listings')) {
             return collect();
@@ -97,7 +100,7 @@ class DashboardController extends Controller
         return Listing::where('user_id', $user->id)->pluck('id');
     }
 
-    private function getActiveListingsCount(?Collection $myListingIds, $user): int
+    private function getActiveListingsCount(?Collection $myListingIds, User $user): int
     {
         if (! $myListingIds) {
             return 0;
@@ -111,7 +114,7 @@ class DashboardController extends Controller
             ->count();
     }
 
-    private function getPendingListingsCount(?Collection $myListingIds, $user): int
+    private function getPendingListingsCount(?Collection $myListingIds, User $user): int
     {
         if (! $myListingIds) {
             return 0;
@@ -149,7 +152,7 @@ class DashboardController extends Controller
         return ContactUnlock::whereIn('lead_id', $myListingIds)->count();
     }
 
-    private function getRecentListings($user): Collection
+    private function getRecentListings(User $user): Collection
     {
         if (! Schema::hasTable('listings')) {
             return collect();
@@ -162,7 +165,7 @@ class DashboardController extends Controller
             ->get();
     }
 
-    private function getPublishedFavorites($user)
+    private function getPublishedFavorites(User $user)
     {
         if (! Schema::hasTable('favorites')) {
             return collect();
@@ -175,16 +178,12 @@ class DashboardController extends Controller
             ->whereHas('listing', fn ($query) => $query->published());
     }
 
-    private function getFavoritesCount($publishedFavorites): int
+    private function getFavoritesCount(Builder|Collection $publishedFavorites): int
     {
-        if (! $publishedFavorites) {
-            return 0;
-        }
-
         return (clone $publishedFavorites)->count();
     }
 
-    private function getContactUnlocksCount($user): int
+    private function getContactUnlocksCount(User $user): int
     {
         if (! Schema::hasTable('contact_unlocks')) {
             return 0;
@@ -193,7 +192,7 @@ class DashboardController extends Controller
         return ContactUnlock::where('user_id', $user->id)->count();
     }
 
-    private function getSavedSearchesCount($user): int
+    private function getSavedSearchesCount(User $user): int
     {
         if (! Schema::hasTable('saved_searches')) {
             return 0;
@@ -202,7 +201,7 @@ class DashboardController extends Controller
         return SavedSearch::where('user_id', $user->id)->count();
     }
 
-    private function getCreditsBalance($user): float
+    private function getCreditsBalance(User $user): float
     {
         if (! Schema::hasTable('credit_wallets')) {
             return 0;
@@ -211,7 +210,7 @@ class DashboardController extends Controller
         return (float) (CreditWallet::where('user_id', $user->id)->value('balance') ?? 0);
     }
 
-    private function getOwnedListingsCount($user): int
+    private function getOwnedListingsCount(User $user): int
     {
         if (! Schema::hasTable('listings')) {
             return 0;

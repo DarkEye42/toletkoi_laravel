@@ -4,7 +4,7 @@
     <div class="bg-[#f8fafc] min-h-screen text-[#334155] font-sans" x-data="{ locationSearch: '', barikoiResults: [], barikoiSearching: false }">
 
         {{-- 1. HERO with prominent search --}}
-        <section class="bg-[#00a1ff]/04 border-b border-[#e2e8f0] py-4 md:py-5">
+        <section class="bg-gradient-to-br from-primary/5 to-primary/10 py-4 md:py-5">
             <div class="max-w-6xl mx-auto px-4">
                 <div class="grid lg:grid-cols-12 gap-5 lg:gap-8 items-center">
                     <div class="lg:col-span-7">
@@ -65,7 +65,7 @@
                             </div>
                             <a href="{{ route('search') }}"
                                 class="btn btn-primary btn-sm px-3 py-2 whitespace-nowrap shadow-sm shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transition-all">
-                                <i class="material-icons text-sm">search</i> <span class="hidden sm:inline">Search</span>
+                                <i class="material-icons text-sm" style="font-size: 1.45rem !important;">search</i> <span class="hidden sm:inline">Search</span>
                             </a>
                         </div>
                     </div>
@@ -79,7 +79,7 @@
                             </picture>
                             <div class="absolute -bottom-3 -left-3 bg-white rounded-xl shadow-lg p-2.5 flex items-center gap-2 border border-[#e2e8f0]">
                                 <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                                    <i class="material-icons text-primary text-base">verified</i>
+                                    <i class="material-icons text-primary text-base" style="font-size: 1.45rem !important;">verified</i>
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-[#0f172a]">Verified Listings</p>
@@ -88,6 +88,37 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+
+        {{-- 2. OUR SERVICES --}}
+        <section class="bg-white py-8 section-dense">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="section-head justify-center text-center">
+                    <div>
+                        <h2 class="section-title">Our Services</h2>
+                        <p class="section-subtitle">FIND, LIST, REQUEST HOMES, OR EARN - ALL IN ONE PLACE.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach ([
+                        ['icon' => 'search', 'title' => 'Search Property', 'text' => 'Find family, bachelor, office, or sublet spaces by area tailored to your budget.', 'cta' => 'Search Now', 'href' => route('search'), 'badge' => null],
+                        ['icon' => 'add_home', 'title' => 'Post Your Property', 'text' => 'Publish your first listing completely free and connect with thousands of verified tenants.', 'cta' => 'Post For Free', 'href' => route('dashboard.listings.create'), 'badge' => 'Free Trail'],
+                        ['icon' => 'houseboat', 'title' => 'Order Home', 'text' => 'Looking for a specific rental? Tell us your requirements and let our experts find it for you.', 'cta' => 'Order Now', 'href' => route('dashboard.koifind.index'), 'badge' => 'Popular'],
+                        ['icon' => 'payments', 'title' => 'Earn with Us', 'text' => 'Join our agent & referral network to generate extra income by listing or sharing properties.', 'cta' => 'Start Earning', 'href' => route('dashboard.invitations.index'), 'badge' => 'New'],
+                    ] as $service)
+                        <div class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex flex-col hover:shadow-sm transition-all">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center"><i class="material-icons text-[18px]" style="font-size: 1.45rem !important;">{{ $service['icon'] }}</i></span>
+                                @if ($service['badge'])<span class="text-[10px] font-bold text-primary-dark bg-primary-light rounded-full px-2 py-0.5">{{ $service['badge'] }}</span>@endif
+                            </div>
+                            <h3 class="font-bold text-[#0f172a] mb-2">{{ $service['title'] }}</h3>
+                            <p class="text-sm text-[#64748b] leading-relaxed flex-1">{{ $service['text'] }}</p>
+                            <a href="{{ $service['href'] }}" class="mt-5 inline-flex justify-center rounded-lg border border-primary text-primary font-bold text-sm py-2.5 hover:bg-primary hover:text-white transition-colors">{{ $service['cta'] }} →</a>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </section>
@@ -107,7 +138,7 @@
                         </a>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
-                        @php $featured = $featuredListings->take(16); @endphp
+                        @php $featured = $featuredListings->take(12); @endphp
                         @foreach ($featured as $listing)
                             <x-listings.card :listing="$listing" />
                         @endforeach
@@ -116,54 +147,83 @@
             </section>
         @endif
 
-        {{-- 4. POPULAR AREAS --}}
-        @if ($popularAreas->count())
-            <section class="bg-[#f8fafc] py-6 section-dense">
-                <div class="max-w-6xl mx-auto px-4">
-                    <div class="section-head">
-                        <div>
-                            <h2 class="section-title">Popular Areas</h2>
-                            <p class="section-subtitle">Most searched locations across Bangladesh.</p>
+
+        {{-- ORDER HOME BANNER --}}
+        <section class="py-6 section-dense">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="shadow-lg order-home-wrapper bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 md:p-8 grid lg:grid-cols-2 gap-6 text-white">
+                    <div>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-[11px] font-bold"><span class="w-2 h-2 rounded-full bg-green-400"></span> Order Home Service</span>
+                        <h2 class="text-2xl md:text-3xl font-bold leading-tight mt-4 text-white">Can't Find Your Desired Home?<br>We Find It for You in 7 Days!</h2>
+                        <p class="text-white/80 text-sm leading-relaxed mt-3 max-w-md">Too busy to search or couldn't find a match in our listings? Tell us your preferred location and budget. Our own dedicated agents will physically scout the neighborhood, verify room quality, gas, and water, and connect you directly with the property owner - completely broker-free!</p>
+                        <div class="order-stats-box flex flex-wrap gap-6 mt-5 bg-white/10 rounded-xl px-4 py-3 w-fit">
+                            <div><p class="font-bold text-white" style="font-size: 1.25rem; font-weight: 700;">7 Days</p><p class="text-[10px] tracking-wide text-white/70">FAST DELIVERY</p></div>
+                            <div class="order-stat-divider"></div>
+                            <div><p class="font-bold text-white" style="font-size: 1.25rem; font-weight: 700;">৳1,000</p><p class="text-[10px] tracking-wide text-white/70">SERVICE FEE</p></div>
+                            <div class="order-stat-divider"></div>
+                            <div><p class="font-bold text-white" style="font-size: 1.25rem; font-weight: 700;">Guaranteed</p><p class="text-[10px] tracking-wide text-white/70">REFUND POLICY</p></div>
                         </div>
-                        <a href="{{ route('search') }}"
-                            class="text-[11px] font-bold text-primary hover:text-primary-dark underline underline-offset-4">
-                            Browse All Areas <i class="material-icons text-[12px] align-middle">chevron_right</i>
-                        </a>
+                        <a href="{{ route('dashboard.koifind.index') }}" class="inline-block mt-6 bg-white text-primary-dark font-bold text-sm rounded-full px-6 py-2.5">Order Now →</a>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                        @foreach ($popularAreas as $area)
-                            <a href="{{ route('area.show', ['division' => $area->district->division->slug ?? $area->district->division->id, 'district' => $area->district->slug ?? $area->district->id, 'area' => $area->slug ?? $area->id]) }}"
-                                class="bg-white border border-border rounded-xl p-3 flex flex-col items-center text-center hover:border-primary hover:shadow-sm transition-all group">
-                                <div class="w-10 h-10 bg-primary/8 rounded-lg flex items-center justify-center text-primary mb-2 group-hover:bg-primary group-hover:text-white transition-colors">
-                                    <i class="material-icons text-[16px]">location_on</i>
+                    <div class="space-y-3 ">
+                        @foreach ([
+                            ['icon' => 'group', 'title' => 'In-House Agents & Physical Verification', 'text' => 'Our field agents scout your desired area on foot, personally checking room condition, ventilation, gas, and water supply before sharing.'],
+                            ['icon' => 'verified', 'title' => 'Direct Landlord Contact - 0% Brokerage', 'text' => 'Get verified owner phone numbers and exact property locations. Deal directly with zero middleman commissions or hidden brokerage fees.'],
+                            ['icon' => 'sms', 'title' => 'Instant SMS Delivery & Live Updates', 'text' => "The moment a verified house matches your criteria, you receive real-time SMS alerts with the landlord's direct phone number and details."],
+                            ['icon' => 'shield', 'title' => 'Transparent Money-Back Refund Policy', 'text' => 'If our team cannot find a suitable property matching your criteria within 7 days, your service fee is promptly refunded under our transparent policy.'],
+                        ] as $point)
+                            <div class="bg-white text-[#0f172a] rounded-xl p-4 flex gap-3">
+                                <span class="w-9 h-9 shrink-0 rounded-lg bg-primary/10 text-primary flex items-center justify-center"><i class="material-icons text-[18px]" style="font-size: 1.45rem !important;">{{ $point['icon'] }}</i></span>
+                                <div><h3 class="font-bold text-sm">{{ $point['title'] }}</h3><p class="text-xs text-[#64748b] leading-relaxed mt-1">{{ $point['text'] }}</p></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        {{-- JOB FEED (KoiFind requests) --}}
+        @if ($jobFeed->count())
+            <section class="bg-white py-6 section-dense">
+                <div class="max-w-6xl mx-auto px-4">
+                    <div class="section-head justify-center text-center">
+                        <div>
+                            <h2 class="section-title">Job Feed</h2>
+                            <p class="section-subtitle">FILL RENTAL REQUESTS &amp; GET PAID QUICKLY [EARN 500 BDT PER JOB]</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        @foreach ($jobFeed as $job)
+                            <a href="{{ route('dashboard.koifind.index') }}" class="border border-[#e2e8f0] rounded-xl overflow-hidden hover:shadow-sm transition-all bg-white">
+                                <div class="h-28 bg-[#0f172a] text-white flex items-center justify-center text-center px-3">
+                                    <span class="font-bold leading-snug">{{ $job->title ?: 'Rental Request' }}</span>
                                 </div>
-                                <span class="text-xs font-semibold text-[#0f172a] leading-tight line-clamp-2">{{ $area->name_bn ?? $area->name }}</span>
-                                <span class="text-[10px] text-[#64748b] mt-0.5">{{ number_format($area->property_count ?? 0) }} properties</span>
+                                <div class="p-3">
+                                    <p class="text-[11px] text-[#334155]">Need From: {{ $job->need_from }}</p>
+                                    <p class="text-[11px] text-[#334155]">Budget: {{ $job->budget ? number_format((float) $job->budget) . ' BDT' : 'Negotiable' }}</p>
+                                </div>
                             </a>
                         @endforeach
                     </div>
+                    <a href="{{ route('dashboard.koifind.index') }}" class="inline-block mt-4 text-[11px] font-bold text-primary hover:text-primary-dark underline underline-offset-4">See More Jobs</a>
                 </div>
             </section>
         @endif
 
-        {{-- 5. RECENTLY PUBLISHED BY CATEGORY --}}
-        @php
-            $categorySections = [
-                ['title' => 'Family Homes', 'type' => 'family', 'slugs' => ['house', 'apartment']],
-                ['title' => 'Bachelor Rooms', 'type' => 'bachelor', 'slugs' => ['room']],
-                ['title' => 'Office Space', 'type' => 'office', 'slugs' => ['office-space']],
-                ['title' => 'Shop Spaces', 'type' => 'shop', 'slugs' => ['shop']],
-                ['title' => 'Land & Plots', 'type' => 'land', 'slugs' => ['land']],
-            ];
+        {{-- 5. RECENTLY PUBLISHED PROPERTIES BY CATEGORY --}}
+        <section class="bg-white border-b border-border py-6 section-dense">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="section-head justify-center text-center">
+                    <div>
+                        <h2 class="section-title">Recently Published Properties</h2>
+                        <p class="section-subtitle">Check out the latest property listings.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-            foreach ($categorySections as $i => $section) {
-                $categorySections[$i]['listings'] = $recentListings
-                    ->filter(fn($l) => in_array(strtolower($l->propertyType?->slug ?? ''), $section['slugs'], true))
-                    ->take(6);
-            }
-        @endphp
-
-        @foreach ($categorySections as $section)
+        @foreach ($recentByCategory as $section)
             @if ($section['listings']->count())
                 <section class="bg-white border-b border-border py-6 section-dense">
                     <div class="max-w-6xl mx-auto px-4">
@@ -184,28 +244,50 @@
             @endif
         @endforeach
 
-        {{-- 6. STATS / TRUST --}}
-        <section class="bg-white border-t border-border py-8 text-center">
+        {{-- 4. MOST POPULAR PLACES + DECADE STATS --}}
+        @if ($popularAreas->count())
+            <section class="bg-[#f8fafc] py-8 section-dense">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title text-center mb-5">Most popular places</h2>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        @foreach ($popularAreas as $area)
+                            @php $placeCount = $area->listings_count ?? $area->property_count ?? 0; @endphp
+                            <a href="{{ route('area.show', ['division' => $area->district->division->slug ?? $area->district->division->id, 'district' => $area->district->slug ?? $area->district->id, 'area' => $area->slug ?? $area->id]) }}"
+                                class="bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 hover:border-primary hover:shadow-sm transition-all block">
+                                <span class="block text-sm font-semibold text-primary leading-tight">{{ $area->name }}{{ $area->district ? ', '.$area->district->name : '' }}</span>
+                                <span class="block text-xs text-[#64748b] mt-1">{{ $placeCount >= 1000 ? rtrim(rtrim(number_format($placeCount / 1000, 1), '0'), '.').'K+' : number_format($placeCount) }} properties</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        {{-- DECADE STATS --}}
+        <section class="bg-[#f8fafc] pb-8 section-dense">
             <div class="max-w-6xl mx-auto px-4">
-                <h2 class="text-xl font-bold text-[#0f172a] mb-2">A Decade of Excellence in Real Estate</h2>
-                <p class="text-[#64748b] text-sm mb-8 max-w-lg mx-auto">Trusted by thousands for transparent and reliable service.</p>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    @php
-                        $statsItems = [
-                            ['label' => 'Happy Clients', 'val' => $stats['total_listings'] ?? 0, 'icon' => 'emoji_events', 'color' => 'bg-primary/10 text-primary'],
-                            ['label' => 'Locations', 'val' => $stats['total_areas'] ?? 0, 'icon' => 'location_city', 'color' => 'bg-success/10 text-success'],
-                            ['label' => 'Total Listings', 'val' => $stats['total_listings'] ?? 0, 'icon' => 'apartment', 'color' => 'bg-info/10 text-info'],
-                            ['label' => 'Divisions', 'val' => $stats['total_divisions'] ?? 0, 'icon' => 'workspace_premium', 'color' => 'bg-warning/10 text-warning'],
-                        ];
-                    @endphp
+                <div class="text-center mb-5">
+                    <h2 class="text-xl font-bold text-[#0f172a]">A Decade of Excellence in Real Estate</h2>
+                    <p class="text-[11px] tracking-wide text-[#64748b] mt-1">OVER THE PAST 10 YEARS, WE HAVE EVOLVED TO PROVIDE THE MOST RELIABLE PROPERTY SOLUTIONS.</p>
+                </div>
+                @php
+                    $compact = fn ($n) => $n >= 1000 ? rtrim(rtrim(number_format($n / 1000, 1), '0'), '.').'K+' : number_format($n);
+                    $statsItems = [
+                        ['label' => 'Years of Market Experience', 'val' => ($stats['years_experience'] ?? 10) . '+', 'icon' => 'trending_up'],
+                        ['label' => 'Registered & Verified Users', 'val' => $compact($stats['registered_users'] ?? 0) . '+', 'icon' => 'group'],
+                        ['label' => 'Verified Property Listings', 'val' => $compact($stats['verified_listings'] ?? 0) . '+', 'icon' => 'home_work'],
+                        ['label' => 'Dedicated Industry Experts', 'val' => $compact($stats['industry_experts'] ?? 0) . '+', 'icon' => 'person_check'],
+                    ];
+                @endphp
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     @foreach ($statsItems as $stat)
-                        <div class="flex items-center justify-center gap-3">
-                            <div class="w-10 h-10 {{ $stat['color'] }} rounded-lg flex items-center justify-center shrink-0">
-                                <i class="material-icons text-[16px]">{{ $stat['icon'] }}</i>
-                            </div>
-                            <div class="text-left">
-                                <div class="text-lg font-bold text-[#0f172a] leading-tight">{{ $stat['val'] }}+</div>
-                                <div class="text-[10px] text-[#64748b]">{{ $stat['label'] }}</div>
+                        <div class="bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                <i class="material-icons text-[18px]">{{ $stat['icon'] }}</i>
+                            </span>
+                            <div class="text-left leading-tight">
+                                <p class="font-bold text-[#0f172a]">{{ $stat['val'] }}</p>
+                                <p class="text-xs text-[#64748b]">{{ $stat['label'] }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -227,113 +309,65 @@
                             View All <i class="material-icons text-[12px] align-middle">chevron_right</i>
                         </a>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         @foreach ($recentArticles as $article)
-                            <a href="{{ route('blog.show', $article->slug ?? $article->id) }}"
-                                class="bg-white rounded-xl overflow-hidden border border-[#e2e8f0] hover:shadow-sm transition-all group flex flex-col h-full">
-                                <div class="h-36 bg-[#f8fafc] overflow-hidden">
-                                    @if ($article->featured_image)
-                                        <img src="{{ Storage::disk('public')->url($article->featured_image) }}"
-                                            alt="{{ $article->title }}"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                            loading="lazy">
-                                    @else
-                                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
-                                            <i class="material-icons text-primary/20 text-4xl">article</i>
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="p-3">
-                                    <h3 class="font-bold text-sm text-[#0f172a] group-hover:text-primary transition-colors line-clamp-2 mb-1">
-                                        {{ $article->title }}</h3>
-                                    <p class="text-[11px] text-[#64748b] line-clamp-2">
-                                        {{ \Illuminate\Support\Str::limit(strip_tags($article->content ?? ''), 90) }}</p>
-                                </div>
-                            </a>
+                            @include('components.blog-card', ['post' => $article])
                         @endforeach
                     </div>
                 </div>
             </section>
         @endif
 
-        {{-- 8. APP DOWNLOAD CTA --}}
-        <section class="bg-primary overflow-hidden relative py-12">
-            <div class="max-w-6xl mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
-                <div class="flex-1 order-2 md:order-1">
-                    <h2 class="text-2xl font-bold text-white mb-3">Get the ToLetKoi app</h2>
-                    <p class="text-primary/90 text-sm mb-6 leading-relaxed max-w-md">
-                        Property Listings &bull; Rent &bull; Buy &bull; Sell &bull; Verified &bull; Easy &amp; Safe Filters &bull; Fast Support
-                    </p>
-                    <div class="flex flex-wrap justify-center md:justify-start gap-3">
-                        <button class="bg-[#0f172a] text-white px-5 py-3 rounded-lg flex items-center gap-2.5 hover:bg-[#1e293b] transition-colors text-sm font-semibold">
-                            <i class="material-icons text-base">apple</i>
-                            <div class="text-left leading-none">
-                                <div class="text-[10px] opacity-90">Download on the</div>
-                                <div class="text-xs font-bold">App Store</div>
-                            </div>
-                        </button>
-                        <button class="bg-[#0f172a] text-white px-5 py-3 rounded-lg flex items-center gap-2.5 hover:bg-[#1e293b] transition-colors text-sm font-semibold">
-                            <i class="material-icons text-base">android</i>
-                            <div class="text-left leading-none">
-                                <div class="text-[10px] opacity-90">Get it on</div>
-                                <div class="text-xs font-bold">Google Play</div>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-                <div class="flex-1 order-1 md:order-2 hidden md:block justify-center">
-                    <div class="w-44 h-[260px] rounded-[2.5rem] border-4 border-white/20 relative overflow-hidden shadow-2xl bg-[#0f172a]">
-                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80"
-                            class="w-full h-full object-cover opacity-80" loading="lazy" alt="ToLetKoi App">
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg">
-                                <span class="text-primary font-bold text-2xl">T</span>
-                            </div>
+        {{-- 9. TESTIMONIALS (dynamic, admin-managed, auto-scroll carousel right-to-left) --}}
+        @if ($testimonials->count())
+            <section class="bg-[#f8fafc] py-10 section-dense overflow-hidden">
+                <div class="max-w-6xl mx-auto px-4">
+                    <div class="section-head justify-center text-center">
+                        <div>
+                            <h2 class="section-title">Customer Feedback</h2>
+                            <p class="section-subtitle">What our users say about us.</p>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+                <div class="testimonial-viewport overflow-hidden">
+                    <div class="testimonial-track flex gap-4 w-max px-4">
+                        @foreach ($testimonials as $t)
+                            @include('components.testimonial-card', ['t' => $t])
+                        @endforeach
+                        @if ($testimonials->count() > 1)
+                            @foreach ($testimonials as $t)
+                                @include('components.testimonial-card', ['t' => $t])
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
 
-        {{-- 9. TESTIMONIALS --}}
-        @php
-            $testimonials = [
-                ['name' => '???? ??????', 'role' => 'Landlord', 'rating' => 5, 'text' => '???????? ????? ???? ?????? ???????? ???? ????????? ????? ????? ???? ????? ???????'],
-                ['name' => '?????? ??????', 'role' => 'Tenant', 'rating' => 5, 'text' => '??????? ?????? ???? ????? ???????? ???? ??????? ???????? ??????'],
-                ['name' => '?????? ?????', 'role' => 'User', 'rating' => 5, 'text' => '???? ??? ??? ???????? ???????????? ?????? ??????? ????'],
-            ];
-        @endphp
-        <section class="bg-[#f8fafc] py-10 section-dense">
+
+        {{-- POPULAR PAGE --}}
+        <section class="bg-white py-8 section-dense">
             <div class="max-w-6xl mx-auto px-4">
-                <div class="section-head justify-center">
+                <div class="section-head justify-center text-center">
                     <div>
-                        <h2 class="section-title">Customer Feedback</h2>
-                        <p class="section-subtitle">What our users say about us.</p>
+                        <h2 class="section-title">Popular page</h2>
+                        <p class="section-subtitle">THIS IS THE POPULAR PAGE OF THIS WEBSITE</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @foreach ($testimonials as $t)
-                        <div class="bg-white rounded-xl border border-[#e2e8f0] p-5 hover:shadow-sm transition-all">
-                            <div class="flex items-center gap-1.5 mb-3">
-                                @for ($i = 1; $i <= 5; $i++)
-                                    <i class="material-icons text-[14px] {{ $i <= $t['rating'] ? 'text-primary' : 'text-[#e2e8f0]' }}">star</i>
-                                @endfor
-                            </div>
-                            <p class="text-[12px] text-[#334155] mb-4 leading-relaxed line-clamp-3">{{ $t['text'] }}</p>
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-7 h-7 bg-gradient-to-br from-primary to-primary-dark rounded-full flex items-center justify-center text-white text-[10px] font-bold">
-                                    {{ mb_substr($t['name'], 0, 1) }}
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold text-[#0f172a] leading-none">{{ $t['name'] }}</p>
-                                    <p class="text-[10px] text-[#64748b]">{{ $t['role'] }}</p>
-                                </div>
-                            </div>
-                        </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-2 text-sm">
+                    @foreach ($popularAreas->take(16) as $area)
+                        <a href="{{ route('area.show', ['division' => $area->district->division->slug ?? $area->district->division->id, 'district' => $area->district->slug ?? $area->district->id, 'area' => $area->slug ?? $area->id]) }}" class="text-primary hover:underline leading-relaxed">{{ $area->name_bn ?? $area->name }}</a>
+                    @endforeach
+                    @foreach ($propertyTypes as $type)
+                        <a href="{{ route('property-type.show', $type) }}" class="text-primary hover:underline leading-relaxed">{{ $type->name }} rent</a>
+                    @endforeach
+                    @foreach ($recentArticles as $article)
+                        <a href="{{ route('blog.show', $article->slug ?? $article->id) }}" class="text-primary hover:underline leading-relaxed line-clamp-1">{{ $article->title }}</a>
                     @endforeach
                 </div>
             </div>
         </section>
+
 
     </div>
 @endsection

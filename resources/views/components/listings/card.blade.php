@@ -63,9 +63,31 @@
 
 @once
     <style>
+        .order-home-wrapper {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #075985 100%);
+            border-radius: 20px;
+        }
+
         /* Card width drives the layout */
         .lc {
             container-type: inline-size;
+        }
+
+        .order-stats-box {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 12px;
+            padding: 10px 16px;
+            backdrop-filter: blur(8px);
+        }
+
+        .order-stat-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, .25);
+            margin: 0 14px;
         }
 
         .material-icons {
@@ -165,6 +187,18 @@
             }
         }
 
+        .heart-icon {
+            color: #E33D3D;
+            font-size: 1.25rem;
+            transition: color 300ms ease-in-out, transform 300ms ease-in-out;
+        }
+
+        .heart-icon:hover {
+            color: #FF6B6B;
+            transform: scale(1.2);
+            font-weight: bold;
+        }
+
         /* Very narrow cards: every badge is icon-only */
         @@container (max-width: 189px) {
             .lc-badge {
@@ -223,16 +257,16 @@
         @endif
 
         {{-- Save heart --}}
-        <span class="pointer-events-none absolute right-2.5 top-2.5 flex h-7.5 w-7.5
-                      items-center justify-center rounded-full text-gray-600 bg-white shadow-md" aria-hidden="true">
-            <i class="material-icons text-[18px] leading-none">favorite_border</i>
+        <span class="absolute right-2.5 top-2.5 flex h-7.5 w-7.5
+                      items-center justify-center rounded-full bg-white shadow-md" aria-hidden="true">
+            <i class="material-icons heart-icon leading-none">favorite_border</i>
         </span>
 
         {{-- Photo counter --}}
         @if ($imageCount > 1)
             <span class="absolute bottom-2.5 left-2.5 flex items-center gap-1
-                              rounded-full bg-black/55 px-2 py-1 text-[11px] font-bold
-                              leading-none text-white backdrop-blur-sm">
+                                          rounded-full bg-black/55 px-2 py-1 text-[11px] font-bold
+                                          leading-none text-white backdrop-blur-sm">
                 <i class="material-icons text-[14px] leading-none" aria-hidden="true">image</i>
                 1 / {{ $imageCount }}
             </span>

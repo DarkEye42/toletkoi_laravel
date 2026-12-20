@@ -1112,3 +1112,9 @@
         outline-offset: 2px;
     }
 }
+
+/* Testimonials auto-scroll carousel (right-to-left, pauses on hover) */
+.testimonial-track { animation: testimonial-scroll 45s linear infinite; }
+.testimonial-viewport:hover .testimonial-track { animation-play-state: paused; }
+@keyframes testimonial-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .testimonial-track { animation: none; } }

@@ -5,9 +5,10 @@
 ## Latest: Phase 05 Growth/Funnel/Verification Complete (2026-12-10)
 
 ### Verified
-- `php artisan test` — **367 passed / 1215 assertions**.
+- `php artisan test` — **373 passed / 1245 assertions**.
 - `vendor\bin\pint --test` on touched Phase 05 files — passed.
 - `php artisan migrate --force` — migrations `000007`–`000015` applied with no errors.
+- **2026-12-10 full audit:** removed tracked debug/DB-dump files (incl. `.env.bak` — rotate any secrets it contained), moved root HTML snapshots to `design_ref/`, added security headers, `noindex` on private layouts, JSON-LD structured data, and dependency security updates (`composer audit` clean; Laravel 12.77.0). Frontend build passes; full suite re-verified **373 passed / 1245 assertions**.
 
 ### Delivered
 - **Paid KYC tiers:** phone ৳0, tenant/owner ৳149, property ৳399, physical ৳699; document types remain free. Admin pricing, paid checkout on the existing payment spine, evidence multi-upload with geolocation, SMS phone OTP, and self-declaration gating for the verified badge.

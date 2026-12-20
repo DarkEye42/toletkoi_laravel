@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureListingOwner;
 use App\Http\Middleware\ForceTunnelRoot;
 use App\Http\Middleware\RecordVisitor;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\StoreCampaignAttributes;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -38,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(ForceTunnelRoot::class);
         $middleware->append(StoreCampaignAttributes::class);
         $middleware->append(RecordVisitor::class);
+    $middleware->append(SecurityHeaders::class);
 
         // Spatie Permission middleware aliases.
         // NOTE: spatie/laravel-permission v6 moved these into the `Middleware`

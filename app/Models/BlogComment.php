@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BlogComment extends Model
 {
@@ -15,39 +17,29 @@ class BlogComment extends Model
         'parent_id',
         'content',
         'is_approved',
-        'status',
-        'likes_count',
     ];
 
     protected $casts = [
-        'likes_count' => 'integer',
         'is_approved' => 'boolean',
     ];
 
-    // Relationships
-    public function blogPost()
+    public function post(): BelongsTo
     {
-        return $this->belongsTo(BlogPost::class);
+        return $this->belongsTo(BlogPost::class, 'blog_post_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function parent()
+    public function parent(): BelongsTo
     {
-        return $this->belongsTo(BlogComment::class, 'parent_id');
+        return $this->belongsTo(self::class, 'parent_id');
     }
 
-    public function replies()
+    public function scopePublished(Builder $query): Builder
     {
-        return $this->hasMany(BlogComment::class, 'parent_id');
-    }
-
-    // Scopes
-    public function scopeApproved($query)
-    {
-        return $query->where('status', 'approved');
+        return $query->where('is_approved', true);
     }
 }

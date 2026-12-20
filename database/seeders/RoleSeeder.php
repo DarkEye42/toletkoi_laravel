@@ -80,6 +80,8 @@ class RoleSeeder extends Seeder
 
             // Promo codes
             'manage promo codes',
+            'manage testimonials',
+            'manage careers',
         ];
 
         foreach ($permissions as $permission) {

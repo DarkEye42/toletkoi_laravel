@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\BlogPost;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class BlogController extends Controller
 {
     /**
      * Number of articles shown per page on the blog index.
      */
-    protected const PER_PAGE = 9;
+    protected const PER_PAGE = 40;
 
     /**
      * Show the paginated list of published articles.
@@ -48,9 +50,27 @@ class BlogController extends Controller
         $related = BlogPost::published()
             ->ordered()
             ->whereKeyNot($post->getKey())
-            ->limit(3)
+            ->limit(6)
             ->get();
 
-        return view('blog.show', compact('post', 'related'));
+        $comments = $post->comments()->published()->with('user')->latest()->get();
+
+        return view('blog.show', compact('post', 'related', 'comments'));
+    }
+
+    public function storeComment(Request $request, string $slug): RedirectResponse
+    {
+        $post = BlogPost::published()->where('slug', $slug)->firstOrFail();
+
+        $validated = $request->validate([
+            'content' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $post->comments()->create($validated + [
+            'user_id' => $request->user()->id,
+            'is_approved' => true,
+        ]);
+
+        return back()->with('success', 'Comment posted.');
     }
 }

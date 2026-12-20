@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             SiteSettingSeeder::class,
             VerificationTypeSeeder::class,
+            TestimonialSeeder::class,
+            JobOpeningSeeder::class,
             ToLetKoiDemoSeeder::class,
         ]);
     }

@@ -34,6 +34,9 @@
             'title' => 'Promo Codes',
             'items' => [
                 ['route' => 'admin.promo-codes.index', 'label' => 'Promo Codes', 'icon' => 'tickets'],
+                ['route' => 'admin.testimonials.index', 'label' => 'Testimonials', 'icon' => 'reviews'],
+                ['route' => 'admin.careers.index', 'label' => 'Careers', 'icon' => 'work'],
+                ['route' => 'admin.careers.applications', 'label' => 'Job Applications', 'icon' => 'badge'],
             ],
         ],
     ];
@@ -47,6 +50,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex, nofollow">
     @include('components.theme-init')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') - ToLetKoi Admin</title>

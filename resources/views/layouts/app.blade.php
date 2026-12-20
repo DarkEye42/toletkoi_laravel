@@ -24,6 +24,33 @@
     {{-- Canonical --}}
     <link rel="canonical" href="{{ url()->current() }}">
 
+    {{-- Structured data (SEO/GEO): organization + sitelinks search --}}
+    @php
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    'name' => 'ToLetKoi',
+                    'url' => url('/'),
+                    'logo' => asset('images/logo.png'),
+                    'description' => 'Bangladesh rental platform for apartments, houses and offices.',
+                ],
+                [
+                    '@type' => 'WebSite',
+                    'name' => 'ToLetKoi',
+                    'url' => url('/'),
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => url('/search').'?q={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES) !!}</script>
+
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -49,7 +76,7 @@
     {{-- Structured Data --}}
     @yield('structured_data')
 </head>
-<body class="min-h-screen bg-[#f8fafc] antialiased font-sans text-[#334155]">
+<body class="min-h-screen bg-[#f8fafc] antialiased font-sans text-body text-bn">
 
     <x-layouts.nav />
 
@@ -79,8 +106,8 @@
 
     {{-- Flash messages stay above the sticky navigation header. --}}
     @if (session('success'))
-        <div class="fixed top-4 right-4 z-[70] max-w-sm" x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition>
-            <div class="rounded-lg bg-success-light border border-success/20 p-4 rounded-xl shadow-lg">
+        <div class="fixed top-4 right-4 z-70 max-w-sm" x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition>
+            <div class="rounded-xl bg-success-light border border-success/20 p-4 shadow-lg">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
@@ -91,8 +118,8 @@
     @endif
 
     @if (session('error'))
-        <div class="fixed top-4 right-4 z-[70] max-w-sm" x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition>
-            <div class="rounded-lg bg-danger-light border border-danger/20 p-4 rounded-xl shadow-lg">
+        <div class="fixed top-4 right-4 z-70 max-w-sm" x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition>
+            <div class="rounded-xl bg-danger-light border border-danger/20 p-4 shadow-lg">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" /></svg>
                     <p class="text-sm font-medium text-red-800">{{ session('error') }}</p>

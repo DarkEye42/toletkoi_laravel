@@ -9,7 +9,7 @@
 - **Growth:** referral codes/clicks/rewards, invitations dashboard, admin promo CRUD, transactional promo redemption lifecycle.
 - **Attribution/funnel:** first-touch UTM capture, `funnel_events` instrumentation, user/admin funnel analytics.
 - **Finance:** contribution-margin tiles (referral cost, promo cost, margin and margin %).
-- **Tests:** full suite **367 passed / 1215 assertions**; migrations `000007`–`000015` applied.
+- **Tests:** full suite **373 passed / 1245 assertions**; migrations `000007`–`000015` applied.
 
 ### Next Tasks
 1. **Phase 06 — Trust, AI, KoiFind:** physical verification workflow, dormant visit/rental funnel stages, AI matching, KoiFind stabilization, rental applications/agreements.

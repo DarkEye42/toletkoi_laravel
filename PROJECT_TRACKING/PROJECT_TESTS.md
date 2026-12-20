@@ -1,6 +1,6 @@
 ## 2026-12-10 (Phase 05 growth/funnel/verification completion) — VERIFIED
 ### Commands
-- `php artisan test` — **367 passed, 1215 assertions**.
+- `php artisan test` — **373 passed, 1245 assertions**.
 - `vendor\bin\pint --test` on touched Phase 05 files — passed.
 - `php artisan migrate --force` — migrations `000007`–`000015` applied.
 

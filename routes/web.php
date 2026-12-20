@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminFunnelAnalyticsController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminMediaController;
+use App\Http\Controllers\Admin\AdminCareerController;
 use App\Http\Controllers\Admin\AdminPromoCodeController;
+use App\Http\Controllers\Admin\AdminTestimonialController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -22,6 +24,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\BarikoiMapController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ListingController;
@@ -109,7 +112,11 @@ Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 
 // Blog / Articles (homepage links here)
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/careers', [CareerController::class, 'index'])->name('careers.index');
+Route::get('/careers/{opening:slug}', [CareerController::class, 'show'])->name('careers.show');
+Route::post('/careers/{opening:slug}/apply', [CareerController::class, 'apply'])->name('careers.apply');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::post('/blog/{slug}/comments', [BlogController::class, 'storeComment'])->middleware('auth')->name('blog.comments.store');
 
 // SEO: Sitemap
 Route::get('/sitemap.xml', function () {
@@ -462,6 +469,38 @@ Route::middleware(['auth', 'role:Admin|Super Admin'])
         Route::delete('/promo-codes/{promoCode}', [AdminPromoCodeController::class, 'destroy'])
             ->middleware('can:manage promo codes')
             ->name('promo-codes.destroy');
+
+        // Testimonials (homepage feedback, admin-managed)
+        Route::get('/testimonials', [AdminTestimonialController::class, 'index'])
+            ->middleware('can:manage testimonials')->name('testimonials.index');
+        Route::get('/testimonials/create', [AdminTestimonialController::class, 'create'])
+            ->middleware('can:manage testimonials')->name('testimonials.create');
+        Route::post('/testimonials', [AdminTestimonialController::class, 'store'])
+            ->middleware('can:manage testimonials')->name('testimonials.store');
+        Route::get('/testimonials/{testimonial}/edit', [AdminTestimonialController::class, 'edit'])
+            ->middleware('can:manage testimonials')->name('testimonials.edit');
+        Route::patch('/testimonials/{testimonial}', [AdminTestimonialController::class, 'update'])
+            ->middleware('can:manage testimonials')->name('testimonials.update');
+        Route::delete('/testimonials/{testimonial}', [AdminTestimonialController::class, 'destroy'])
+            ->middleware('can:manage testimonials')->name('testimonials.destroy');
+
+        // Careers (admin-managed openings + applications)
+        Route::get('/careers', [AdminCareerController::class, 'index'])
+            ->middleware('can:manage careers')->name('careers.index');
+        Route::get('/careers/create', [AdminCareerController::class, 'create'])
+            ->middleware('can:manage careers')->name('careers.create');
+        Route::post('/careers', [AdminCareerController::class, 'store'])
+            ->middleware('can:manage careers')->name('careers.store');
+        Route::get('/careers/applications', [AdminCareerController::class, 'applications'])
+            ->middleware('can:manage careers')->name('careers.applications');
+        Route::patch('/careers/applications/{application}', [AdminCareerController::class, 'updateApplicationStatus'])
+            ->middleware('can:manage careers')->name('careers.applications.update');
+        Route::get('/careers/{opening}/edit', [AdminCareerController::class, 'edit'])
+            ->middleware('can:manage careers')->name('careers.edit');
+        Route::patch('/careers/{opening}', [AdminCareerController::class, 'update'])
+            ->middleware('can:manage careers')->name('careers.update');
+        Route::delete('/careers/{opening}', [AdminCareerController::class, 'destroy'])
+            ->middleware('can:manage careers')->name('careers.destroy');
 
         // User management
         Route::get('/users', [AdminUserController::class, 'index'])

@@ -91,6 +91,7 @@ class AuthenticationTest extends TestCase
 
     public function test_user_dashboard_exposes_the_theme_selector(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['email_verified_at' => now()]);
 
         $this->actingAs($user)
@@ -151,6 +152,7 @@ class AuthenticationTest extends TestCase
 
     public function test_user_can_logout(): void
     {
+        /** @var User $user */
         $user = User::factory()->create([
             'email_verified_at' => now(),
         ]);

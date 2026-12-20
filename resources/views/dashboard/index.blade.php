@@ -93,15 +93,17 @@
     {{-- Quick Actions --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         @foreach($quickActions as $action)
-            <a href="{{ route($action['route']) }}" class="card card-hover group">
-                <div class="card-body p-6">
-                    <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <i class="material-icons text-primary">{{ $action['icon'] }}</i>
+            @if(isset($action['route']) && \Illuminate\Support\Facades\Route::has($action['route']))
+                <a href="{{ route($action['route']) }}" class="card card-hover group">
+                    <div class="card-body p-6">
+                        <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                            <i class="material-icons text-primary">{{ $action['icon'] }}</i>
+                        </div>
+                        <h3 class="mt-3 font-bold text-sm text-dark group-hover:text-primary transition-colors">{{ $action['title'] }}</h3>
+                        <p class="text-xs text-muted mb-0">{{ $action['desc'] }}</p>
                     </div>
-                    <h3 class="mt-3 font-bold text-sm text-dark group-hover:text-primary transition-colors">{{ $action['title'] }}</h3>
-                    <p class="text-xs text-muted mb-0">{{ $action['desc'] }}</p>
-                </div>
-            </a>
+                </a>
+            @endif
         @endforeach
     </div>
 
