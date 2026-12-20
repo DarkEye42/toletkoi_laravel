@@ -5,7 +5,9 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Listing;
+use App\Services\CreditService;
 use App\Services\FunnelRecorder;
+use App\Services\KoifindWorkflowService;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
@@ -46,6 +48,14 @@ class ConversationController extends Controller
 
         if (! $listing->isPublished()) {
             abort(404);
+        }
+
+        $koifindRestriction = app(KoifindWorkflowService::class)->restrictedRequestForListing($listing, $user);
+
+        if ($koifindRestriction !== null && ! app(CreditService::class)->hasUnlocked($user, $listing)) {
+            return back()->withErrors([
+                'message' => KoifindWorkflowService::CONTACT_RESTRICTION_MESSAGE,
+            ]);
         }
 
         $validated = $request->validate([

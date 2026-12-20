@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidPaymentCallbackException;
+use App\Models\ContactUnlock;
 use App\Models\CreditPackage;
 use App\Models\CreditTransaction;
+use App\Models\KoifindRequest;
 use App\Models\Listing;
 use App\Models\ListingPromotion;
 use App\Models\PaymentTransaction;
@@ -215,6 +217,60 @@ class PaymentService
         ];
     }
 
+    public function checkoutBounty(User $user, KoifindRequest $request, string $gatewayKey, ?string $ip = null): array
+    {
+        if ($request->status === KoifindRequest::STATUS_CANCELLED) {
+            throw ValidationException::withMessages(['bounty' => 'This request has been cancelled.']);
+        }
+
+        if ($request->bounty_paid_at !== null) {
+            throw ValidationException::withMessages(['bounty' => 'The bounty for this request has already been paid.']);
+        }
+
+        $amount = (float) $request->bounty;
+
+        if ($amount <= 0) {
+            throw ValidationException::withMessages(['bounty' => 'Set an agreed bounty before paying.']);
+        }
+
+        $candidateListingIds = $request->candidates()
+            ->whereNotNull('listing_id')
+            ->pluck('listing_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($candidateListingIds === []) {
+            throw ValidationException::withMessages(['candidates' => 'No listed property has been offered on this request yet.']);
+        }
+
+        $gateway = $this->availableGateway($gatewayKey);
+
+        $payment = PaymentTransaction::create([
+            'order_id' => (new PaymentTransaction)->generateOrderId(),
+            'user_id' => $user->id,
+            'type' => PaymentTransaction::TYPE_BOUNTY,
+            'gateway' => $gatewayKey,
+            'amount' => $amount,
+            'currency' => config('payments.currency', 'BDT'),
+            'status' => PaymentTransaction::PENDING,
+            'description' => 'KoiFind bounty for '.($request->title ?? 'job request'),
+            'payable_type' => KoifindRequest::class,
+            'payable_id' => $request->id,
+            'payment_method' => $gatewayKey,
+            'ip_address' => $ip,
+            'metadata' => [
+                'koifind_request_id' => $request->id,
+                'candidate_listing_ids' => $candidateListingIds,
+            ],
+        ]);
+
+        return [
+            'transaction' => $payment,
+            'initiation' => $gateway->initiate($payment),
+        ];
+    }
+
     public function handleCallback(string $gatewayKey, Request $request): PaymentTransaction
     {
         $gateway = $this->gateways->driver($gatewayKey);
@@ -399,6 +455,7 @@ class PaymentService
             PaymentTransaction::TYPE_SUBSCRIPTION => RevenueEntry::SUBSCRIPTION,
             PaymentTransaction::TYPE_PROMOTION => RevenueEntry::PROMOTION,
             PaymentTransaction::TYPE_VERIFICATION => RevenueEntry::VERIFICATION,
+            PaymentTransaction::TYPE_BOUNTY => RevenueEntry::BOUNTY,
             default => $type,
         };
     }
@@ -425,6 +482,7 @@ class PaymentService
             PaymentTransaction::TYPE_SUBSCRIPTION => $this->fulfillSubscription($payment),
             PaymentTransaction::TYPE_PROMOTION => $this->fulfillPromotion($payment),
             PaymentTransaction::TYPE_VERIFICATION => $this->fulfillVerification($payment),
+            PaymentTransaction::TYPE_BOUNTY => $this->fulfillBounty($payment),
             default => throw new RuntimeException("Unsupported payment product [{$payment->type}]."),
         };
     }
@@ -597,6 +655,49 @@ class PaymentService
         ]);
 
         $payment->update(['gateway_fee' => 0, 'net_amount' => (float) $payment->amount]);
+    }
+
+    public function fulfillBounty(PaymentTransaction $payment): void
+    {
+        $request = KoifindRequest::whereKey($payment->payable_id)->lockForUpdate()->first();
+
+        if (! $request) {
+            throw new RuntimeException('This bounty payment has no valid request.');
+        }
+
+        if ($request->bounty_paid_at !== null) {
+            return;
+        }
+
+        $request->update([
+            'bounty_paid_at' => now(),
+            'bounty_payment_id' => $payment->id,
+            'paid_bounty_amount' => $payment->amount,
+        ]);
+
+        $candidateListingIds = (array) ($payment->metadata['candidate_listing_ids'] ?? []);
+
+        if ($candidateListingIds === []) {
+            $candidateListingIds = $request->candidates()
+                ->whereNotNull('listing_id')
+                ->pluck('listing_id')
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        foreach (array_unique($candidateListingIds) as $listingId) {
+            ContactUnlock::firstOrCreate(
+                [
+                    'user_id' => $payment->user_id,
+                    'lead_id' => $listingId,
+                ],
+                [
+                    'credits_used' => 0,
+                    'contact_type' => 'koifind_bounty',
+                ]
+            );
+        }
     }
 
     protected function recordRevenue(PaymentTransaction $payment): void

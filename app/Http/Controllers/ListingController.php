@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Notifications\ContactUnlockedNotification;
 use App\Services\CreditService;
 use App\Services\FunnelRecorder;
+use App\Services\KoifindWorkflowService;
 use App\Services\ListingService;
 use App\Services\SearchService;
 use Illuminate\Database\QueryException;
@@ -24,6 +25,7 @@ class ListingController extends Controller
         protected SearchService $searchService,
         protected CreditService $creditService,
         protected ListingService $listingService,
+        protected KoifindWorkflowService $koifindWorkflow,
     ) {}
 
     /**
@@ -104,8 +106,11 @@ class ListingController extends Controller
         $relatedListings = $this->searchService->getRelated($listing);
         $unlockCost = $this->creditService->getUnlockCost();
         $walletBalance = Auth::check() ? $this->creditService->getBalance(Auth::user()) : null;
+        $koifindRestriction = Auth::check()
+            ? $this->koifindWorkflow->restrictedRequestForListing($listing, Auth::user())
+            : null;
 
-        return view('listings.show', compact('listing', 'contactUnlocked', 'isFavorited', 'relatedListings', 'unlockCost', 'walletBalance'));
+        return view('listings.show', compact('listing', 'contactUnlocked', 'isFavorited', 'relatedListings', 'unlockCost', 'walletBalance', 'koifindRestriction'));
     }
 
     /**
@@ -130,6 +135,15 @@ class ListingController extends Controller
                 'success' => false,
                 'message' => 'This listing has no contact information available.',
             ], 422);
+        }
+
+        $koifindRestriction = $this->koifindWorkflow->restrictedRequestForListing($listing, $user);
+
+        if ($koifindRestriction !== null && ! $this->creditService->hasUnlocked($user, $listing)) {
+            return response()->json([
+                'success' => false,
+                'message' => KoifindWorkflowService::CONTACT_RESTRICTION_MESSAGE,
+            ], 403);
         }
 
         try {

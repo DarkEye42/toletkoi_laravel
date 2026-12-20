@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactUnlock;
+use App\Models\Conversation;
 use App\Models\KoifindApplication;
 use App\Models\KoifindCandidate;
 use App\Models\KoifindRequest;
+use App\Models\PaymentTransaction;
+use App\Models\RevenueEntry;
+use App\Services\CreditService;
 use App\Services\KoifindWorkflowService;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -1124,5 +1129,375 @@ class JobFeedTest extends TestCase
             ->assertSessionHasErrors('candidate');
 
         $this->assertSame(0, KoifindCandidate::count());
+    }
+
+    public function test_bounty_checkout_requires_owner_candidate_agreed_bounty_and_valid_gateway(): void
+    {
+        config(['payments.gateways.fake.enabled' => true]);
+
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $other = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner, [
+            'contact_name' => 'Owner',
+            'contact_phone' => '01700000000',
+            'contact_email' => 'owner@example.com',
+        ]);
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_negotiable' => false,
+        ]);
+
+        $this->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake'])
+            ->assertRedirect(route('login'));
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake'])
+            ->assertForbidden();
+
+        $this->actingAs($seeker)
+            ->from(route('dashboard.koifind.show', $job))
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake'])
+            ->assertSessionHasErrors('candidates');
+
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $this->actingAs($seeker)
+            ->from(route('dashboard.koifind.show', $job))
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'nope'])
+            ->assertSessionHasErrors('gateway');
+
+        $negotiable = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $negotiable->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $this->actingAs($seeker)
+            ->from(route('dashboard.koifind.show', $negotiable))
+            ->post(route('dashboard.koifind.bounty.checkout', $negotiable), ['gateway' => 'fake'])
+            ->assertSessionHasErrors('bounty');
+
+        $paid = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_paid_at' => now(),
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $paid->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $this->actingAs($seeker)
+            ->from(route('dashboard.koifind.show', $paid))
+            ->post(route('dashboard.koifind.bounty.checkout', $paid), ['gateway' => 'fake'])
+            ->assertSessionHasErrors('bounty');
+
+        $this->assertSame(0, PaymentTransaction::where('type', PaymentTransaction::TYPE_BOUNTY)->count());
+    }
+
+    public function test_owner_can_checkout_bounty_payment(): void
+    {
+        config(['payments.gateways.fake.enabled' => true]);
+
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listingOne = $this->publishedListing($listingOwner, ['contact_phone' => '01700000001']);
+        $listingTwo = $this->publishedListing($listingOwner, ['contact_phone' => '01700000002']);
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_negotiable' => false,
+        ]);
+
+        $candidate = KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listingOne->id,
+            'description' => 'Candidate one',
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listingTwo->id,
+            'description' => 'Candidate two',
+        ]);
+
+        $response = $this->actingAs($seeker)
+            ->post(route('dashboard.koifind.bounty.checkout', $job), [
+                'gateway' => 'fake',
+                'candidate_id' => $candidate->id,
+            ]);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('/payments/callback/fake', (string) $response->headers->get('Location'));
+
+        $payment = PaymentTransaction::where('type', PaymentTransaction::TYPE_BOUNTY)->sole();
+
+        $this->assertSame($seeker->id, $payment->user_id);
+        $this->assertSame(1800.0, (float) $payment->amount);
+        $this->assertSame(PaymentTransaction::PENDING, $payment->status);
+        $this->assertTrue($payment->payable->is($job));
+        $this->assertEqualsCanonicalizing(
+            [$listingOne->id, $listingTwo->id],
+            $payment->metadata['candidate_listing_ids']
+        );
+    }
+
+    public function test_bounty_callback_fulfills_once_unlocks_contacts_and_records_revenue(): void
+    {
+        config(['payments.gateways.fake.enabled' => true]);
+
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listingOne = $this->publishedListing($listingOwner, ['contact_phone' => '01700000001']);
+        $listingTwo = $this->publishedListing($listingOwner, ['contact_phone' => '01700000002']);
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_negotiable' => false,
+        ]);
+
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listingOne->id,
+            'description' => 'Candidate one',
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listingTwo->id,
+            'description' => 'Candidate two',
+        ]);
+
+        $response = $this->actingAs($seeker)
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake']);
+
+        $payment = PaymentTransaction::where('type', PaymentTransaction::TYPE_BOUNTY)->sole();
+        $location = (string) $response->headers->get('Location');
+
+        $this->get($location)->assertRedirect(route('dashboard.payments.show', $payment));
+
+        $job->refresh();
+        $this->assertNotNull($job->bounty_paid_at);
+        $this->assertSame($payment->id, (int) $job->bounty_payment_id);
+        $this->assertSame(1800.0, (float) $job->paid_bounty_amount);
+
+        foreach ([$listingOne, $listingTwo] as $listing) {
+            $this->assertDatabaseHas('contact_unlocks', [
+                'user_id' => $seeker->id,
+                'lead_id' => $listing->id,
+                'credits_used' => 0,
+                'contact_type' => 'koifind_bounty',
+            ]);
+        }
+
+        $revenue = RevenueEntry::where('payment_transaction_id', $payment->id)->sole();
+        $this->assertSame(RevenueEntry::BOUNTY, $revenue->source);
+        $this->assertSame(1800.0, (float) $revenue->gross_amount);
+
+        $this->get($location)->assertRedirect();
+
+        $this->assertSame(2, ContactUnlock::where('user_id', $seeker->id)->count());
+        $this->assertSame(1, RevenueEntry::where('payment_transaction_id', $payment->id)->count());
+        $this->assertSame(1, PaymentTransaction::where('type', PaymentTransaction::TYPE_BOUNTY)->count());
+
+        $this->actingAs($seeker)
+            ->from(route('dashboard.koifind.show', $job))
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake'])
+            ->assertSessionHasErrors('bounty');
+    }
+
+    public function test_unpaid_seeker_is_blocked_from_candidate_listing_contact_but_hunter_and_others_are_not(): void
+    {
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $unrelated = $this->verifiedUser();
+
+        $credits = app(CreditService::class);
+        $credits->addCredits($seeker, 20, 'Test credits');
+        $credits->addCredits($agent, 20, 'Test credits');
+        $credits->addCredits($unrelated, 20, 'Test credits');
+
+        $listing = $this->publishedListing($listingOwner, [
+            'contact_name' => 'Owner',
+            'contact_phone' => '01700000000',
+            'contact_email' => 'owner@example.com',
+        ]);
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_negotiable' => false,
+        ]);
+
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $this->actingAs($seeker)
+            ->get($listing->getUrl())
+            ->assertOk()
+            ->assertSee(KoifindWorkflowService::CONTACT_RESTRICTION_MESSAGE)
+            ->assertSee($job->getUrl(), false)
+            ->assertDontSee('Unlock Contact')
+            ->assertDontSee('Message Owner');
+
+        $this->actingAs($seeker)
+            ->postJson(route('listings.unlock-contact', $listing))
+            ->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => KoifindWorkflowService::CONTACT_RESTRICTION_MESSAGE,
+            ]);
+
+        $this->assertSame(20, $credits->getBalance($seeker));
+        $this->assertDatabaseMissing('contact_unlocks', [
+            'user_id' => $seeker->id,
+            'lead_id' => $listing->id,
+        ]);
+
+        $this->actingAs($seeker)
+            ->from($listing->getUrl())
+            ->post(route('dashboard.messages.start', $listing), ['body' => 'Hello owner'])
+            ->assertRedirect($listing->getUrl())
+            ->assertSessionHasErrors('message');
+
+        $this->assertSame(0, Conversation::count());
+
+        $this->actingAs($agent)
+            ->get($listing->getUrl())
+            ->assertOk()
+            ->assertSee('Unlock Contact')
+            ->assertDontSee('KoiFind Job Property');
+
+        $this->actingAs($agent)
+            ->postJson(route('listings.unlock-contact', $listing))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->actingAs($agent)
+            ->post(route('dashboard.messages.start', $listing), ['body' => 'Hunter intro'])
+            ->assertRedirect();
+
+        $this->assertSame(1, Conversation::count());
+
+        $this->actingAs($unrelated)
+            ->get($listing->getUrl())
+            ->assertOk()
+            ->assertSee('Unlock Contact')
+            ->assertDontSee('KoiFind Job Property');
+
+        $this->actingAs($unrelated)
+            ->post(route('dashboard.messages.start', $listing), ['body' => 'Interested'])
+            ->assertRedirect();
+
+        $this->assertSame(2, Conversation::count());
+
+        $otherListing = $this->publishedListing($listingOwner, [
+            'contact_phone' => '01700000009',
+            'contact_email' => 'other@example.com',
+        ]);
+
+        $this->actingAs($seeker)
+            ->get($otherListing->getUrl())
+            ->assertOk()
+            ->assertSee('Unlock Contact')
+            ->assertDontSee('KoiFind Job Property');
+
+        $this->actingAs($seeker)
+            ->post(route('dashboard.messages.start', $otherListing), ['body' => 'Question'])
+            ->assertRedirect();
+
+        $this->assertSame(3, Conversation::count());
+    }
+
+    public function test_paid_seeker_can_view_contact_and_message_owner_on_candidate_listing(): void
+    {
+        config(['payments.gateways.fake.enabled' => true]);
+
+        $seeker = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner, [
+            'contact_name' => 'Owner',
+            'contact_phone' => '01700000000',
+            'contact_email' => 'owner@example.com',
+        ]);
+
+        $credits = app(CreditService::class);
+        $credits->addCredits($seeker, 20, 'Test credits');
+
+        $job = $this->makeRequest($seeker->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+            'bounty' => 1800,
+            'bounty_negotiable' => false,
+        ]);
+
+        KoifindCandidate::create([
+            'koifind_request_id' => $job->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $response = $this->actingAs($seeker)
+            ->post(route('dashboard.koifind.bounty.checkout', $job), ['gateway' => 'fake']);
+
+        $payment = PaymentTransaction::where('type', PaymentTransaction::TYPE_BOUNTY)->sole();
+        $this->get((string) $response->headers->get('Location'))
+            ->assertRedirect(route('dashboard.payments.show', $payment));
+
+        $this->actingAs($seeker)
+            ->get($listing->getUrl())
+            ->assertOk()
+            ->assertSee('Contact Information')
+            ->assertSee('01700000000')
+            ->assertSee('Message Owner')
+            ->assertDontSee('KoiFind Job Property')
+            ->assertDontSee('Unlock Contact');
+
+        $this->actingAs($seeker)
+            ->post(route('dashboard.messages.start', $listing), ['body' => 'Now unlocked'])
+            ->assertRedirect();
+
+        $this->assertSame(1, Conversation::count());
+
+        $this->actingAs($seeker)
+            ->postJson(route('listings.unlock-contact', $listing))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame(20, $credits->getBalance($seeker));
     }
 }

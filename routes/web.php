@@ -313,7 +313,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::post('/koifind/{koifindRequest}/complete', [KoiFindController::class, 'complete'])->name('koifind.complete');
     Route::post('/koifind/{koifindRequest}/contact-hunter', [KoiFindController::class, 'contactHunter'])
         ->name('koifind.contact-hunter');
-    Route::post('/koifind/{koifindRequest}/bounty-checkout', [KoiFindBountyController::class, 'checkout'])
+    Route::post('/koifind/{koifindRequest}/bounty/checkout', [KoiFindBountyController::class, 'checkout'])
         ->name('koifind.bounty.checkout');
     Route::get('/koifind/{koifindRequest}', [KoiFindController::class, 'show'])->name('koifind.show');
 

@@ -355,6 +355,21 @@
                             </a>
                         @endif
                     </div>
+                @elseif(! empty($koifindRestriction))
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center">
+                            <i class="material-icons text-amber-600 text-lg">lock</i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-[#0f172a]">KoiFind Job Property</h3>
+                            <p class="text-[10px] text-[#64748b]">Contact locked until bounty is paid</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-[#64748b] mb-3">{{ \App\Services\KoifindWorkflowService::CONTACT_RESTRICTION_MESSAGE }}</p>
+                    <a href="{{ $koifindRestriction->getUrl() }}" class="btn btn-primary btn-block py-3 shadow-md shadow-primary/20">
+                        <i class="material-icons text-[16px]">work</i>
+                        View KoiFind Job
+                    </a>
                 @else
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-10 h-10 bg-[#f1f5f9] rounded-xl flex items-center justify-center">
@@ -393,7 +408,7 @@
                         </button>
                     @endauth
                     @auth
-                        @if(auth()->id() !== $listing->user_id)
+                        @if(auth()->id() !== $listing->user_id && empty($koifindRestriction))
                             <form method="POST" action="{{ route('dashboard.messages.start', $listing) }}" class="space-y-2 pt-1">
                                 @csrf
                                 <textarea name="body" rows="2" required maxlength="2000" placeholder="Ask the owner about this property..."

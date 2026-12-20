@@ -354,6 +354,8 @@ class KoifindWorkflowService
         return $count;
     }
 
+    public const CONTACT_RESTRICTION_MESSAGE = 'This property was offered through your KoiFind request. Pay the bounty to unlock owner contact or message your hunter.';
+
     public function restrictedRequestForListing(Listing $listing, User $user): ?KoifindRequest
     {
         if (! Schema::hasTable('koifind_requests') || ! Schema::hasTable('koifind_candidates')) {
