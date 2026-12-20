@@ -65,6 +65,9 @@
 - `VerificationController` validates `jpg,jpeg,png,pdf`, max 10 MB, and stores on private `local` disk.
 
 ### 6. Secrets & Environment
-- `.env` is gitignored and not exposed in `PROJECT_TRACKING/`.
-- **Gap (`SEC-002`):** `BARIKOI_API_KEY` is currently serialized into every Blade HTML response via `window.BARIKOI_CONFIG` and `GET /api/maps/config`.
+- `.env` is gitignored and not exposed in `PROJECT_TRACKING/`. `.gitignore` now covers `.env` and `.env.*` (with `!.env.example`), plus accidental `storage/framework/lsp-*.php` artifacts.
+- **Finding (`SEC-008`):** `.env.bak` was committed in history (`2d33fc4`, `e995816`) and deleted in `37d2e8a`. The blob contained a populated `APP_KEY` and `BARIKOI_API_KEY` (plus local DB/mail placeholders). Rotation steps, APP_KEY re-encryption procedure, and history-purge commands are documented in `PROJECT_TRACKING/SECRET_ROTATION.md`. Run `scripts/audit-git-secrets.ps1` to verify.
+- `.env.example` now documents `PAYMENT_DEFAULT_GATEWAY`, `SSLCOMMERZ_*` (including `SSLCOMMERZ_VERIFIED`), `BARIKOI_API_KEY`, `SMS_DRIVER`, and `REFERRAL_REWARD_CREDITS`.
+- SSLCommerz is force-disabled in production unless `SSLCOMMERZ_VERIFIED=true` and `SSLCOMMERZ_SANDBOX=false`; see `App\Payments\Gateways\SslCommerzGateway::isAvailable()`.
+- **Gap (`SEC-002`):** `BARIKOI_API_KEY` is currently serialized into every Blade HTML response via `window.BARIKOI_CONFIG` and `GET /api/maps/config`. Rotate the key first, then move map config to a restricted/proxy endpoint.
 - **Gap (`SEC-007`):** `barryvdh/laravel-debugbar` should be in `require-dev` so `composer install --no-dev` excludes it in production.
