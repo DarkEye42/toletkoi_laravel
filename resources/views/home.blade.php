@@ -43,11 +43,11 @@
                                             barikoiSearching = false;
                                         }
                                         " aria-label="Search by area, division or address"
-                                    class="w-full border-0 rounded-none bg-transparent text-sm text-[#0f172a] placeholder-[#94a3b8] shadow-none focus:outline-none focus:ring-0 focus:border-transparent">
+                                    class="w-full border-0 rounded-none bg-transparent text-sm text-[#0f172a] placeholder-muted-light shadow-none focus:outline-none focus:ring-0 focus:border-transparent">
                                 {{-- Barikoi Autocomplete --}}
                                 <template x-if="barikoiResults.length > 0">
                                     <div
-                                        class="absolute top-full left-0 w-80 mt-2 bg-white border border-[#e2e8f0] rounded-xl shadow-lg max-h-60 overflow-y-auto z-50">
+                                        class="absolute top-full left-0 w-80 mt-2 bg-white border border-border rounded-xl shadow-lg max-h-60 overflow-y-auto z-50">
                                         <template x-for="(place, idx) in barikoiResults" :key="idx">
                                             <button @click="
                                                     locationSearch = place.address || place.address_bn || '';
@@ -55,11 +55,11 @@
                                                     window.location.href = '{{ route('search') }}?loc=' + encodeURIComponent(place.area || place.address || locationSearch);
                                                 "
                                                 class="w-full px-3.5 py-2.5 text-left hover:bg-[#f8fafc] flex items-center gap-2.5 border-b border-[#f1f5f9] last:border-0 transition-colors">
-                                                <i class="material-icons text-[#94a3b8] text-[14px]">place</i>
+                                                <i class="material-icons text-muted-light text-[14px]">place</i>
                                                 <div>
                                                     <div class="text-sm font-medium text-[#0f172a]"
                                                         x-text="place.address || place.address_bn || ''"></div>
-                                                    <div class="text-[10px] text-[#94a3b8]"
+                                                    <div class="text-[10px] text-muted-light"
                                                         x-text="[place.area, place.district, place.division].filter(Boolean).join(', ')">
                                                     </div>
                                                 </div>
@@ -76,7 +76,7 @@
                         </div>
                     </div>
                     <div class="lg:col-span-5 hidden lg:block">
-                        <div class="relative h-48 xl:h-52 rounded-2xl overflow-hidden bg-[#f8fafc] border border-[#e2e8f0]">
+                        <div class="relative h-48 xl:h-52 rounded-2xl overflow-hidden bg-[#f8fafc] border border-border">
                             <picture>
                                 <source media="(min-width: 1024px)"
                                     srcset="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&amp;fit=crop&amp;w=600&amp;q=72">
@@ -85,14 +85,14 @@
                                     decoding="async">
                             </picture>
                             <div
-                                class="absolute -bottom-3 -left-3 bg-white rounded-xl shadow-lg p-2.5 flex items-center gap-2 border border-[#e2e8f0]">
+                                class="absolute -bottom-3 -left-3 bg-white rounded-xl shadow-lg p-2.5 flex items-center gap-2 border border-border">
                                 <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
                                     <i class="material-icons text-primary text-base"
                                         style="font-size: 1.45rem !important;">verified</i>
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-[#0f172a]">Verified Listings</p>
-                                    <p class="text-[10px] text-[#94a3b8]">100% Authentic</p>
+                                    <p class="text-[10px] text-muted-light">100% Authentic</p>
                                 </div>
                             </div>
                         </div>
@@ -119,7 +119,7 @@
                             ['icon' => 'payments', 'title' => 'Earn with Us', 'text' => 'Join our agent & referral network to generate extra income by listing or sharing properties.', 'cta' => 'Start Earning', 'href' => route('dashboard.invitations.index'), 'badge' => 'New'],
                         ] as $service)
                         <div
-                            class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex flex-col hover:shadow-sm transition-all">
+                            class="bg-white rounded-xl border border-border p-5 flex flex-col hover:shadow-sm transition-all">
                             <div class="flex items-start justify-between mb-4">
                                 <span
                                     class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center"><i
@@ -169,7 +169,7 @@
         <section class="py-6 section-dense">
             <div class="max-w-6xl mx-auto px-4">
                 <div
-                    class="shadow-lg order-home-wrapper bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 md:p-8 grid lg:grid-cols-2 gap-6 text-white">
+                    class="shadow-lg order-home-wrapper bg-linear-to-br from-primary to-primary-dark rounded-2xl p-6 md:p-8 grid lg:grid-cols-2 gap-6 text-white">
                     <div>
                         <span
                             class="inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-[11px] font-bold"><span
@@ -290,7 +290,7 @@
                         @foreach ($popularAreas as $area)
                             @php $placeCount = $area->listings_count ?? $area->property_count ?? 0; @endphp
                             <a href="{{ route('area.show', ['division' => $area->district->division->slug ?? $area->district->division->id, 'district' => $area->district->slug ?? $area->district->id, 'area' => $area->slug ?? $area->id]) }}"
-                                class="bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 hover:border-primary hover:shadow-sm transition-all block">
+                                class="bg-white border border-border rounded-xl px-4 py-3 hover:border-primary hover:shadow-sm transition-all block">
                                 <span
                                     class="block text-sm font-semibold text-primary leading-tight">{{ $area->name }}{{ $area->district ? ', ' . $area->district->name : '' }}</span>
                                 <span
@@ -322,7 +322,7 @@
                 @endphp
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     @foreach ($statsItems as $stat)
-                        <div class="bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center gap-3">
+                        <div class="bg-white border border-border rounded-xl px-4 py-3 flex items-center gap-3">
                             <span
                                 class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                 <i class="material-icons" style="font-size: 1.5rem !important;">{{ $stat['icon'] }}</i>
