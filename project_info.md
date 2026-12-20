@@ -29,7 +29,7 @@
 | Payments | Custom gateway layer: Manual, Fake (local), SSLCommerz (config-gated) |
 | Maps | Barikoi server-side proxy (autocomplete/geocode/reverse) + Leaflet/OSM |
 | SMS | Driver-based (`log`/`fake`), used for phone OTP |
-| Testing | PHPUnit; **60 feature + 3 unit test files**; last full run **373 passed / 1245 assertions** (targeted blog/homepage suites re-verified after latest UI work) |
+| Testing | PHPUnit; **60 feature + 3 unit test files**; latest full run **442 passed / 1900 assertions** (2026-12-20); KoiFind and Job Feed suites are green |
 | Database | 34 migrations; SQLite locally, MySQL-ready |
 | App files | \~59 controllers, \~78 models, 100 Blade views |
 | Tracking docs | 17 files under `PROJECT_TRACKING/` |

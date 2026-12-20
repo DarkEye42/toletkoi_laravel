@@ -1,6 +1,8 @@
 # ToLetKoi — Product & Engineering Roadmap
 
-**Last Updated:** 2026-12-08
+**Last Updated:** 2026-12-20
+
+> **2026-12-20 update:** This document is the original product roadmap. Use `REMAINING_PHASES_ROADMAP.md` for the current execution gate and `PROJECT_STATUS.md` / `PROJECT_NEXT_TASK.md` for the latest completion and next-task state. Phases 01–05 are complete locally, KoiFind Job Feed is complete, and later phases remain gated.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -31,6 +33,6 @@
 
 - KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
 - Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
-- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Verification: **442 tests passed / 1900 assertions**; `vendor\bin\pint --test` passes.
 - Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
 

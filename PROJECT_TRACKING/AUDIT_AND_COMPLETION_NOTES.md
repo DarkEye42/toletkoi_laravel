@@ -1,13 +1,13 @@
 # ToLetKoi — Audit Results, Completed Tasks & Existing Features
 
-> Last verified: full suite **373 passed / 1245 assertions**, migrations through `000015` applied, frontend build passing, `composer audit` clean.
+> Last verified: full suite **442 passed / 1900 assertions**, Pint passing, and the KoiFind/Job Feed implementation complete.
 
 ## Audit summary (2026-12-10)
 
 | Area | Result |
 |---|---|
 | Structure | Laravel app: `app/` (178 files), `resources/views` (91), 60 feature tests + 3 unit, 32 migrations, 15 config files, 27+ tracking docs. |
-| Backend tests | 373 passed / 1245 assertions locally. |
+| Backend tests | 442 passed / 1900 assertions locally. |
 | Security | No debug sinks in app code. Removed tracked debug scripts, DB dumps and `.env.bak`. Added security headers middleware. `composer audit`: 52 advisories fixed → **0** (Laravel 12.77.0). |
 | SEO/GEO | Title/description/OG/canonical/sitemap/robots present. Added JSON-LD Organization + WebSite/SearchAction; `noindex` on guest/dashboard/admin layouts. |
 | Performance | Build: CSS 206 kB (46 kB gzip), JS 56 kB (21 kB gzip). Images use lazy/eager priority, alt text and dimensions. FontAwesome icon fonts (~258 kB woff2) are the main remaining weight. |
@@ -44,6 +44,6 @@
 
 - KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
 - Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
-- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Verification: **442 tests passed / 1900 assertions**; `vendor\bin\pint --test` passes.
 - Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
 

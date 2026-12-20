@@ -79,7 +79,7 @@
     "notifications": "PARTIAL",
     "activity_logs": "PARTIAL",
     "audit_logs": "PARTIAL",
-    "subscriptions": "BROKEN"
+    "subscriptions": "IMPLEMENTED"
   },
   "security_findings": [
     {

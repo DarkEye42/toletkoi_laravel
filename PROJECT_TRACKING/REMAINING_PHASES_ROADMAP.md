@@ -13,7 +13,8 @@
    - Done: `KoifindRequest` / `KoifindCandidate` / `KoifindShortlist` aligned with the canonical `koifind_*` schema (`criteria` JSON, enum statuses, `budget_min/max`, `preferred_area`, `preferred_date`, `notes`; candidates with `description/price/address/lat/lng/images/status`; shortlists with `name/notes`).
    - Done: `KoiFindController`, `KoiFindRequest`, and dashboard index/show views updated; ownership enforced (403); conditional `budget_max >= budget_min` validation; schema guard (`Schema::hasTable`).
    - Done: `tests/Feature/KoiFindTest.php` (9 tests, 40 assertions) covers create, validation, index scoping, show/IDOR, candidate rendering, scopes, and shortlists.
-   - Remaining for Phase 06: agent-side candidate submission UI/API, customer shortlist approval, and full status-transition workflow (`pending → assigned → in_progress → completed/cancelled`).
+   - Completed for Job Feed: hunter assignment/application handling, candidate submission UI/API, and status-transition workflow (`pending → assigned → in_progress → completed/cancelled`).
+   - Remaining for assisted-search scope: separate customer shortlist approval UX, 7-day SLA/refunds, and payout ledger.
 2. **Order Home / assisted search hardening**
    - Agent assignment queue, candidate submission, customer shortlist approval.
    - 7-day SLA tracking, SMS updates (reuse `PhoneVerificationService` patterns / SMS drivers).
@@ -31,7 +32,8 @@
 ### Phase 06 exit criteria (blocking gate for Phase 07)
 
 - [x] KoiFind models/controller/views aligned to `koifind_*` schema with feature tests (`tests/Feature/KoiFindTest.php`).
-- [ ] Agent assignment queue, candidate submission, customer shortlist approval, and status-transition tests.
+- [x] Agent assignment, hunter candidate submission, bounty/contact gating, and status-transition workflow (`KoiFindTest` + `JobFeedTest`).
+- [ ] Customer shortlist approval UX and 7-day SLA/refunds.
 - [ ] Physical verification workflow (visit scheduling, report, photos, admin approval).
 - [ ] Funnel stages `visit` and `rental` instrumented and tested.
 - [ ] Rental application + agreement flow with authorization tests.
@@ -78,6 +80,6 @@
 
 - KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
 - Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
-- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Verification: **442 tests passed / 1900 assertions**; `vendor\bin\pint --test` passes.
 - Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
 
