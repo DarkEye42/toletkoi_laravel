@@ -304,7 +304,7 @@ class SearchService
      */
     public function getFeatured(int $limit = 6): Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
+        return Listing::with(['propertyType', 'propertySubtype', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where('is_featured', true)
             ->orderByDesc('created_at')
@@ -317,7 +317,7 @@ class SearchService
      */
     public function getRecent(int $limit = 8): Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
+        return Listing::with(['propertyType', 'propertySubtype', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->orderByDesc('created_at')
             ->limit($limit)
@@ -329,7 +329,7 @@ class SearchService
      */
     public function getRelated(Listing $listing, int $limit = 4): Collection
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
+        return Listing::with(['propertyType', 'propertySubtype', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where('id', '!=', $listing->id)
             ->where(function (Builder $q) use ($listing) {
@@ -347,7 +347,7 @@ class SearchService
      */
     public function getByRegion(string $column, int $regionId, int $perPage = 12)
     {
-        return Listing::with(['propertyType', 'division', 'district', 'area', 'images', 'primaryImage'])
+        return Listing::with(['propertyType', 'propertySubtype', 'division', 'district', 'area', 'images', 'primaryImage'])
             ->published()
             ->where($column, $regionId)
             ->orderByDesc('created_at')

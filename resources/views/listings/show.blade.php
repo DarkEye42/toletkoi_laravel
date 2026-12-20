@@ -2,27 +2,80 @@
 
 @section('title', $listing->title . ' - ToLetKoi')
 @section('description', \Illuminate\Support\Str::limit(strip_tags($listing->description), 160))
+@section('og_type', 'article')
+@section('og_title', $listing->title . ' - ToLetKoi')
+@section('og_description', \Illuminate\Support\Str::limit(strip_tags($listing->description), 160))
+@section('og_image', $listing->images->count() ? Storage::disk('public')->url($listing->images->first()->path) : asset('images/og-default.png'))
+
+@php
+    $canonicalUrl = $canonicalUrl ?? app(\App\Services\ListingUrlGenerator::class)->for($listing);
+    // The base layout reads $canonicalUrl for <link rel="canonical"> and og:url; the
+    // controller only passes $listing->division when the resolver loaded it, so
+    // guard the breadcrumb section against a missing division.
+
+    // Breadcrumb trail built from the listing's actual relationships and the
+    // existing public SEO pages (no invented URLs).
+    $breadcrumbs = [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Properties', 'url' => route('listings.index')],
+    ];
+    if ($listing->division && $listing->district) {
+        $breadcrumbs[] = [
+            'name' => $listing->district->name,
+            'url' => route('district.show', [$listing->division->slug, $listing->district->slug]),
+        ];
+    }
+    if ($listing->division && $listing->district && $listing->area) {
+        $breadcrumbs[] = [
+            'name' => $listing->area->name,
+            'url' => route('area.show', [$listing->division->slug, $listing->district->slug, $listing->area->slug]),
+        ];
+    }
+    if ($listing->propertyType) {
+        $breadcrumbs[] = [
+            'name' => $listing->propertyType->name,
+            'url' => route('property-type.show', $listing->propertyType->slug),
+        ];
+    }
+    $breadcrumbs[] = ['name' => $listing->title, 'url' => $canonicalUrl];
+
+    $listingSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => collect($breadcrumbs)->values()->map(fn ($crumb, $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb['name'],
+                    'item' => $crumb['url'],
+                ])->all(),
+            ],
+            [
+                '@type' => 'Product',
+                'name' => $listing->title,
+                'description' => \Illuminate\Support\Str::limit(strip_tags($listing->description), 300),
+                'url' => $canonicalUrl,
+                'image' => $listing->images->count() ? Storage::disk('public')->url($listing->images->first()->path) : null,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'price' => (string) $listing->price,
+                    'priceCurrency' => 'BDT',
+                    'availability' => $listing->isPublished() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                    'url' => $canonicalUrl,
+                ],
+            ],
+        ],
+    ];
+@endphp
 
 @section('structured_data')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Product",
-    "name": "{{ $listing->title }}",
-    "description": "{{ \Illuminate\Support\Str::limit(strip_tags($listing->description), 300) }}",
-    "image": "{{ $listing->images->count() ? Storage::disk('public')->url($listing->images->first()->path) : '' }}",
-    "offers": {
-        "@@type": "Offer",
-        "price": "{{ $listing->price }}",
-        "priceCurrency": "BDT",
-        "availability": "https://schema.org/InStock"
-    }
-}
-</script>
+<script type="application/ld+json">{!! json_encode($listingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 py-6"
+     data-listing-id="{{ $listing->id }}"
      x-data="{
          activeImage: 0,
          showContact: false,
@@ -76,7 +129,7 @@
              if (navigator.share) {
                  navigator.share({
                      title: @js($listing->title),
-                     url: window.location.href,
+                     url: @js($canonicalUrl),
                  });
              }
          }
@@ -84,15 +137,16 @@
 
     {{-- Breadcrumb --}}
     <nav class="mb-5 text-xs text-[#64748b] flex items-center gap-1 flex-wrap" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Home</a>
-        <i class="material-icons text-[12px]">chevron_right</i>
-        <a href="{{ route('listings.index') }}" class="hover:text-primary transition-colors">Properties</a>
-        @if($listing->area)
-            <i class="material-icons text-[12px]">chevron_right</i>
-            <a href="{{ route('area.show', [$listing->area->district->division->slug, $listing->area->district->slug, $listing->area->slug]) }}" class="hover:text-primary transition-colors">{{ $listing->area->name }}</a>
-        @endif
-        <i class="material-icons text-[12px]">chevron_right</i>
-        <span class="text-[#0f172a] font-medium">{{ \Illuminate\Support\Str::limit($listing->title, 40) }}</span>
+        @foreach ($breadcrumbs as $index => $crumb)
+            @if ($index > 0)
+                <i class="material-icons text-[12px]">chevron_right</i>
+            @endif
+            @if ($loop->last)
+                <span class="text-[#0f172a] font-medium">{{ \Illuminate\Support\Str::limit($crumb['name'], 40) }}</span>
+            @else
+                <a href="{{ $crumb['url'] }}" class="hover:text-primary transition-colors">{{ $crumb['name'] }}</a>
+            @endif
+        @endforeach
     </nav>
 
     <div class="flex flex-col lg:flex-row gap-6 items-start">

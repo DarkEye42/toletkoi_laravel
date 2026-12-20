@@ -2,13 +2,24 @@
 
 namespace App\Models;
 
+use App\Observers\ListingObserver;
+use App\Services\ListingUrlGenerator;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
+#[ObservedBy([ListingObserver::class])]
 class Listing extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /**
+     * Canonical path captured before a URL-affecting change is persisted,
+     * used by ListingObserver::updated() to store the historical alias.
+     */
+    protected ?string $previousCanonicalPath = null;
 
     protected $fillable = [
         'user_id',
@@ -168,6 +179,11 @@ class Listing extends Model
         return $this->hasMany(ListingLifecycleEvent::class)->latest();
     }
 
+    public function urlAliases()
+    {
+        return $this->hasMany(ListingUrlAlias::class);
+    }
+
     public function approvedBy()
     {
         return $this->belongsTo(User::class, 'approved_by');
@@ -253,35 +269,122 @@ class Listing extends Model
     // Helper Methods
 
     /**
-     * Get route parameters for the SEO-friendly listing URL.
-     * Returns array suitable for route('listings.show', $listing->getUrlParams())
+     * Get route parameters for the canonical listing URL.
+     * Returns an array suitable for route('listing.resolve', $listing->getUrlParams())
+     * or null when a required location/category relation is missing.
+     * (The legacy route name `listings.show` was replaced by `listing.resolve`.)
+     *
+     * @return array{district: string, area: string, category: string, slug: string, post_id: int}|null
      */
     public function getUrlParams(): ?array
     {
-        if (! $this->district || ! $this->area || ! $this->propertyType || ! $this->propertySubtype) {
-            return null;
-        }
-
-        return [
-            'district' => $this->district->slug,
-            'area' => $this->area->slug,
-            'propertyType' => $this->propertyType->slug,
-            'propertySubtype' => $this->propertySubtype->slug,
-            'listing' => $this->slug,
-        ];
+        return $this->urlGenerator()->paramsFor($this);
     }
 
     /**
-     * Get the full SEO-friendly URL path for this listing.
+     * Get the full canonical URL for this listing.
      *
-     * Falls back to the browse page for legacy rows that are missing a
-     * required location/category relation instead of throwing.
+     * @see \App\Services\ListingUrlGenerator::for()
      */
     public function getUrl(): string
     {
-        $params = $this->getUrlParams();
+        return $this->urlGenerator()->for($this);
+    }
 
-        return $params ? route('listings.show', $params) : route('listings.index');
+    /**
+     * Canonical URL path (no scheme/host) for this listing.
+     */
+    public function getUrlPath(): string
+    {
+        return $this->urlGenerator()->pathFor($this);
+    }
+
+    /**
+     * Whether the given path is this listing's current canonical path.
+     */
+    public function isCurrentUrl(string $path): bool
+    {
+        return $this->urlGenerator()->isCanonical($this, $path);
+    }
+
+    protected function urlGenerator(): ListingUrlGenerator
+    {
+        return app(ListingUrlGenerator::class);
+    }
+
+    /**
+     * Remember the canonical path as it was before an in-flight URL-affecting
+     * change, so the observer can persist it as a historical alias.
+     */
+    protected function rememberPreviousCanonicalPath(): void
+    {
+        if (! $this->exists || $this->previousCanonicalPath !== null) {
+            return;
+        }
+
+        // `title` is included because the observer regenerates the slug from
+        // it during the `updating` event (after this pre-save capture).
+        $dirtyAttributes = ['title', 'district_id', 'area_id', 'property_type_id', 'slug'];
+
+        $changed = false;
+        foreach ($dirtyAttributes as $attribute) {
+            if ($this->isDirty($attribute)) {
+                $changed = true;
+                break;
+            }
+        }
+
+        if (! $changed) {
+            return;
+        }
+
+        // Build the pre-change state from the original attribute values so the
+        // captured path reflects the URL as it was BEFORE this save (the
+        // model's current attributes already hold the new slug/location).
+        $previous = clone $this;
+        foreach (['district_id', 'area_id', 'property_type_id', 'slug'] as $attribute) {
+            $previous->setAttribute($attribute, $this->getOriginal($attribute));
+        }
+        // Loaded relations still point at the NEW district/area/type; drop them
+        // so the generator resolves the original foreign keys instead.
+        $previous->unsetRelations();
+
+        $this->previousCanonicalPath = $this->urlGenerator()->pathFor($previous);
+    }
+
+    public function save(array $options = [])
+    {
+        $this->previousCanonicalPath = null;
+        $this->rememberPreviousCanonicalPath();
+
+        try {
+            return parent::save($options);
+        } finally {
+            // The observer consumes this during the save; clearing it here
+            // guarantees a stale path can never leak into a later save.
+            $this->previousCanonicalPath = null;
+        }
+    }
+
+    public function saveQuietly(array $options = [])
+    {
+        $this->previousCanonicalPath = null;
+        $this->rememberPreviousCanonicalPath();
+
+        try {
+            return parent::saveQuietly($options);
+        } finally {
+            $this->previousCanonicalPath = null;
+        }
+    }
+
+    /**
+     * Path this listing had before the current save (only set when a
+     * URL-affecting attribute was dirty at save time).
+     */
+    public function getPreviousCanonicalPathAttribute(): ?string
+    {
+        return $this->previousCanonicalPath;
     }
 
     public function getPrimaryImageUrl()

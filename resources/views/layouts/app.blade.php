@@ -13,16 +13,26 @@
     <meta name="description" content="@yield('description', setting('seo.meta_description', 'Find your perfect rental property in Bangladesh. Apartments, houses, offices for rent in Dhaka, Chattogram, and all divisions.'))">
     <meta name="keywords" content="@yield('keywords', 'rent apartment Bangladesh, property rental Dhaka, flat rent, house rent, office space')">
 
+    @php
+        // A page may set $canonicalUrl (listing detail pages use
+        // ListingUrlGenerator). Everything else canonicalises to the current
+        // URL without query string — tracking parameters never leak into
+        // canonical or Open Graph URLs.
+        $resolvedCanonical = isset($canonicalUrl) && $canonicalUrl !== ''
+            ? $canonicalUrl
+            : request()->url();
+    @endphp
+
     {{-- Open Graph --}}
     <meta property="og:title" content="@yield('og_title', 'ToLetKoi - Bangladesh\'s #1 Rental Platform')">
     <meta property="og:description" content="@yield('og_description', 'Find your perfect rental property in Bangladesh')">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:url" content="{{ $resolvedCanonical }}">
     <meta property="og:image" content="@yield('og_image', asset('images/og-default.png'))">
     <meta property="og:locale" content="bn_BD">
 
     {{-- Canonical --}}
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $resolvedCanonical }}">
 
     {{-- Structured data (SEO/GEO): organization + sitelinks search --}}
     @php
@@ -57,7 +67,7 @@
     {{-- Tailwind CSS via Vite (includes all styles: Tailwind, components, map CSS) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    @if (request()->routeIs('search.map') || (request()->routeIs('listings.show') && isset($listing) && $listing->lat && $listing->lng))
+    @if (request()->routeIs('search.map') || (request()->routeIs('listing.resolve') && isset($listing) && $listing->lat && $listing->lng))
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
         <style>
             .barikoi-map .leaflet-control-attribution a { color: #00a1ff; }
@@ -130,7 +140,7 @@
     {{-- Footer --}}
     <x-layouts.footer />
 
-    @if (request()->routeIs('search.map') || (request()->routeIs('listings.show') && isset($listing) && $listing->lat && $listing->lng))
+    @if (request()->routeIs('search.map') || (request()->routeIs('listing.resolve') && isset($listing) && $listing->lat && $listing->lng))
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
         @php
             // Build the default config from JSON instead of a nested PHP array literal,

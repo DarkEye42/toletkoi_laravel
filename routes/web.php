@@ -30,6 +30,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobFeedController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingUrlResolverController;
 use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentCallbackController;
@@ -83,7 +84,14 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/map', [MapSearchController::class, 'index'])->name('search.map');
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
-Route::get('/listing/{district:slug}/{area:slug}/{propertyType:slug}/{propertySubtype:slug}/{listing:slug}', [ListingController::class, 'show'])->name('listings.show');
+
+// Canonical public listing URL: /listing/{district}/{area}/{category}/{slug}/{post_id}
+// One deterministic resolver handles both the canonical format (numeric ID
+// last) and legacy URLs (old slug last) — see ListingUrlResolverController.
+// Note: Laravel keys routes by method+URI, so two routes with this URI cannot
+// both exist. All public listing URL generation uses route('listing.resolve').
+Route::get('/listing/{district}/{area}/{category}/{slug}/{post_id}', ListingUrlResolverController::class)
+    ->name('listing.resolve');
 
 // KoiFind Job Feed
 Route::get('/jobs', [JobFeedController::class, 'index'])->name('jobs.index');
@@ -135,20 +143,39 @@ Route::post('/blog/{slug}/comments', [BlogController::class, 'storeComment'])->m
 
 // SEO: Sitemap
 Route::get('/sitemap.xml', function () {
-    $listings = Listing::published()->latest()->get();
-    $propertyTypes = PropertyType::all();
+    $generator = app(\App\Services\ListingUrlGenerator::class);
+    $propertyTypes = PropertyType::orderBy('id')->get();
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>';
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     $xml .= '<url><loc>'.url('/').'</loc><changefreq>daily</changefreq><priority>1.0</priority></url>';
     $xml .= '<url><loc>'.url('/pricing').'</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>';
-    $xml .= '<url><loc>'.url('/about').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
-    $xml .= '<url><loc>'.url('/contact').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
-    $xml .= '<url><loc>'.url('/faq').'</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>';
+    $xml .= '<url><loc>'.url('/about').'</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>';
+    $xml .= '<url><loc>'.url('/contact').'</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>';
+    $xml .= '<url><loc>'.url('/faq').'</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>';
 
-    foreach ($listings as $listing) {
-        $xml .= '<url><loc>'.$listing->getUrl().'</loc><lastmod>'.$listing->updated_at->format('Y-m-d').'</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>';
-    }
+    // Published listings only, chunked with eager-loaded relations so the
+    // sitemap never emits an N+1 storm. Only the current canonical URL is
+    // emitted — historical aliases are never listed.
+    Listing::query()
+        ->published()
+        ->with(\App\Services\ListingUrlGenerator::RELATIONS)
+        ->select(['id', 'district_id', 'area_id', 'property_type_id', 'slug', 'updated_at'])
+        ->orderBy('id')
+        ->chunk(500, function ($listings) use (&$xml, $generator) {
+            foreach ($listings as $listing) {
+                $params = $generator->paramsFor($listing);
+
+                if ($params === null) {
+                    continue;
+                }
+
+                $lastmod = $listing->updated_at?->format('Y-m-d');
+                $xml .= '<url><loc>'.e($generator->for($listing)).'</loc>'
+                    .($lastmod ? '<lastmod>'.$lastmod.'</lastmod>' : '')
+                    .'<changefreq>weekly</changefreq><priority>0.8</priority></url>';
+            }
+        });
 
     foreach ($propertyTypes as $type) {
         $xml .= '<url><loc>'.url('/property-type/'.$type->slug).'</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>';

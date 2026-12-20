@@ -120,7 +120,7 @@ class PublicPagesTest extends TestCase
             'status' => 'active',
         ]);
 
-        $url = "/listing/{$district->slug}/{$area->slug}/{$propertyType->slug}/{$propertySubtype->slug}/{$listing->slug}";
+        $url = "/listing/{$district->slug}/{$area->slug}/{$propertyType->slug}/{$listing->slug}/{$listing->id}";
         $response = $this->get($url);
         $response->assertStatus(200);
     }
@@ -152,7 +152,7 @@ class PublicPagesTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $url = "/listing/{$district->slug}/{$area->slug}/{$propertyType->slug}/{$propertySubtype->slug}/{$listing->slug}";
+        $url = "/listing/{$district->slug}/{$area->slug}/{$propertyType->slug}/{$listing->slug}/{$listing->id}";
         $response = $this->get($url);
         $response->assertStatus(404);
     }

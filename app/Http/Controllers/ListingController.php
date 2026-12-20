@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientCreditException;
 use App\Models\ContactUnlock;
-use App\Models\District;
 use App\Models\Favorite;
 use App\Models\Listing;
 use App\Models\ListingView;
@@ -41,39 +40,41 @@ class ListingController extends Controller
     }
 
     /**
-     * Show a single listing detail page.
+     * Show a single listing detail page (legacy route binding).
      *
-     * URL: /listing/{district:slug}/{area:slug}/{propertyType:slug}/{propertySubtype:slug}/{listing:slug}
+     * The public URL is handled by ListingUrlResolverController; this method is
+     * kept for backward compatibility with any direct route/call and resolves
+     * the listing by ID through the same canonical pipeline.
      */
-    public function show(District $district, $area, $propertyType, $propertySubtype, Listing $listing)
+    public function show(Request $request)
+    {
+        return app(\App\Http\Controllers\ListingUrlResolverController::class)($request);
+    }
+
+    /**
+     * Render the listing detail page for an already-resolved, published listing.
+     * Called by ListingUrlResolverController only when the request path is the
+     * listing's current canonical URL.
+     */
+    public function render(Request $request, Listing $listing)
     {
         if (! $listing->isPublished()) {
             abort(404);
         }
 
-        // Eager-load relationships needed for display and validation
-        $listing->load([
+        // The resolver already eager-loads these; keep the guard for any direct
+        // caller that passes a bare model.
+        $listing->loadMissing([
             'propertyType',
             'propertySubtype',
             'district.division',
             'area.district.division',
+            'division',
             'images',
             'features',
             'stats',
             'user.profile',
         ]);
-
-        // Validate that the URL slugs match the listing's actual relationships.
-        // This prevents access via stale/incorrect slugs while keeping SEO-friendly URLs.
-        if (
-            ! $listing->district || ! $listing->area || ! $listing->propertyType || ! $listing->propertySubtype ||
-            $listing->district->slug !== $district->slug ||
-            $listing->area->slug !== $area ||
-            $listing->propertyType->slug !== $propertyType ||
-            $listing->propertySubtype->slug !== $propertySubtype
-        ) {
-            abort(404);
-        }
 
         $this->listingService->recordView($listing);
 
@@ -110,7 +111,9 @@ class ListingController extends Controller
             ? $this->koifindWorkflow->restrictedRequestForListing($listing, Auth::user())
             : null;
 
-        return view('listings.show', compact('listing', 'contactUnlocked', 'isFavorited', 'relatedListings', 'unlockCost', 'walletBalance', 'koifindRestriction'));
+        $canonicalUrl = app(\App\Services\ListingUrlGenerator::class)->for($listing);
+
+        return view('listings.show', compact('listing', 'contactUnlocked', 'isFavorited', 'relatedListings', 'unlockCost', 'walletBalance', 'koifindRestriction', 'canonicalUrl'));
     }
 
     /**

@@ -26,8 +26,7 @@ class FunnelEventTest extends TestCase
         $owner = $this->verifiedUser();
         $listing = $this->publishedListing($owner);
 
-        $url = "/listing/{$listing->district->slug}/{$listing->area->slug}/{$listing->propertyType->slug}/{$listing->propertySubtype->slug}/{$listing->slug}";
-        $this->get($url)->assertOk();
+        $this->get($listing->getUrl())->assertOk();
 
         $event = FunnelEvent::where('stage', 'listing_view')->sole();
         $this->assertNotEmpty($event->session_hash);
@@ -65,8 +64,7 @@ class FunnelEventTest extends TestCase
             }
         });
 
-        $url = "/listing/{$listing->district->slug}/{$listing->area->slug}/{$listing->propertyType->slug}/{$listing->propertySubtype->slug}/{$listing->slug}";
-        $this->get($url)->assertOk();
+        $this->get($listing->getUrl())->assertOk();
 
         $this->assertSame(0, FunnelEvent::count());
     }
