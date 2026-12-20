@@ -503,4 +503,221 @@ class JobFeedTest extends TestCase
         $otherListing = $this->publishedListing($listingOwner);
         $this->assertNull($service->restrictedRequestForListing($otherListing, $seeker));
     }
+
+    public function test_homepage_job_feed_cards_are_auth_aware_and_links_are_updated(): void
+    {
+        $owner = $this->verifiedUser();
+        $job = $this->makeRequest($owner->id, [
+            'criteria' => ['bedrooms' => 3, 'type' => 'family'],
+            'bounty' => 1500,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Job Feed')
+            ->assertSee('3 Room For Family')
+            ->assertSee('EARN ৳600+ PER JOB')
+            ->assertSee('href="'.route('jobs.index').'"', false)
+            ->assertSee('href="'.route('dashboard.koifind.create').'"', false)
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertDontSee($job->getUrl(), false);
+
+        $this->actingAs($this->verifiedUser())
+            ->get('/')
+            ->assertOk()
+            ->assertSee($job->getUrl(), false);
+    }
+
+    public function test_public_jobs_index_lists_only_pending_jobs_with_guest_links(): void
+    {
+        $owner = $this->verifiedUser();
+        $fixed = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Fixed Bounty Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'bounty' => 1500,
+            'bounty_negotiable' => false,
+        ]);
+        $negotiable = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Negotiable Bounty Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+        $legacy = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Legacy Null Bounty Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'bounty' => null,
+            'bounty_negotiable' => false,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Assigned Hidden Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Completed Hidden Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'status' => KoifindRequest::STATUS_COMPLETED,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Cancelled Hidden Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'status' => KoifindRequest::STATUS_CANCELLED,
+        ]);
+
+        $this->get(route('jobs.index'))
+            ->assertOk()
+            ->assertSee('Fixed Bounty Job')
+            ->assertSee('1,500')
+            ->assertSee('Negotiable Bounty Job')
+            ->assertSee('Legacy Null Bounty Job')
+            ->assertSee('Negotiable')
+            ->assertSee('Login to view job details and apply.')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertDontSee('Assigned Hidden Job')
+            ->assertDontSee('Completed Hidden Job')
+            ->assertDontSee('Cancelled Hidden Job')
+            ->assertDontSee($fixed->getUrl(), false)
+            ->assertDontSee($negotiable->getUrl(), false)
+            ->assertDontSee($legacy->getUrl(), false);
+
+        $this->actingAs($this->verifiedUser())
+            ->get(route('jobs.index'))
+            ->assertOk()
+            ->assertSee($fixed->getUrl(), false)
+            ->assertSee($negotiable->getUrl(), false);
+    }
+
+    public function test_public_jobs_index_shows_empty_state(): void
+    {
+        $this->get(route('jobs.index'))
+            ->assertOk()
+            ->assertSee('No jobs found')
+            ->assertSee('Post a Request');
+    }
+
+    public function test_public_jobs_index_filters_and_sorts(): void
+    {
+        $owner = $this->verifiedUser();
+
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Lake View Flat', 'listing_type' => 'rent', 'bedrooms' => 3],
+            'preferred_area' => 'Gulshan',
+            'budget_min' => 10000,
+            'budget_max' => 15000,
+            'bounty' => 1500,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Budget Room', 'listing_type' => 'sale', 'bedrooms' => 1],
+            'preferred_area' => 'Mirpur',
+            'budget_min' => 3000,
+            'budget_max' => 5000,
+            'bounty' => 900,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Negotiable Villa', 'listing_type' => 'rent', 'bedrooms' => 4],
+            'preferred_area' => 'Gulshan',
+            'budget_min' => 20000,
+            'budget_max' => 30000,
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+        $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Notes Match Job', 'listing_type' => 'rent', 'bedrooms' => 2],
+            'notes' => 'Near the lake and park',
+            'preferred_area' => 'Banani',
+            'budget_min' => 8000,
+            'budget_max' => 12000,
+            'bounty' => 2000,
+        ]);
+
+        $this->get(route('jobs.index', ['q' => 'lake']))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Notes Match Job')
+            ->assertDontSee('Budget Room')
+            ->assertDontSee('Negotiable Villa');
+
+        $this->get(route('jobs.index', ['listing_type' => 'sale']))
+            ->assertOk()
+            ->assertSee('Budget Room')
+            ->assertDontSee('Lake View Flat');
+
+        $this->get(route('jobs.index', ['bedrooms' => 3]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertDontSee('Budget Room');
+
+        $this->get(route('jobs.index', ['area' => 'Gulshan']))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Negotiable Villa')
+            ->assertDontSee('Budget Room');
+
+        $this->get(route('jobs.index', ['min_budget' => 12000]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Negotiable Villa')
+            ->assertSee('Notes Match Job')
+            ->assertDontSee('Budget Room');
+
+        $this->get(route('jobs.index', ['max_budget' => 12000]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Budget Room')
+            ->assertSee('Notes Match Job')
+            ->assertDontSee('Negotiable Villa');
+
+        $this->get(route('jobs.index', ['min_bounty' => 1500]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Notes Match Job')
+            ->assertDontSee('Negotiable Villa')
+            ->assertDontSee('Budget Room');
+
+        $this->get(route('jobs.index', ['max_bounty' => 1500]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertSee('Budget Room')
+            ->assertDontSee('Notes Match Job')
+            ->assertDontSee('Negotiable Villa');
+
+        $this->get(route('jobs.index', ['sort' => 'bounty_high']))
+            ->assertOk()
+            ->assertSeeInOrder(['Notes Match Job', 'Lake View Flat', 'Budget Room']);
+
+        $this->get(route('jobs.index', ['sort' => 'bounty_low']))
+            ->assertOk()
+            ->assertSeeInOrder(['Budget Room', 'Lake View Flat', 'Notes Match Job']);
+
+        $this->get(route('jobs.index', [
+            'q' => 'lake',
+            'area' => 'Gulshan',
+            'min_bounty' => 1000,
+            'sort' => 'latest',
+        ]))
+            ->assertOk()
+            ->assertSee('Lake View Flat')
+            ->assertDontSee('Notes Match Job');
+    }
+
+    public function test_public_jobs_index_paginates_twelve_and_preserves_query_string(): void
+    {
+        $owner = $this->verifiedUser();
+
+        for ($i = 1; $i <= 13; $i++) {
+            $this->makeRequest($owner->id, [
+                'criteria' => ['title' => sprintf('Job %02d', $i), 'listing_type' => 'rent', 'bedrooms' => 2],
+                'preferred_area' => 'Dhanmondi',
+                'bounty' => 1000 + $i,
+            ]);
+        }
+
+        $response = $this->get(route('jobs.index', ['area' => 'Dhanmondi']));
+
+        $response->assertOk()->assertViewHas('jobs', function ($jobs) {
+            return $jobs->count() === 12
+                && $jobs->total() === 13
+                && $jobs->perPage() === 12;
+        });
+
+        $this->get(route('jobs.index', ['area' => 'Dhanmondi', 'page' => 2]))
+            ->assertOk()
+            ->assertSee('Job 01')
+            ->assertDontSee('Job 13');
+    }
 }

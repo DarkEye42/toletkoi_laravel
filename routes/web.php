@@ -85,6 +85,9 @@ Route::get('/search/map', [MapSearchController::class, 'index'])->name('search.m
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 Route::get('/listing/{district:slug}/{area:slug}/{propertyType:slug}/{propertySubtype:slug}/{listing:slug}', [ListingController::class, 'show'])->name('listings.show');
 
+// KoiFind Job Feed
+Route::get('/jobs', [JobFeedController::class, 'index'])->name('jobs.index');
+
 // KoiFind job detail (login required)
 Route::get('/jobs/{slug}/{koifindRequest}', [JobFeedController::class, 'show'])
     ->middleware(['auth', 'verified'])

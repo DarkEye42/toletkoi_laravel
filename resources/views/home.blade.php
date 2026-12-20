@@ -106,7 +106,7 @@
                     @foreach ([
                         ['icon' => 'search', 'title' => 'Search Property', 'text' => 'Find family, bachelor, office, or sublet spaces by area tailored to your budget.', 'cta' => 'Search Now', 'href' => route('search'), 'badge' => null],
                         ['icon' => 'add_home', 'title' => 'Post Your Property', 'text' => 'Publish your first listing completely free and connect with thousands of verified tenants.', 'cta' => 'Post For Free', 'href' => route('dashboard.listings.create'), 'badge' => 'Free Trail'],
-                        ['icon' => 'houseboat', 'title' => 'Order Home', 'text' => 'Looking for a specific rental? Tell us your requirements and let our experts find it for you.', 'cta' => 'Order Now', 'href' => route('dashboard.koifind.index'), 'badge' => 'Popular'],
+                        ['icon' => 'houseboat', 'title' => 'Order Home', 'text' => 'Looking for a specific rental? Tell us your requirements and let our experts find it for you.', 'cta' => 'Order Now', 'href' => route('dashboard.koifind.create'), 'badge' => 'Popular'],
                         ['icon' => 'payments', 'title' => 'Earn with Us', 'text' => 'Join our agent & referral network to generate extra income by listing or sharing properties.', 'cta' => 'Start Earning', 'href' => route('dashboard.invitations.index'), 'badge' => 'New'],
                     ] as $service)
                         <div class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex flex-col hover:shadow-sm transition-all">
@@ -163,7 +163,7 @@
                             <div class="order-stat-divider"></div>
                             <div><p class="font-bold text-white" style="font-size: 1.25rem; font-weight: 700;">Guaranteed</p><p class="text-[10px] tracking-wide text-white/70">REFUND POLICY</p></div>
                         </div>
-                        <a href="{{ route('dashboard.koifind.index') }}" class="inline-block mt-6 bg-white text-primary-dark font-bold text-sm rounded-full px-6 py-2.5">Order Now →</a>
+                        <a href="{{ route('dashboard.koifind.create') }}" class="inline-block mt-6 bg-white text-primary-dark font-bold text-sm rounded-full px-6 py-2.5">Order Now →</a>
                     </div>
                     <div class="space-y-3 ">
                         @foreach ([
@@ -190,23 +190,17 @@
                     <div class="section-head justify-center text-center">
                         <div>
                             <h2 class="section-title">Job Feed</h2>
-                            <p class="section-subtitle">FILL RENTAL REQUESTS &amp; GET PAID QUICKLY [EARN 500 BDT PER JOB]</p>
+                            <p class="section-subtitle">FILL RENTAL REQUESTS &amp; GET PAID QUICKLY [EARN ৳600+ PER JOB]</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         @foreach ($jobFeed as $job)
-                            <a href="{{ route('dashboard.koifind.index') }}" class="border border-[#e2e8f0] rounded-xl overflow-hidden hover:shadow-sm transition-all bg-white">
-                                <div class="h-28 bg-[#0f172a] text-white flex items-center justify-center text-center px-3">
-                                    <span class="font-bold leading-snug">{{ $job->title ?: 'Rental Request' }}</span>
-                                </div>
-                                <div class="p-3">
-                                    <p class="text-[11px] text-[#334155]">Need From: {{ $job->need_from }}</p>
-                                    <p class="text-[11px] text-[#334155]">Budget: {{ $job->budget ? number_format((float) $job->budget) . ' BDT' : 'Negotiable' }}</p>
-                                </div>
-                            </a>
+                            <x-jobs.card :job="$job" />
                         @endforeach
                     </div>
-                    <a href="{{ route('dashboard.koifind.index') }}" class="inline-block mt-4 text-[11px] font-bold text-primary hover:text-primary-dark underline underline-offset-4">See More Jobs</a>
+                    <div class="text-center">
+                        <a href="{{ route('jobs.index') }}" class="inline-block mt-4 text-[11px] font-bold text-primary hover:text-primary-dark underline underline-offset-4">See More Jobs</a>
+                    </div>
                 </div>
             </section>
         @endif

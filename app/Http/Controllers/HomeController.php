@@ -6,13 +6,12 @@ use App\Models\Area;
 use App\Models\BlogPost;
 use App\Models\District;
 use App\Models\Division;
+use App\Models\KoifindRequest;
 use App\Models\Listing;
 use App\Models\PropertyType;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
@@ -67,21 +66,11 @@ class HomeController extends Controller
         $jobFeed = collect();
 
         if (Schema::hasTable('koifind_requests')) {
-            $jobFeed = DB::table('koifind_requests')
-                ->where('status', 'pending')
-                ->latest()
+            $jobFeed = KoifindRequest::query()
+                ->where('status', KoifindRequest::STATUS_PENDING)
+                ->latest('id')
                 ->limit(12)
-                ->get()
-                ->map(function ($job) {
-                    $criteria = is_string($job->criteria ?? null) ? (json_decode($job->criteria, true) ?: []) : ($job->criteria ?? []);
-
-                    return (object) [
-                        'id' => $job->id,
-                        'title' => trim(($criteria['bedrooms'] ?? '').' Room For '.ucfirst($criteria['type'] ?? $criteria['listing_type'] ?? 'Family')),
-                        'need_from' => $job->preferred_date ? Carbon::parse($job->preferred_date)->format('F Y') : 'Anytime',
-                        'budget' => $job->budget_max ?? $criteria['budget_max'] ?? $criteria['max_budget'] ?? null,
-                    ];
-                });
+                ->get();
         }
 
         $categoryGroups = [
