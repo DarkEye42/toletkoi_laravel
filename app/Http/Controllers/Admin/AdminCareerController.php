@@ -7,6 +7,7 @@ use App\Models\JobApplication;
 use App\Models\JobOpening;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -14,6 +15,8 @@ class AdminCareerController extends Controller
 {
     public function index(): View
     {
+        $this->ensureTableExists('job_openings');
+
         return view('admin.careers.index', [
             'openings' => JobOpening::orderBy('sort_order')->orderBy('id')->paginate(20),
         ]);
@@ -55,6 +58,8 @@ class AdminCareerController extends Controller
 
     public function applications(): View
     {
+        $this->ensureTableExists('job_applications');
+
         return view('admin.careers.applications', [
             'applications' => JobApplication::with('jobOpening')->latest()->paginate(20),
         ]);
@@ -100,5 +105,10 @@ class AdminCareerController extends Controller
         }
 
         return $slug;
+    }
+
+    private function ensureTableExists(string $table): void
+    {
+        abort_unless(Schema::hasTable($table), 404);
     }
 }

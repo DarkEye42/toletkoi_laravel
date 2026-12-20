@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AdminTestimonialController extends Controller
 {
     public function index(): View
     {
+        abort_unless(Schema::hasTable('testimonials'), 404);
+
         return view('admin.testimonials.index', [
             'testimonials' => Testimonial::orderBy('sort_order')->orderBy('id')->paginate(20),
         ]);

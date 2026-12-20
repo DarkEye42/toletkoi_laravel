@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobOpening;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class CareerController extends Controller
@@ -12,20 +13,27 @@ class CareerController extends Controller
     public function index(): View
     {
         return view('careers.index', [
-            'openings' => JobOpening::published()->get(),
+            'openings' => Schema::hasTable('job_openings')
+                ? JobOpening::published()->get()
+                : collect(),
         ]);
     }
 
-    public function show(JobOpening $opening): View
+    public function show(string $opening): View
     {
+        $opening = $this->resolveOpening($opening);
+
         abort_unless($opening->is_published, 404);
 
         return view('careers.show', compact('opening'));
     }
 
-    public function apply(Request $request, JobOpening $opening): RedirectResponse
+    public function apply(Request $request, string $opening): RedirectResponse
     {
+        $opening = $this->resolveOpening($opening);
+
         abort_unless($opening->is_published, 404);
+        abort_unless(Schema::hasTable('job_applications'), 404);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -50,5 +58,12 @@ class CareerController extends Controller
         ]);
 
         return back()->with('success', 'Application submitted. Thank you!');
+    }
+
+    private function resolveOpening(string $slug): JobOpening
+    {
+        abort_unless(Schema::hasTable('job_openings'), 404);
+
+        return JobOpening::where('slug', $slug)->firstOrFail();
     }
 }
