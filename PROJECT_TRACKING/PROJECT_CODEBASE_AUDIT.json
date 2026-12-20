@@ -1,5 +1,14 @@
 {
-  "audit_date": "2026-12-08",
+  "audit_date": "2026-12-20",
+  "latest_update": {
+    "feature": "KoiFind Job Feed",
+    "status": "IMPLEMENTED",
+    "test_passed": 442,
+    "assertions": 1900,
+    "pint": "passed",
+    "scheduler": "koifind:auto-cancel-overdue",
+    "deferred": ["hunter payout/escrow ledger", "secret rotation and .env.bak history purge"]
+  },
   "project": {
     "name": "ToLetKoi",
     "domain": "https://toletkoi.com",
@@ -59,7 +68,7 @@
     "favorites": "IMPLEMENTED",
     "credits_and_wallet": "PARTIAL",
     "contact_unlock": "PARTIAL",
-    "koifind": "BROKEN",
+    "koifind": "IMPLEMENTED",
     "rental_agreements": "DOCUMENTED_ONLY",
     "cms_and_blog": "IMPLEMENTED",
     "admin_dashboard": "IMPLEMENTED",

@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-20 — KoiFind Job Feed Implementation Complete
+
+- Added public `/jobs` index/detail and verified-hunter applications with completion dates and negotiated or fixed bounties.
+- Added the `koifind_applications` table and bounty fields on `koifind_requests`; `KoifindWorkflowService` owns assignment, acceptance, cancellation, completion, candidate submission and overdue auto-cancellation.
+- Added `/dashboard/koifind/post|posts|offers|{request}` pages plus owner accept/reject/cancel/complete/contact-hunter/bounty checkout actions.
+- Added permission-gated admin controls for applications, assignment, status, bounty and deletion under `manage koifind requests` / `assign agents`.
+- Bounty payments use `PaymentTransaction` type `bounty` and `RevenueEntry` source `bounty`; fulfillment is idempotent and unlocks candidate-listing owner contacts via `koifind_bounty` contact unlock rows.
+- Unpaid owners' candidates are blocked from listing contact unlock and owner conversation start. Assigned hunters and unrelated users are unaffected.
+- Added `koifind:auto-cancel-overdue`, scheduled daily at `00:10`; the Laravel scheduler must run for overdue cancellation.
+- Verification: full suite **442 passed / 1900 assertions**; `vendor/bin/pint --test` passes; 8 feature commits landed from `b6fd2f1` through `360b50c`.
+- Deferred: hunter payout/escrow ledger and secret-history purge/rotation remain future work.
+
 ## 1. Tech Stack & Codebase Analysis
 
 | Item | Value |

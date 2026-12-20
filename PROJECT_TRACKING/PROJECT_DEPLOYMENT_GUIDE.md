@@ -112,7 +112,7 @@ Since Supervisor is unavailable on shared hosting, configure two cron jobs in cP
    ```cron
    * * * * * cd /home/<user>/toletkoi && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
    ```
-   Runs `listings:send-expiry-reminders` (09:00 Asia/Dhaka), `listings:expire` (00:05 Asia/Dhaka), and `listings:archive-expired` (02:30 Asia/Dhaka).
+   Runs `listings:send-expiry-reminders` (09:00 Asia/Dhaka), `listings:expire` (00:05 Asia/Dhaka), `listings:archive-expired` (02:30 Asia/Dhaka), and `koifind:auto-cancel-overdue` (00:10 Asia/Dhaka).
 2. **Database Queue Worker (every minute, non-overlapping):**
    ```cron
    * * * * * cd /home/<user>/toletkoi && /usr/local/bin/php artisan queue:work --stop-when-empty --tries=3 --max-time=50 >> /dev/null 2>&1
@@ -132,3 +132,12 @@ Since Supervisor is unavailable on shared hosting, configure two cron jobs in cP
   gunzip < backup_YYYY-MM-DD_HHMM.sql.gz | mysql -u "$DB_USERNAME" -p"$DB_PASSWORD" "$DB_DATABASE"
   ```
 - **Rollback Plan:** Put app in maintenance mode (`php artisan down`), restore DB backup, check out previous release tag, run `php artisan optimize:clear` and re-warm caches, then `php artisan up`.
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

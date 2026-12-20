@@ -2,6 +2,15 @@
 
 **Last Updated:** 2026-12-10 (Phase 05 growth/funnel/verification remainder complete)
 
+## 2026-12-20 — KoiFind Job Feed Complete
+
+- Implemented public jobs, application offers, hunter candidate submissions, owner acceptance, bounty checkout, contact gating, auto-cancellation and full admin controls.
+- Full suite verified: **442 passed / 1900 assertions**.
+- Pint: `vendor\bin\pint --test` passes.
+- Scheduler: `koifind:auto-cancel-overdue` runs daily at `00:10` in `routes/console.php`.
+- Payment: bounty transactions/revenue are implemented; the hunter payout/escrow ledger is deferred.
+- Secret rotation and `.env.bak` history purge remain deferred.
+
 ## Latest: Phase 05 Growth/Funnel/Verification Complete (2026-12-10)
 
 ### Verified

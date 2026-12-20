@@ -71,3 +71,12 @@
 - SSLCommerz is force-disabled in production unless `SSLCOMMERZ_VERIFIED=true` and `SSLCOMMERZ_SANDBOX=false`; see `App\Payments\Gateways\SslCommerzGateway::isAvailable()`.
 - **Gap (`SEC-002`):** `BARIKOI_API_KEY` is currently serialized into every Blade HTML response via `window.BARIKOI_CONFIG` and `GET /api/maps/config`. Rotate the key first, then move map config to a restricted/proxy endpoint.
 - **Gap (`SEC-007`):** `barryvdh/laravel-debugbar` should be in `require-dev` so `composer install --no-dev` excludes it in production.
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

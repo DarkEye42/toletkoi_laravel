@@ -72,3 +72,12 @@
 - Listing feature filters UI (DB flags exist; search exposure incomplete).
 - Organization management UI (Phase 07).
 - Full-repo Pint clean-up pass.
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

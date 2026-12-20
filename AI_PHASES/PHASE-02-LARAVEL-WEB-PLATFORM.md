@@ -153,3 +153,11 @@ Provide a working production web platform with:
 - docs
 
 Admin Dashboard is excluded from this phase.
+
+
+## 2026-12-20 — KoiFind Job Feed implementation update
+
+The KoiFind Job Feed is complete for the web platform: public /jobs, verified-hunter applications, completion-date offers, negotiable/fixed bounty handling, owner acceptance, candidate submissions, bounty payment and candidate-owner contact gating, overdue auto-cancel scheduling, and admin controls.
+
+Full verification is green at **442 passed / 1900 assertions**, and Pint passes. Remaining work: hunter payout/escrow ledger, scheduler operations monitoring, live gateway verification, and deferred secret rotation/history purge.
+

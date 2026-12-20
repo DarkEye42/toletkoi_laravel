@@ -225,3 +225,12 @@ Execute immediately in **Phase 0 Stabilization** before Phase 1 feature expansio
 4. Fix `RegisterController`, `AdminUserSeeder`, `ToLetKoiDemoSeeder`, `User::getPrimaryRole()`, `AdminUserController`, and `RoleChangeLog` so `user_roles` and `model_has_roles` stay synchronized and `Role` imports `Spatie\Permission\Models\Role`.
 5. Implement email verification routes (`verification.notice`, `verification.verify`, `verification.send`) cleanly so newly registered users are never hit with a 500 error.
 6. Fix `setting()` cache invalidation, `CreditService` ledger/wallet totals, `SearchService` SQLite distance sorting, `layouts/dashboard.blade.php` role display, and `dashboard/listings/index.blade.php` empty buttons.
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

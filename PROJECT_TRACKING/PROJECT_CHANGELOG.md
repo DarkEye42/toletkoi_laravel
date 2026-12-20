@@ -1,3 +1,11 @@
+## 2026-12-20
+### KoiFind Job Feed — implementation complete
+- Added `b6fd2f1` schema and bounty/application migrations, `03e189d` workflow service and overdue auto-cancel, `92f7ac9` dashboard split, `6ac4497` owner application review and hunter contact, `aad197a` public jobs/homepage feed, `0a534c0` gated detail/apply/candidates, `3afe00c` bounty payment/contact gating, and `360b50c` admin controls.
+- Added public `/jobs`, authenticated job detail/apply/candidate routes, `/dashboard/koifind/*`, and permission-gated `/admin/koifind/*` routes.
+- Added bounty payment fulfilment with idempotent `koifind_bounty` contact unlocks and platform-revenue recording.
+- Verified full suite: **442 passed / 1900 assertions**. Pint passes.
+- Deferred: hunter payout/escrow ledger and secret-history purge.
+
 ## 2026-12-10
 ### Full-project audit hardening
 - Removed tracked debug scripts, DB dumps, test-output dumps and `.env.bak` from the repo root; moved `home.html`/`dash.html` snapshots to `design_ref/`.

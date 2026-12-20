@@ -1,6 +1,13 @@
 # ToLetKoi - Database
 
-**Last Updated:** 2026-09-15
+**Last Updated:** 2026-12-20
+
+## 2026-12-20 — KoiFind Job Feed schema
+- Migration: `2026_12_20_000001_add_koifind_job_feed_workflow_tables.php`.
+- `koifind_requests` gains `bounty`, `bounty_negotiable`, `bounty_paid_at`, `paid_bounty_amount`, `bounty_payment_id` and `cancelled_at`.
+- New `koifind_applications` table: request/user foreign keys, message, offered bounty, completion date, status, unique request/user pair and request/status index.
+- Models: `KoifindApplication`, updated `KoifindRequest`, `User::koifindApplications()`.
+- Bounty fulfilment creates `contact_unlocks` rows with `contact_type = koifind_bounty` and `credits_used = 0`.
 
 ## Demo Seed Verification [VERIFIED]
 - Seeder: `database/seeders/ToLetKoiDemoSeeder.php`, registered by `DatabaseSeeder.php`.
@@ -134,3 +141,12 @@
 | SiteSettingSeeder | 10+ | Site name, contact info, SEO defaults, social links |
 | DatabaseSeeder | Calls all | Master seeder that runs all above |
 | ToLetKoiDemoSeeder | 30 listings plus related records | Idempotent synthetic users, marketplace, activity, credits, CMS/blog, services, organizations, tenants, and subscription data |
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

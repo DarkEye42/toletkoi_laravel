@@ -2,6 +2,15 @@
 
 **Last Updated:** 2026-12-10 (Phase 05 growth/funnel/verification remainder complete)
 
+## 2026-12-20 — Current Priority Update
+
+The KoiFind Job Feed implementation is complete and verified. Remaining priorities:
+1. Design and implement hunter payout/escrow ledger semantics and payout reporting.
+2. Configure and monitor Laravel scheduler execution for `koifind:auto-cancel-overdue`.
+3. Complete live gateway credentials and callback verification for bounty, credits, subscriptions and promotions.
+4. Rotate previously exposed secrets and purge sensitive `.env.bak` history when explicitly approved.
+5. Continue physical verification workflow and remaining Phase 07 rental/property-management scope.
+
 ## Latest: Phase 05 Growth/Funnel/Verification Remainder [COMPLETE]
 
 ### Delivered

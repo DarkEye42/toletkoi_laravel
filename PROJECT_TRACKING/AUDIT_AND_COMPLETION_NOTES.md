@@ -38,3 +38,12 @@
 | Payments | Manual (admin-confirmed), fake signed callbacks (local), SSLCommerz config-gated (not live-verified). Products: credits, subscriptions, listing promotions, paid verification tiers. |
 | Growth | Referral rewards (50 credits), promo codes (percent/fixed), UTM first-touch + per-event last-touch, funnel conversion analytics. |
 | Trust | Document KYC (free), paid tiers, phone OTP, self-declaration gate, verified badge, physical tier (agent workflow Phase 06). |
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

@@ -797,3 +797,12 @@ Architecture:
 - **Decision:** Deliver three independent modules on the existing payment spine: growth (referrals/promos/UTM), critical-funnel analytics (`funnel_events`), and paid KYC tiers. Promo redemption uses reserve -> confirm/apply -> release. KYC uses five tiers (phone BDT 0, tenant/owner BDT 149, property BDT 399, physical BDT 699) plus free documents; an approved self-declaration gates the verified badge. Contribution margin = net revenue - referral reward cost - applied promo discount cost.
 - **Context:** Free NID/document verification must remain bit-for-bit; funnel events include anonymous visitors so they cannot live in `activity_logs`; rewards/discounts must be idempotent and auditable.
 - **Status:** Active
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

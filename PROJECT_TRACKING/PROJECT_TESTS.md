@@ -1,3 +1,15 @@
+## 2026-12-20 — KoiFind Job Feed verification
+### Commands
+- `php artisan test` — **442 passed / 1900 assertions**.
+- `vendor\bin\pint --test` — passed.
+- Targeted KoiFind + Job Feed run — **67 passed / 644 assertions**.
+- Admin controls — **9 passed / 130 assertions**.
+
+### Coverage
+- `KoiFindTest` — 35 tests covering schema/workflow, dashboard, public detail/apply/candidates, payment and contact gating, and admin controls.
+- `JobFeedTest` — 32 tests covering public index/detail, application validation, candidate submission, payment and contact restrictions.
+- `HomepageDynamicSectionsTest` — remains green with the Job Feed homepage section.
+
 ## 2026-12-10 (Phase 05 growth/funnel/verification completion) — VERIFIED
 ### Commands
 - `php artisan test` — **373 passed, 1245 assertions**.

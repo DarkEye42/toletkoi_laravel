@@ -25,3 +25,12 @@
 4. **Admin Settings & Category Management:** Admin UI/controllers/routes for `site_settings` (configurable listing duration, unlock cost, max images, launch geography, site info, SEO) and `property_types` / `property_subtypes` management.
 5. **Notifications & Safe Monetization Guards:** Add `'database'` channel to Phase 1 notifications + dashboard notification bell/list; guard mock credit/subscription purchase endpoints cleanly until Phase 2 payment gateways are configured.
 6. **Comprehensive Phase 1 Automated Tests & Verification:** Add feature/unit tests covering every Phase 0/1 fix and §36 requirement, run `php artisan test` + `npm run build`, and synchronize all `PROJECT_TRACKING/` files.
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+

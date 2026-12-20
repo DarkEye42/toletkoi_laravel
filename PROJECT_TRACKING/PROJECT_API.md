@@ -1,5 +1,12 @@
 # ToLetKoi - API Documentation
-**Last Updated:** 2026-09-16
+**Last Updated:** 2026-12-20
+
+## 2026-12-20 — KoiFind routes and payment
+- Public: `GET /jobs`, `GET /jobs/{slug}/{koifindRequest}`, `POST /jobs/{koifindRequest}/apply`, `POST /jobs/{koifindRequest}/candidates`.
+- Dashboard: `/dashboard/koifind/post|posts|offers|{request}` plus accept/reject/cancel/complete/contact-hunter/bounty checkout routes.
+- Admin: `/admin/koifind` index/show plus accept/reject/assign/status/bounty/delete mutations; mutations require `manage koifind requests` or `assign agents`.
+- Payment: `PaymentTransaction::TYPE_BOUNTY = bounty`; bounty fulfilment is idempotent and records `RevenueEntry::BOUNTY = bounty`.
+- Schedule: `koifind:auto-cancel-overdue` runs daily at `00:10` and requires the Laravel scheduler cron.
 ## Barikoi Map Proxy Routes (verified live 2026-09-16)
 
 All routes defined in `routes/web.php` under the `api/maps/` prefix and handled by
@@ -278,3 +285,12 @@ All routes defined in `routes/web.php`, returning JSON for frontend AJAX calls.
 | GET | /dashboard/koifind/{id} | KoiFindController@show | KoiFind detail |
 | GET | /dashboard/verification | VerificationController@index | Verification status |
 | POST | /dashboard/verification/submit | VerificationController@submit | Submit verification |
+
+
+## 2026-12-20 - KoiFind implementation status
+
+- KoiFind Job Feed is implemented end-to-end: public /jobs, authenticated application/candidate flow, dashboard owner actions, bounty checkout/contact gating, and permission-gated admin controls.
+- Migration: 2026_12_20_000001_add_koifind_job_feed_workflow_tables.php adds bounty fields to koifind_requests and creates koifind_applications.
+- Verification: **442 tests passed / 1900 assertions**; endor\bin\pint --test passes.
+- Deferred: hunter payout/escrow ledger; secret rotation and .env.bak history purge.
+
