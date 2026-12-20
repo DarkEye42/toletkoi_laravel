@@ -25,6 +25,7 @@ return [
             'store_id' => env('SSLCOMMERZ_STORE_ID'),
             'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
             'sandbox' => (bool) env('SSLCOMMERZ_SANDBOX', true),
+            'verified' => (bool) env('SSLCOMMERZ_VERIFIED', false),
             'fee_percent' => (float) env('SSLCOMMERZ_FEE_PERCENT', 2.5),
             'fee_fixed' => (float) env('SSLCOMMERZ_FEE_FIXED', 0),
         ],

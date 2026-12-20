@@ -130,6 +130,58 @@ class PaymentGatewayTest extends TestCase
         $this->assertFalse(app(GatewayManager::class)->driver('sslcommerz')->isAvailable());
     }
 
+    public function test_sslcommerz_sandbox_can_run_outside_production_without_verification_flag(): void
+    {
+        config()->set('payments.gateways.sslcommerz', array_merge(
+            config('payments.gateways.sslcommerz'),
+            [
+                'enabled' => true,
+                'store_id' => 'sandbox-store',
+                'store_password' => 'sandbox-password',
+                'sandbox' => true,
+                'verified' => false,
+            ]
+        ));
+
+        $this->assertTrue(app(GatewayManager::class)->driver('sslcommerz')->isAvailable());
+    }
+
+    public function test_sslcommerz_is_blocked_in_production_until_verified_and_live(): void
+    {
+        $originalEnv = $this->app['env'];
+        $this->app['env'] = 'production';
+
+        try {
+            config()->set('payments.gateways.sslcommerz', array_merge(
+                config('payments.gateways.sslcommerz'),
+                [
+                    'enabled' => true,
+                    'store_id' => 'live-store',
+                    'store_password' => 'live-password',
+                    'sandbox' => false,
+                    'verified' => false,
+                ]
+            ));
+
+            $manager = app(GatewayManager::class);
+            $gateway = $manager->driver('sslcommerz');
+
+            $this->assertFalse($gateway->isAvailable());
+            $this->assertNotContains('sslcommerz', array_keys($manager->available()));
+
+            config()->set('payments.gateways.sslcommerz.verified', true);
+
+            $this->assertTrue($gateway->isAvailable());
+            $this->assertContains('sslcommerz', array_keys($manager->available()));
+
+            config()->set('payments.gateways.sslcommerz.sandbox', true);
+
+            $this->assertFalse($gateway->isAvailable());
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
+    }
+
     public function test_fake_gateway_verifies_signed_callback(): void
     {
         $payment = $this->makePendingPayment();

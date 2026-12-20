@@ -18,9 +18,20 @@ class SslCommerzGateway implements PaymentGateway
 
     public function isAvailable(): bool
     {
-        return (bool) config('payments.gateways.sslcommerz.enabled', false)
-            && filled(config('payments.gateways.sslcommerz.store_id'))
-            && filled(config('payments.gateways.sslcommerz.store_password'));
+        $config = config('payments.gateways.sslcommerz', []);
+
+        if (! ($config['enabled'] ?? false)
+            || blank($config['store_id'] ?? null)
+            || blank($config['store_password'] ?? null)) {
+            return false;
+        }
+
+        if (app()->environment('production')) {
+            return (bool) ($config['verified'] ?? false)
+                && ! (bool) ($config['sandbox'] ?? true);
+        }
+
+        return true;
     }
 
     public function initiate(PaymentTransaction $transaction): PaymentInitiation
