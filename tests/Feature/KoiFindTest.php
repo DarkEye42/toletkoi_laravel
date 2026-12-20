@@ -326,6 +326,8 @@ class KoiFindTest extends TestCase
             ->get(route('dashboard.profile.edit'))
             ->assertOk()
             ->assertSee('KoiFind')
+            ->assertSee('aria-controls="koifind-submenu"', false)
+            ->assertSee('koifindOpen', false)
             ->assertSee('Post Request')
             ->assertSee('My Posts')
             ->assertSee('Manage Offers')

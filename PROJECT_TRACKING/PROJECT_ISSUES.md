@@ -2,6 +2,13 @@
 
 **Last Updated:** 2026-12-08 (Phase 0 hardening)
 
+## Resolved in 2026-12-20 (Dashboard Sidebar)
+### ISSUE-KF-002: KoiFind Sidebar Links Not Grouped
+- **Severity:** Medium / **Priority:** Medium / **Status:** Resolved
+- **Description:** `/dashboard` rendered Post Request, My Posts, and Manage Offers as separate sibling entries below the KoiFind label instead of as a parent/child dropdown.
+- **Resolution:** Updated `resources/views/layouts/dashboard.blade.php` to use an Alpine-controlled `KoiFind` button with `aria-controls`, `aria-expanded`, and a collapsed submenu for the three child routes. KoiFind automatically opens on KoiFind dashboard routes.
+- **Verification:** Blade cache passes and the dashboard sidebar test asserts the parent control and all child routes.
+
 ## Resolved in 2026-12-20 (Runtime Migration)
 ### ISSUE-KF-001: Live MySQL Missing KoiFind Application/Bounty Schema
 - **Severity:** High / **Priority:** High / **Status:** Resolved

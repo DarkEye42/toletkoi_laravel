@@ -20,7 +20,8 @@
     @endif
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="h-full bg-gray-50 antialiased font-sans" x-data="{ sidebarOpen: false }">
+<body class="h-full bg-gray-50 antialiased font-sans"
+      x-data="{ sidebarOpen: false, koifindOpen: {{ request()->routeIs('dashboard.koifind.*') ? 'true' : 'false' }} }">
 
     {{-- Mobile Sidebar Overlay --}}
     <div x-show="sidebarOpen" class="fixed inset-0 z-40 bg-black/50 lg:hidden" @click="sidebarOpen = false" x-transition style="display: none;"></div>
@@ -95,28 +96,50 @@
                                     $active = request()->routeIs($item['active'] ?? $item['route'] ?? '') || request()->is($item['route'] ?? '');
                                     $href = $item['route'] === '#' ? '#' : route($item['route']);
                                 @endphp
-                                <li>
-                                    <a href="{{ $href }}"
-                                       class="flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors
-                                           {{ $active ? 'text-primary bg-blue-50 border-r-4 border-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary' }}">
-                                        <i class="material-icons text-lg {{ $active ? 'text-primary' : 'text-gray-400 group-hover:text-primary' }}">{{ $item['icon'] }}</i>
-                                        <span>{{ $item['label'] }}</span>
-                                    </a>
-                                </li>
                                 @if(!empty($item['children']))
-                                    @foreach($item['children'] as $child)
-                                        @php
-                                            $childActive = request()->routeIs($child['route']);
-                                        @endphp
-                                        <li>
-                                            <a href="{{ route($child['route']) }}"
-                                               class="flex items-center gap-3 py-2 pl-12 pr-6 text-xs font-medium transition-colors
-                                                   {{ $childActive ? 'text-primary bg-blue-50/70 border-r-4 border-primary' : 'text-gray-500 hover:bg-gray-50 hover:text-primary' }}">
-                                                <i class="material-icons text-base {{ $childActive ? 'text-primary' : 'text-gray-400' }}">{{ $child['icon'] }}</i>
-                                                <span>{{ $child['label'] }}</span>
-                                            </a>
-                                        </li>
-                                    @endforeach
+                                    <li>
+                                        <button type="button"
+                                                @click="koifindOpen = !koifindOpen"
+                                                :aria-expanded="koifindOpen ? 'true' : 'false'"
+                                                aria-controls="koifind-submenu"
+                                                class="flex w-full items-center gap-3 px-6 py-3 text-sm font-medium transition-colors
+                                                    {{ $active ? 'text-primary bg-blue-50 border-r-4 border-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary' }}">
+                                            <i class="material-icons text-lg {{ $active ? 'text-primary' : 'text-gray-400 group-hover:text-primary' }}">{{ $item['icon'] }}</i>
+                                            <span class="flex-1 text-left">{{ $item['label'] }}</span>
+                                            <i class="material-icons text-lg text-gray-400 transition-transform duration-200"
+                                               :class="koifindOpen ? 'rotate-180' : ''">expand_more</i>
+                                        </button>
+                                        <ul id="koifind-submenu"
+                                            x-show="koifindOpen"
+                                            x-cloak
+                                            x-transition:enter="transition ease-out duration-150"
+                                            x-transition:enter-start="opacity-0 -translate-y-1"
+                                            x-transition:enter-end="opacity-100 translate-y-0"
+                                            class="pb-1">
+                                            @foreach($item['children'] as $child)
+                                                @php
+                                                    $childActive = request()->routeIs($child['route']);
+                                                @endphp
+                                                <li>
+                                                    <a href="{{ route($child['route']) }}"
+                                                       class="flex items-center gap-3 py-2 pl-12 pr-6 text-xs font-medium transition-colors
+                                                           {{ $childActive ? 'text-primary bg-blue-50/70 border-r-4 border-primary' : 'text-gray-500 hover:bg-gray-50 hover:text-primary' }}">
+                                                        <i class="material-icons text-base {{ $childActive ? 'text-primary' : 'text-gray-400' }}">{{ $child['icon'] }}</i>
+                                                        <span>{{ $child['label'] }}</span>
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </li>
+                                @else
+                                    <li>
+                                        <a href="{{ $href }}"
+                                           class="flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors
+                                               {{ $active ? 'text-primary bg-blue-50 border-r-4 border-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary' }}">
+                                            <i class="material-icons text-lg {{ $active ? 'text-primary' : 'text-gray-400 group-hover:text-primary' }}">{{ $item['icon'] }}</i>
+                                            <span>{{ $item['label'] }}</span>
+                                        </a>
+                                    </li>
                                 @endif
                             @endforeach
                         </ul>
