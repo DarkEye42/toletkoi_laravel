@@ -2,15 +2,18 @@
 
 > Status at creation: Phases 01–05 complete locally (see `AUDIT_AND_COMPLETION_NOTES.md`).
 > These phases are **future work** — do not start until explicitly scheduled.
+>
+> **Execution gate (enforced 2026-12-20):** Phase 07 must not start until every Phase 06 exit criterion below is met and verified. Phase 08 and Phase 09 follow the same rule — complete the previous phase first.
 
 ---
 
 ## Phase 06 — Trust, AI, KoiFind & Rental Workflow
 
-1. **KoiFind stabilization (first)**
-   - Align `KoifindRequest` / `KoifindCandidate` / `KoifindShortlist` models with the real `koifind_*` migration schema (or migrate schema to models — decide one canonical shape).
-   - Fix `KoiFindController` fields/status values to match schema.
-   - Add feature tests: create request → agent submits candidate → shortlist → status transitions.
+1. **KoiFind stabilization (first)** — completed 2026-12-20
+   - Done: `KoifindRequest` / `KoifindCandidate` / `KoifindShortlist` aligned with the canonical `koifind_*` schema (`criteria` JSON, enum statuses, `budget_min/max`, `preferred_area`, `preferred_date`, `notes`; candidates with `description/price/address/lat/lng/images/status`; shortlists with `name/notes`).
+   - Done: `KoiFindController`, `KoiFindRequest`, and dashboard index/show views updated; ownership enforced (403); conditional `budget_max >= budget_min` validation; schema guard (`Schema::hasTable`).
+   - Done: `tests/Feature/KoiFindTest.php` (9 tests, 40 assertions) covers create, validation, index scoping, show/IDOR, candidate rendering, scopes, and shortlists.
+   - Remaining for Phase 06: agent-side candidate submission UI/API, customer shortlist approval, and full status-transition workflow (`pending → assigned → in_progress → completed/cancelled`).
 2. **Order Home / assisted search hardening**
    - Agent assignment queue, candidate submission, customer shortlist approval.
    - 7-day SLA tracking, SMS updates (reuse `PhoneVerificationService` patterns / SMS drivers).
@@ -25,7 +28,20 @@
    - Tenant application flow, landlord review, agreement generation/signing records.
    - Verification prerequisites (paid tiers + self-declaration) enforced where required.
 
-## Phase 07 — Property Management SaaS
+### Phase 06 exit criteria (blocking gate for Phase 07)
+
+- [x] KoiFind models/controller/views aligned to `koifind_*` schema with feature tests (`tests/Feature/KoiFindTest.php`).
+- [ ] Agent assignment queue, candidate submission, customer shortlist approval, and status-transition tests.
+- [ ] Physical verification workflow (visit scheduling, report, photos, admin approval).
+- [ ] Funnel stages `visit` and `rental` instrumented and tested.
+- [ ] Rental application + agreement flow with authorization tests.
+- [ ] Agent earnings/payout ledger for fulfilled KoiFind jobs.
+- [ ] Every new optional-module query guarded with `Schema::hasTable` (homepage, careers, admin modules).
+- [ ] Full test suite green and touched files Pint-clean.
+
+**Do not begin Phase 07 until all boxes above are checked.** Update this section when each criterion lands.
+
+## Phase 07 — Property Management SaaS (BLOCKED until Phase 06 exit criteria pass)
 
 1. Organizations/buildings/units/tenants management UI (schema/demo data exist).
 2. Rent collection: schedules, payments, receipts, due reminders (SMS/email).
@@ -41,7 +57,7 @@
 
 ## Phase 09 — QA, Security & Deployment
 
-1. Live SSLCommerz credentials + verified callback round-trip (currently fake/manual/config-gated).
+1. Live SSLCommerz credentials + verified callback round-trip (currently fake/manual/config-gated). Production stays force-disabled until `SSLCOMMERZ_VERIFIED=true` and `SSLCOMMERZ_SANDBOX=false`.
 2. Social login (requires `laravel/socialite` + provider credentials).
 3. Production hardening: CSP, rate-limit tuning, backups, monitoring/error tracking.
 4. Performance: trim FontAwesome icon fonts, image CDN/srcset strategy, caching (config/route/view + HTTP cache).
@@ -49,8 +65,8 @@
 
 ## Carry-overs / known small gaps
 
-- Rotate secrets from the historically committed `.env.bak` (deleted from tree; still in old git history).
-- Curated commit/push of Phase 05 remainder + audit fixes (tree mixes concurrent styling work).
+- Rotate secrets from the historically committed `.env.bak` (deleted from tree; still in old git history `2d33fc4`, `e995816`, `37d2e8a`). Tooling and runbook are ready in `scripts/audit-git-secrets.ps1` and `PROJECT_TRACKING/SECRET_ROTATION.md`; owner must rotate `APP_KEY`/`BARIKOI_API_KEY` and purge history.
+- Curated commit/push of Phase 05 remainder + audit fixes — prior work committed in `37d2e8a`; the 2026-12-20 fixes are committed in curated batches.
 - Admin category/property-type CRUD; top-nav category chip mapping (`family`, `bachelor`, `office`, `sublet`, `hostel`).
 - Owner listing preview page.
 - Listing feature filters UI (DB flags exist; search exposure incomplete).
