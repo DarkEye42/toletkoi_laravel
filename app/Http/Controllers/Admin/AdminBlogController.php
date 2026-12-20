@@ -113,7 +113,7 @@ class AdminBlogController extends Controller
     public function comments(Request $request)
     {
         $comments = BlogComment::query()
-            ->with(['blogPost', 'user'])
+            ->with(['post', 'user'])
             ->when($request->filled('approved'), fn ($q) => $q->where('is_approved', $request->boolean('approved')))
             ->latest()
             ->paginate(20)

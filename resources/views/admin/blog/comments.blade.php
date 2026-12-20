@@ -34,7 +34,7 @@
                                         {{ Str::limit($comment->content, 90) }}
                                         <div class="text-[10px] text-muted">{{ $comment->created_at->diffForHumans() }}</div>
                                     </td>
-                                    <td class="text-xs text-muted">{{ Str::limit($comment->blogPost?->title ?? '—', 26) }}</td>
+                                    <td class="text-xs text-muted">{{ Str::limit($comment->post?->title ?? '—', 26) }}</td>
                                     <td class="text-xs text-muted">{{ Str::limit($comment->user?->name ?? '—', 16) }}</td>
                                     <td>
                                         <span class="badge {{ $comment->is_approved ? 'badge-success' : 'badge-warning' }}">
