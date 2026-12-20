@@ -5,6 +5,7 @@
 - Added bounty payment fulfilment with idempotent `koifind_bounty` contact unlocks and platform-revenue recording.
 - Verified full suite: **442 passed / 1900 assertions**. Pint passes.
 - Deferred: hunter payout/escrow ledger and secret-history purge.
+- Runtime deployment fix: applied `2026_12_20_000001_add_koifind_job_feed_workflow_tables` to the local MySQL database; verified the application table and bounty columns; targeted KoiFind/Job Feed suites pass 67/644.
 
 ## 2026-12-10
 ### Full-project audit hardening

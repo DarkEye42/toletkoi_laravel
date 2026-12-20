@@ -10,6 +10,7 @@
 - Scheduler: `koifind:auto-cancel-overdue` runs daily at `00:10` in `routes/console.php`.
 - Payment: bounty transactions/revenue are implemented; the hunter payout/escrow ledger is deferred.
 - Secret rotation and `.env.bak` history purge remain deferred.
+- Runtime MySQL schema issue resolved: applied `2026_12_20_000001_add_koifind_job_feed_workflow_tables`; `koifind_applications` and bounty columns verified present.
 
 ## Latest: Phase 05 Growth/Funnel/Verification Complete (2026-12-10)
 

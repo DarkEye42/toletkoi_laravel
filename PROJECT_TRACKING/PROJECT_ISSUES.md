@@ -2,6 +2,13 @@
 
 **Last Updated:** 2026-12-08 (Phase 0 hardening)
 
+## Resolved in 2026-12-20 (Runtime Migration)
+### ISSUE-KF-001: Live MySQL Missing KoiFind Application/Bounty Schema
+- **Severity:** High / **Priority:** High / **Status:** Resolved
+- **Description:** `/dashboard/koifind/posts` and `/dashboard/koifind/offers` queried `koifind_applications`, but the live `toletkoi_db` database had not applied `2026_12_20_000001_add_koifind_job_feed_workflow_tables`, causing SQLSTATE 42S02.
+- **Resolution:** Ran `php artisan migrate --force`. The migration created `koifind_applications` and added the KoiFind bounty/cancellation columns.
+- **Verification:** Migration status shows the migration as `[5] Ran`; schema check confirms `koifind_applications`, `bounty`, and `bounty_negotiable` exist. Targeted suites pass: **67 tests / 644 assertions**.
+
 ## Resolved in 2026-12-08 (Phase 0 hardening)
 ### ISSUE-024: Listing Edit Page 500 — Blade `@php` Block Regex Swallowed Content
 - **Severity:** High / **Priority:** High / **Status:** Resolved
