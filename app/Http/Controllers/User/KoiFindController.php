@@ -4,13 +4,17 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\KoiFindRequest as KoiFindFormRequest;
+use App\Models\Conversation;
 use App\Models\KoifindApplication;
 use App\Models\KoifindRequest;
 use App\Models\PropertyType;
+use App\Payments\GatewayManager;
+use App\Services\KoifindWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class KoiFindController extends Controller
@@ -106,7 +110,7 @@ class KoiFindController extends Controller
         ]);
     }
 
-    public function show(KoifindRequest $koifindRequest)
+    public function show(KoifindRequest $koifindRequest, GatewayManager $gateways)
     {
         $this->ensureTableExists();
 
@@ -114,7 +118,96 @@ class KoiFindController extends Controller
 
         $koifindRequest->load(['candidates.listing', 'agent', 'applications.user']);
 
-        return view('dashboard.koifind.show', ['koifind' => $koifindRequest]);
+        return view('dashboard.koifind.show', [
+            'koifind' => $koifindRequest,
+            'gateways' => $gateways->available(),
+            'defaultGateway' => $gateways->defaultKey(),
+        ]);
+    }
+
+    public function cancel(Request $request, KoifindRequest $koifindRequest, KoifindWorkflowService $workflow): RedirectResponse
+    {
+        abort_unless((int) $koifindRequest->user_id === (int) $request->user()->id, 403);
+
+        try {
+            $workflow->cancel($koifindRequest);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        return redirect()
+            ->route('dashboard.koifind.show', $koifindRequest)
+            ->with('success', 'KoiFind request cancelled.');
+    }
+
+    public function complete(Request $request, KoifindRequest $koifindRequest, KoifindWorkflowService $workflow): RedirectResponse
+    {
+        abort_unless((int) $koifindRequest->user_id === (int) $request->user()->id, 403);
+
+        try {
+            $workflow->complete($koifindRequest);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        return redirect()
+            ->route('dashboard.koifind.show', $koifindRequest)
+            ->with('success', 'KoiFind request marked as completed.');
+    }
+
+    public function contactHunter(Request $request, KoifindRequest $koifindRequest): RedirectResponse
+    {
+        abort_unless((int) $koifindRequest->user_id === (int) $request->user()->id, 403);
+
+        if ($koifindRequest->agent_id === null) {
+            return back()->withErrors([
+                'agent' => 'Assign a hunter before contacting them.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+            'candidate_id' => ['nullable', 'integer'],
+        ]);
+
+        $listingId = null;
+
+        if (! empty($validated['candidate_id'])) {
+            $candidate = $koifindRequest->candidates()
+                ->whereKey($validated['candidate_id'])
+                ->first();
+
+            if ($candidate === null) {
+                throw ValidationException::withMessages([
+                    'candidate_id' => 'The selected candidate does not belong to this job.',
+                ]);
+            }
+
+            $listingId = $candidate->listing_id;
+        }
+
+        $participants = [$request->user()->id, $koifindRequest->agent_id];
+        sort($participants);
+
+        $conversation = Conversation::firstOrCreate(
+            [
+                'listing_id' => $listingId,
+                'participant_one_id' => $participants[0],
+                'participant_two_id' => $participants[1],
+            ],
+            ['last_message_at' => now()]
+        );
+
+        $conversation->messages()->create([
+            'sender_id' => $request->user()->id,
+            'body' => $validated['body'],
+        ]);
+
+        $conversation->update(['last_message_at' => now()]);
+
+        return redirect()
+            ->route('dashboard.messages.show', $conversation)
+            ->with('success', 'Message sent to your hunter.');
     }
 
     private function ensureTableExists(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Conversation;
 use App\Models\KoifindApplication;
 use App\Models\KoifindCandidate;
 use App\Models\KoifindRequest;
@@ -411,6 +412,255 @@ class KoiFindTest extends TestCase
             'name' => 'Family shortlist',
         ]);
         $this->assertSame('Family shortlist', $koifind->fresh()->shortlists->first()->name);
+    }
+
+    public function test_owner_detail_shows_applications_candidates_and_actions(): void
+    {
+        $owner = $this->verifiedUser();
+        $hunter = $this->verifiedUser(['name' => 'Application Hunter']);
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner);
+
+        $koifind = $this->makeRequest($owner->id, [
+            'criteria' => ['title' => 'Owner Detail Job', 'listing_type' => 'rent'],
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+        $this->makeApplication($koifind, $hunter->id, [
+            'offered_bounty' => 2500,
+            'completion_date' => '2026-12-30',
+            'message' => 'I have a matching flat ready.',
+        ]);
+        KoifindCandidate::create([
+            'koifind_request_id' => $koifind->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate near lake',
+            'price' => 18000,
+            'address' => 'House 12, Road 5',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('dashboard.koifind.show', $koifind))
+            ->assertOk()
+            ->assertSee('Owner Detail Job')
+            ->assertSee('Application Hunter')
+            ->assertSee('I have a matching flat ready.')
+            ->assertSee('2,500')
+            ->assertSee('2026-12-30')
+            ->assertSee('Accept')
+            ->assertSee('Reject')
+            ->assertSee('Candidate near lake');
+    }
+
+    public function test_assigned_owner_detail_shows_bounty_payment_and_message_hunter(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser(['name' => 'Assigned Hunter']);
+
+        $koifind = $this->makeRequest($owner->id, [
+            'bounty' => 2500,
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('dashboard.koifind.show', $koifind))
+            ->assertOk()
+            ->assertSee('Pay Bounty')
+            ->assertSee('Message Hunter')
+            ->assertSee('Assigned Hunter')
+            ->assertSee('2,500');
+    }
+
+    public function test_owner_can_accept_and_reject_applications(): void
+    {
+        $owner = $this->verifiedUser();
+        $hunterA = $this->verifiedUser();
+        $hunterB = $this->verifiedUser();
+        $other = $this->verifiedUser();
+
+        $koifind = $this->makeRequest($owner->id, [
+            'bounty' => null,
+            'bounty_negotiable' => true,
+        ]);
+        $appA = $this->makeApplication($koifind, $hunterA->id, ['offered_bounty' => 2500]);
+        $appB = $this->makeApplication($koifind, $hunterB->id, ['offered_bounty' => 3000]);
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.applications.accept', [$koifind, $appA]))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.koifind.applications.accept', [$koifind, $appA]))
+            ->assertRedirect(route('dashboard.koifind.show', $koifind));
+
+        $koifind->refresh();
+        $this->assertSame(KoifindRequest::STATUS_ASSIGNED, $koifind->status);
+        $this->assertSame($hunterA->id, $koifind->agent_id);
+        $this->assertSame('2500.00', $koifind->bounty);
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $appA->fresh()->status);
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $appB->fresh()->status);
+
+        $this->actingAs($owner)
+            ->from(route('dashboard.koifind.show', $koifind))
+            ->post(route('dashboard.koifind.applications.accept', [$koifind, $appB]))
+            ->assertRedirect(route('dashboard.koifind.show', $koifind))
+            ->assertSessionHasErrors('application');
+        $this->assertSame(1, KoifindApplication::accepted()->count());
+
+        $otherJob = $this->makeRequest($owner->id);
+        $otherApp = $this->makeApplication($otherJob, $hunterA->id);
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.applications.reject', [$otherJob, $otherApp]))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.koifind.applications.reject', [$otherJob, $otherApp]))
+            ->assertRedirect(route('dashboard.koifind.show', $otherJob));
+        $this->assertSame(KoifindApplication::STATUS_REJECTED, $otherApp->fresh()->status);
+
+        $this->actingAs($owner)
+            ->from(route('dashboard.koifind.show', $koifind))
+            ->post(route('dashboard.koifind.applications.reject', [$koifind, $appA]))
+            ->assertSessionHasErrors('application');
+        $this->assertSame(KoifindApplication::STATUS_ACCEPTED, $appA->fresh()->status);
+    }
+
+    public function test_owner_can_cancel_and_complete_requests(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $other = $this->verifiedUser();
+
+        $assigned = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.cancel', $assigned))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.koifind.cancel', $assigned))
+            ->assertRedirect(route('dashboard.koifind.show', $assigned));
+        $this->assertSame(KoifindRequest::STATUS_CANCELLED, $assigned->fresh()->status);
+        $this->assertNotNull($assigned->fresh()->cancelled_at);
+
+        $inProgress = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_IN_PROGRESS,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.complete', $inProgress))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.koifind.complete', $inProgress))
+            ->assertRedirect(route('dashboard.koifind.show', $inProgress));
+        $this->assertSame(KoifindRequest::STATUS_COMPLETED, $inProgress->fresh()->status);
+        $this->assertNotNull($inProgress->fresh()->completed_at);
+
+        $completed = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_COMPLETED,
+            'completed_at' => now(),
+        ]);
+        $this->actingAs($owner)
+            ->from(route('dashboard.koifind.show', $completed))
+            ->post(route('dashboard.koifind.cancel', $completed))
+            ->assertSessionHasErrors('status');
+        $this->assertSame(KoifindRequest::STATUS_COMPLETED, $completed->fresh()->status);
+    }
+
+    public function test_owner_can_message_assigned_hunter_without_listing(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser(['name' => 'Assigned Hunter']);
+        $other = $this->verifiedUser();
+
+        $koifind = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($other)
+            ->post(route('dashboard.koifind.contact-hunter', $koifind), ['body' => 'Hi'])
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->from(route('dashboard.koifind.show', $koifind))
+            ->post(route('dashboard.koifind.contact-hunter', $koifind), ['body' => ''])
+            ->assertSessionHasErrors('body');
+
+        $response = $this->actingAs($owner)
+            ->post(route('dashboard.koifind.contact-hunter', $koifind), [
+                'body' => 'Can you share more details about this flat?',
+            ]);
+
+        $conversation = Conversation::firstOrFail();
+        $response->assertRedirect(route('dashboard.messages.show', $conversation));
+
+        $this->assertNull($conversation->listing_id);
+        $this->assertContains($owner->id, [$conversation->participant_one_id, $conversation->participant_two_id]);
+        $this->assertContains($agent->id, [$conversation->participant_one_id, $conversation->participant_two_id]);
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->id,
+            'sender_id' => $owner->id,
+            'body' => 'Can you share more details about this flat?',
+        ]);
+
+        $this->actingAs($owner)->get(route('dashboard.messages.show', $conversation))->assertOk();
+        $this->actingAs($owner)
+            ->post(route('dashboard.messages.store', $conversation), ['body' => 'Following up.'])
+            ->assertRedirect(route('dashboard.messages.show', $conversation));
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->id,
+            'sender_id' => $owner->id,
+            'body' => 'Following up.',
+        ]);
+    }
+
+    public function test_contact_hunter_uses_candidate_listing_and_requires_agent(): void
+    {
+        $owner = $this->verifiedUser();
+        $agent = $this->verifiedUser();
+        $listingOwner = $this->verifiedUser();
+        $listing = $this->publishedListing($listingOwner);
+
+        $pending = $this->makeRequest($owner->id);
+        $this->actingAs($owner)
+            ->from(route('dashboard.koifind.show', $pending))
+            ->post(route('dashboard.koifind.contact-hunter', $pending), ['body' => 'Hello'])
+            ->assertSessionHasErrors('agent');
+
+        $assigned = $this->makeRequest($owner->id, [
+            'status' => KoifindRequest::STATUS_ASSIGNED,
+            'agent_id' => $agent->id,
+            'assigned_at' => now(),
+        ]);
+        $candidate = KoifindCandidate::create([
+            'koifind_request_id' => $assigned->id,
+            'listing_id' => $listing->id,
+            'description' => 'Candidate listing',
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.koifind.contact-hunter', $assigned), [
+                'body' => 'Is this listing still available?',
+                'candidate_id' => $candidate->id,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('conversations', [
+            'listing_id' => $listing->id,
+            'last_message_at' => now()->toDateTimeString(),
+        ]);
     }
 
     public function test_admin_dashboard_shows_koifind_requests(): void

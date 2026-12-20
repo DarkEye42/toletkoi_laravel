@@ -118,8 +118,11 @@ class ConversationController extends Controller
             'body' => ['required', 'string', 'max:2000'],
         ]);
 
-        $isFirstOwnerReply = $user->id === $conversation->listing->user_id
-            && ! $conversation->messages()->where('sender_id', $conversation->listing->user_id)->exists();
+        $listingOwnerId = $conversation->listing?->user_id;
+
+        $isFirstOwnerReply = $listingOwnerId !== null
+            && (int) $user->id === (int) $listingOwnerId
+            && ! $conversation->messages()->where('sender_id', $listingOwnerId)->exists();
 
         $conversation->messages()->create([
             'sender_id' => $user->id,

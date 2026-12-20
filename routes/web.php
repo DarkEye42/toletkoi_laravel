@@ -44,6 +44,8 @@ use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\FunnelAnalyticsController;
 use App\Http\Controllers\User\InquiryController;
 use App\Http\Controllers\User\InvitationController;
+use App\Http\Controllers\User\KoiFindApplicationController;
+use App\Http\Controllers\User\KoiFindBountyController;
 use App\Http\Controllers\User\KoiFindController;
 use App\Http\Controllers\User\ListingAnalyticsController;
 use App\Http\Controllers\User\ListingManageController;
@@ -297,6 +299,16 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     Route::post('/koifind', [KoiFindController::class, 'store'])->name('koifind.store');
     Route::get('/koifind/posts', [KoiFindController::class, 'posts'])->name('koifind.posts');
     Route::get('/koifind/offers', [KoiFindController::class, 'offers'])->name('koifind.offers');
+    Route::post('/koifind/{koifindRequest}/applications/{application}/accept', [KoiFindApplicationController::class, 'accept'])
+        ->name('koifind.applications.accept');
+    Route::post('/koifind/{koifindRequest}/applications/{application}/reject', [KoiFindApplicationController::class, 'reject'])
+        ->name('koifind.applications.reject');
+    Route::post('/koifind/{koifindRequest}/cancel', [KoiFindController::class, 'cancel'])->name('koifind.cancel');
+    Route::post('/koifind/{koifindRequest}/complete', [KoiFindController::class, 'complete'])->name('koifind.complete');
+    Route::post('/koifind/{koifindRequest}/contact-hunter', [KoiFindController::class, 'contactHunter'])
+        ->name('koifind.contact-hunter');
+    Route::post('/koifind/{koifindRequest}/bounty-checkout', [KoiFindBountyController::class, 'checkout'])
+        ->name('koifind.bounty.checkout');
     Route::get('/koifind/{koifindRequest}', [KoiFindController::class, 'show'])->name('koifind.show');
 
     // Verification
