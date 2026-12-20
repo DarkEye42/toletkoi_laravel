@@ -28,6 +28,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JobFeedController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MapSearchController;
 use App\Http\Controllers\PageController;
@@ -81,6 +82,11 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/map', [MapSearchController::class, 'index'])->name('search.map');
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 Route::get('/listing/{district:slug}/{area:slug}/{propertyType:slug}/{propertySubtype:slug}/{listing:slug}', [ListingController::class, 'show'])->name('listings.show');
+
+// KoiFind job detail (login required)
+Route::get('/jobs/{slug}/{koifindRequest}', [JobFeedController::class, 'show'])
+    ->middleware(['auth', 'verified'])
+    ->name('jobs.show');
 
 // Area-based pages (SEO)
 Route::get('/division/{division:slug}', [HomeController::class, 'division'])->name('division.show');

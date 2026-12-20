@@ -173,6 +173,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(KoifindRequest::class);
     }
 
+    public function koifindApplications()
+    {
+        return $this->hasMany(KoifindApplication::class);
+    }
+
     /**
      * Rental agreements as tenant.
      */

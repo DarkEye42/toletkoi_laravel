@@ -33,6 +33,8 @@ class PaymentTransaction extends Model
 
     public const TYPE_VERIFICATION = 'verification';
 
+    public const TYPE_BOUNTY = 'bounty';
+
     protected $fillable = [
         'order_id',
         'user_id',
